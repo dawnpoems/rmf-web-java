@@ -1,0 +1,22 @@
+version: '3'
+
+services:
+  mock-server:
+    network_mode: 'host'
+    image: innovation-mock-ros:test
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: innovation-mock-server
+    command: sleep infinity
+    volumes:
+      - ./src:/root/workspace/src:rw
+
+  rmf-web:
+    network_mode: 'host'
+    image: innovation-rmf-web:test
+    build:
+      context: .
+      dockerfile: Dockerfile.rmf
+    container_name: innovation-rmf-web
+    command: sleep infinity
