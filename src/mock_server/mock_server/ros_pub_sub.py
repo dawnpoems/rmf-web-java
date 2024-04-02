@@ -24,16 +24,6 @@ from rclpy.qos import QoSReliabilityPolicy as Reliability
 from rmf_door_msgs.msg import DoorState, DoorMode, DoorRequest
 from rmf_task_msgs.msg import ApiRequest, ApiResponse
 
-# TODO 
-# 1: 웹소켓 데이터 파일 읽어서 전송 (DONE)
-#    - fleet state
-#    - task state
-# 2: Task Api Request 요청시 Task Api Response 응답 (DONE)
-# 3: 웹소켓 연결 끊김 문제 (DONE)
-# 4: 하나의 launch 파일, Docker container로 만들기 (DONE)
-# 5: more dummy data (DONE)
-# 6: file path
-
 qos_map = QoSProfile(
     history=History.KEEP_ALL,
     depth=1,
