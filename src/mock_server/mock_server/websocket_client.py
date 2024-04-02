@@ -1,3 +1,4 @@
+import os
 import websockets
 import json
 import asyncio
@@ -15,7 +16,8 @@ async def send_json_from_file(dummy_data):
 
 
 def main(args=None):
-    file_path='/root/workspace/src/mock_server/dummy/dummy_data.txt'
+    cur_path = os.path.dirname(os.path.abspath(__file__)) 
+    file_path = os.path.join(cur_path, '../dummy/dummy_data.txt')
     with open(file_path, 'r') as file:
         dummy_data = [json.loads(line.strip()) for line in file]
 
