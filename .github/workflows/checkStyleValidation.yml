@@ -1,0 +1,21 @@
+name: CheckStyle validation
+
+on:
+  pull_request:
+    branches: [ main, dev ]
+
+jobs:
+  checkstyle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Set up JDK 17
+        uses: actions/setup-java@v1
+        with:
+          java-version: 17
+      - name: gradlew execute permission 추가
+        run: cd api-server-java && chmod +x gradlew
+      - name: 서비스 코드 checkStyle 검증
+        run: cd api-server-java && ./gradlew --console verbose clean checkstyleMain
+      - name: 테스트 코드 checkStyle 검증
+        run: cd api-server-java && ./gradlew --console verbose clean checkstyleTest
