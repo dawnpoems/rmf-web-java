@@ -140,7 +140,7 @@ async def on_startup():
         modules={"models": ["api_server.models.tortoise_models"]},
     )
     # FIXME: do this outside the app as recommended by the docs
-    await Tortoise.generate_schemas()
+    # await Tortoise.generate_schemas()
     shutdown_cbs.append(Tortoise.close_connections())
 
     ros.startup()

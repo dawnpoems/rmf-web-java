@@ -8,7 +8,8 @@ RUN curl -sL https://deb.nodesource.com/setup_16.x | bash - && \
     ros-humble-rmw-cyclonedds-cpp \
     curl \
     vim \
-  && pip3 install pipenv
+  && pip3 install pipenv \
+  && pip3 install aiomysql
 
 ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 RUN echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> /root/.bashrc
@@ -20,7 +21,7 @@ RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.37.2/install.sh | b
    && echo "-k" > ~/.curlrc \
    && nvm install $NODE_VERSION \
    && nvm alias default $NODE_VERSION \
-   && nvm use default \ 
+   && nvm use default \
    && npm config set unsafe-perm \
    && npm config set strict-ssl false
 

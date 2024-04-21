@@ -1,0 +1,8 @@
+# run `sudo docker volume create sqlite_data`
+FROM alpine
+
+COPY ./database /data
+
+RUN apk --no-cache add sqlite \
+    && cp /data/initial_db.sqlite /data/db.sqlite \
+    && sqlite3 /data/db.sqlite < /data/init.sql

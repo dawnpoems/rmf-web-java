@@ -17,6 +17,44 @@ services:
     image: innovation-rmf-web:test
     build:
       context: .
-      dockerfile: Dockerfile.rmf
+      dockerfile: Dockerfile-rmf
     container_name: innovation-rmf-web
     command: sleep infinity
+    depends_on:
+      - mysql
+
+  java-server:
+    network_mode: 'host'
+    build:
+      context: .
+      dockerfile: Dockerfile-java
+    container_name: innovation-java-server
+    command: sleep infinity
+    depends_on:
+      - mysql
+
+  mysql:
+    network_mode: "host"
+    image: mysql:8.3
+    container_name: innovation-mysql
+    volumes:
+      - ./.mysql:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+
+#  sqlite:
+#    network_mode: "host"
+#    image: innovation-sqlite:test
+#    build:
+#      context: .
+#      dockerfile: Dockerfile-sqlite
+#    container_name: innovation-sqlite
+#    command: sleep infinity
+#    volumes:
+#      - sqlite_data:/data
+
+#volumes:
+#  sqlite_data:
+#    external: true
