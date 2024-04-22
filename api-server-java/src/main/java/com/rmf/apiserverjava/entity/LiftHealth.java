@@ -1,0 +1,14 @@
+package com.rmf.apiserverjava.entity;
+
+import com.rmf.apiserverjava.baseentity.Health;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "lifthealth")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class LiftHealth extends Health {
+}

@@ -1,8 +1,6 @@
 package com.rmf.apiserverjava.baseentity;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -16,8 +14,7 @@ public abstract class Health {
 	private String id;
 
 	@Column
-	@Enumerated(EnumType.STRING)
-	private HealthStatus healthStatus;
+	private String healthStatus;
 
 	@Column
 	private String healthMessage;
