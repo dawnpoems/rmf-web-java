@@ -276,7 +276,7 @@ CREATE TABLE IF NOT EXISTS resourcepermission (
 
 CREATE TABLE IF NOT EXISTS user (
     username VARCHAR(50) NOT NULL PRIMARY KEY,
-    email VARCHAR(50) NOT NULL,
+    password VARCHAR(50) NOT NULL,
     is_admin INT NOT NULL,
     email_id INT NOT NULL,
     CONSTRAINT FK_USER_EMAIL_ID FOREIGN KEY (email_id) REFERENCES email(id)

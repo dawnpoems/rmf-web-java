@@ -6,15 +6,15 @@ import jakarta.persistence.MappedSuperclass;
 @MappedSuperclass
 public abstract class LogMixin {
 
-	@Column
+	@Column(nullable = false)
 	private int seq;
 
-	@Column
+	@Column(nullable = false)
 	private long unixMillisTime;
 
-	@Column
+	@Column(nullable = false)
 	private String tier;
 
-	@Column
+	@Column(nullable = false)
 	private String text;
 }

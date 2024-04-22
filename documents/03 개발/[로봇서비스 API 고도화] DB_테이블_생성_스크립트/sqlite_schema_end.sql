@@ -249,7 +249,7 @@ CREATE INDEX "IDX_RESOURCEPERMISSION_AUTHZ_GRP_00" ON "resourcepermission" ("aut
 
 CREATE TABLE IF NOT EXISTS "user" (
     "username" VARCHAR(50) NOT NULL PRIMARY KEY,
-    "email" VARCHAR(50) NOT NULL,
+    "password" VARCHAR(50) NOT NULL,
     "is_admin" INT NOT NULL,
     "email_id" INT NOT NULL REFERENCES "email" ("id")
 );
