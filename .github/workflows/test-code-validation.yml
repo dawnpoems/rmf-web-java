@@ -1,0 +1,23 @@
+name: Test code validation
+
+on:
+  pull_request:
+    branches: [ main, dev]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Set up JDK 17
+        uses: actions/setup-java@v1
+        with:
+          java-version: 17
+      - name: Grant execute permission for gradlew
+        run: cd api-server-java && chmod +x gradlew
+
+      - name: ️Unit Test with Gradle
+        run: cd api-server-java && ./gradlew --console verbose clean unitTestCoverage -x test
+
+      - name: Integration Test with Gradle
+        run: cd api-server-java && ./gradlew --console verbose clean integrationTestCoverage -x test

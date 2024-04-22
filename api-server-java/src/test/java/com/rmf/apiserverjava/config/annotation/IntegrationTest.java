@@ -1,0 +1,23 @@
+package com.rmf.apiserverjava.config.annotation;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+import org.junit.jupiter.api.Tag;
+import org.springframework.boot.test.context.SpringBootTest;
+
+/**
+ * IntegrationTest.
+ *
+ * <p>
+ *	통합 테스트 환경의 의존성 관리를 위한 어노테이션.
+ * </p>
+ */
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+@SpringBootTest
+@Tag(TestType.INTEGRATION_TEST)
+public @interface IntegrationTest {
+}
