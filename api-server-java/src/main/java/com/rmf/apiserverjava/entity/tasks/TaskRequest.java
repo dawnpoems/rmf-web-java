@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.entity;
+package com.rmf.apiserverjava.entity.tasks;
 
 import java.util.Map;
 
@@ -12,15 +12,21 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+/**
+ * TaskRequest entity.
+ */
 
 @Entity
 @Table(name = "taskrequest")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class TaskRequest {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(updatable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String id;
 
 	@Column(nullable = false, columnDefinition = "json")
