@@ -1,20 +1,25 @@
 package com.rmf.apiserverjava.baseentity;
 
+import com.rmf.apiserverjava.rmfapi.Tier;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.MappedSuperclass;
 
 @MappedSuperclass
 public abstract class LogMixin {
 
-	@Column(nullable = false)
+	@Column(name = "seq", nullable = false, columnDefinition = "INTEGER")
 	private int seq;
 
-	@Column(nullable = false)
+	@Column(name = "unix_millis_time", nullable = false, columnDefinition = "BIGINT")
 	private long unixMillisTime;
 
-	@Column(nullable = false)
-	private String tier;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "tier", nullable = false, columnDefinition = "VARCHAR(255)")
+	private Tier tier;
 
-	@Column(nullable = false)
+	@Column(name = "text", nullable = false, columnDefinition = "TEXT")
 	private String text;
 }
