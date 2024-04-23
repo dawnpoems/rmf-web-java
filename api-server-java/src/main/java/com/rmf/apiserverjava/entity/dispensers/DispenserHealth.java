@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.entity;
+package com.rmf.apiserverjava.entity.dispensers;
 
 import com.rmf.apiserverjava.baseentity.Health;
 
@@ -8,7 +8,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "lifthealth")
+@Table(name = "dispenserhealth")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class LiftHealth extends Health {
+public class DispenserHealth extends Health {
 }

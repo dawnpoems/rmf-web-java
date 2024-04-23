@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.entity;
+package com.rmf.apiserverjava.entity.doors;
 
 import com.rmf.apiserverjava.baseentity.JsonMixin;
 
@@ -8,7 +8,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "ingestorstate")
+@Table(name = "doorstate")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class IngestorState extends JsonMixin {
+public class DoorState extends JsonMixin {
 }

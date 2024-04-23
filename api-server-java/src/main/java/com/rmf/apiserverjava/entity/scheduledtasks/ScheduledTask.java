@@ -1,18 +1,16 @@
-package com.rmf.apiserverjava.entity;
+package com.rmf.apiserverjava.entity.scheduledtasks;
 
 import java.sql.Timestamp;
 import java.util.List;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import org.springframework.data.annotation.CreatedBy;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -24,22 +22,19 @@ public class ScheduledTask {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id", updatable = false, unique = true, nullable = false, columnDefinition = "INTEGER")
 	private int id;
 
-	@Column
+	@Column(name = "task_request", nullable = false, columnDefinition = "json")
 	private String taskRequest;
 
-	@Column
-	@CreatedBy
+	@Column(name = "created_by", nullable = false, columnDefinition = "VARCHAR(255)")
 	private String createdBy;
 
-	@Column
+	@Column(name = "last_ran", columnDefinition = "TIMESTAMP")
 	private Timestamp lastRan;
 
-	@Column(nullable = false, columnDefinition = "json")
+	@Column(name = "except_dates", columnDefinition = "json")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private List<String> exceptDates;
-
-	@OneToMany(mappedBy = "scheduledTask")
-	private List<ScheduledTaskSchedule> schedules;
 }

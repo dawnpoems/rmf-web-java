@@ -1,8 +1,10 @@
 package com.rmf.apiserverjava.rmfapi;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
+@RequiredArgsConstructor
 public enum Tier {
 	UNINITIALIZED("uninitialized"),
 	INFO("info"),
@@ -10,8 +12,4 @@ public enum Tier {
 	ERROR("error");
 
 	private final String value;
-
-	Tier(String value) {
-		this.value = value;
-	}
 }

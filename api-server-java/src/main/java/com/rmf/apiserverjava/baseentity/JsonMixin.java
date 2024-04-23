@@ -6,8 +6,6 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 
@@ -15,10 +13,10 @@ import jakarta.persistence.MappedSuperclass;
 public abstract class JsonMixin {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
+	@Column(name = "id", nullable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String id;
 
-	@Column(nullable = false, columnDefinition = "json")
+	@Column(name = "data", nullable = false, columnDefinition = "json")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private Map<String, Object> data;
 }

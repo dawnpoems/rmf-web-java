@@ -1,8 +1,8 @@
 package com.rmf.apiserverjava.baseentity;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 
@@ -10,12 +10,13 @@ import jakarta.persistence.MappedSuperclass;
 public abstract class Health {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
+	@Column(name = "id", nullable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String id;
 
-	@Column
-	private String healthStatus;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "health_status", columnDefinition = "VARCHAR(255)")
+	private HealthStatus healthStatus;
 
-	@Column
+	@Column(name = "health_message", columnDefinition = "TEXT")
 	private String healthMessage;
 }

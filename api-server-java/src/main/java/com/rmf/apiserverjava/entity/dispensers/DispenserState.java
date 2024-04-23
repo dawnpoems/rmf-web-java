@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.entity;
+package com.rmf.apiserverjava.entity.dispensers;
 
 import com.rmf.apiserverjava.baseentity.JsonMixin;
 
@@ -8,7 +8,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "liftstate")
+@Table(name = "dispenserstate")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class LiftState extends JsonMixin {
+public class DispenserState extends JsonMixin {
 }

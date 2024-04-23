@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.entity;
+package com.rmf.apiserverjava.entity.lifts;
 
 import com.rmf.apiserverjava.baseentity.JsonMixin;
 
@@ -8,8 +8,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "buildingmap")
+@Table(name = "liftstate")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class BuildingMap extends JsonMixin {
+public class LiftState extends JsonMixin {
 }
-
