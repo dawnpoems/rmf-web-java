@@ -86,12 +86,15 @@ for (qPattern in '**QA'..'**QZ') {
     QDomains.add(qPattern + '*')
 }
 
+def enums = ['*.HealthStatus', '*.Period', '*.Category']
+
 // dto 및 외부 연동 서비스는 테스트에서 제외
 def	jacocoExcludes = [
         '*Application*',
-        "**/config/*",
-        "**/dto/*",
-] + QDomains
+        '*.config.*',
+        '*.rmfapi.*',
+        '*.rosmsgs.*',
+] + QDomains + enums
 
 //커버리지 리포트 생성
 jacocoTestReport {
@@ -111,7 +114,6 @@ jacocoTestReport {
 
 // 커버리지 검증 조건 설정
 jacocoTestCoverageVerification {
-
     violationRules {
         rule {
             enabled = true
@@ -121,21 +123,21 @@ jacocoTestCoverageVerification {
             limit {
                 counter = 'BRANCH'
                 value = 'COVEREDRATIO'
-                minimum = 0.00
+                minimum = 0.60
             }
 
             //메소드 커버리지
             limit {
                 counter = 'METHOD'
                 value = 'COVEREDRATIO'
-                minimum = 0.00
+                minimum = 0.60
             }
 
             //라인 커버리지
             limit {
                 counter = 'LINE'
                 value = 'COVEREDRATIO'
-                minimum = 0.00
+                minimum = 0.60
             }
 
             //검증에서 제외할 패키지, 클래스
@@ -162,6 +164,12 @@ task unitTest(type: Test) {
         destinationFile = file("$buildDir/jacoco/test.exec")
     }
 
+    // 유닛 테스트에서는 컨트롤러, 리포지토리 제외
+    doFirst {
+        jacocoTestCoverageVerification.violationRules.rules.each {
+            it.excludes += ['**.controller.**', '**.repository.**']
+        }
+    }
 }
 
 //통합 테스트

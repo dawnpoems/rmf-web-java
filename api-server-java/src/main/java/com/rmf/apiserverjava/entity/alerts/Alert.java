@@ -43,7 +43,7 @@ public class Alert {
 	@Column(name = "unix_millis_acknowledged_time", columnDefinition = "BIGINT")
 	private Long unixMillisAcknowledgedTime;
 
-	public enum Category {
+	enum Category {
 		Default("default"),
 		Task("task"),
 		Fleet("fleet"),
