@@ -1,0 +1,39 @@
+package com.rmf.apiserverjava.global.exception.hadler;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
+
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * GlobalExceptionHandlerAdvice.
+ *
+ * <p>
+ *	컨트롤러에서 반환된 예외의 전역 처리를 위한 클래스
+ * </p>
+ */
+@ControllerAdvice
+@Slf4j
+public class GlobalExceptionHandlerAdvice {
+
+	@Getter
+	static class ErrorResponse {
+		private final String detail;
+
+		ErrorResponse(String detail) {
+			this.detail = detail;
+		}
+	}
+
+	@ExceptionHandler({NotFoundException.class})
+	public ResponseEntity<ErrorResponse> validException(NotFoundException ex) {
+		log.error(ex.getMessage());
+		ErrorResponse response = new ErrorResponse(ex.getMessage());
+		return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+	}
+}
