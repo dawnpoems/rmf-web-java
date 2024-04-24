@@ -1,0 +1,42 @@
+package com.rmf.apiserverjava.controller.impl;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.rmf.apiserverjava.controller.AlertRestController;
+import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
+import com.rmf.apiserverjava.entity.alerts.Alert;
+import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
+import com.rmf.apiserverjava.service.AlertService;
+
+import lombok.RequiredArgsConstructor;
+
+/**
+ * AlertControllerImpl.
+ *
+ * <p>
+ *	AlertRestController의 구현체.
+ * </p>
+ */
+@RestController
+@RequestMapping("/alerts")
+@RequiredArgsConstructor
+public class AlertRestControllerImpl implements AlertRestController {
+	private static final String ALTER_WITH_ID_NOT_FOUND = "Alert with ID %s not found";
+
+	private final AlertService alertService;
+
+	/**
+	 * 서비스에 alert의 조회를 요청한다. alert가 존재하지 않을 경우 NotFoundException을 발생시킨다.
+	 */
+	@Override
+	@GetMapping("/{alertId}")
+	public ResponseEntity<AlertResponseDto> getAlert(@PathVariable String alertId) {
+		Alert alert = alertService.getAlert(alertId)
+			.orElseThrow(() -> new NotFoundException(String.format(ALTER_WITH_ID_NOT_FOUND, alertId)));
+		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));
+	}
+}

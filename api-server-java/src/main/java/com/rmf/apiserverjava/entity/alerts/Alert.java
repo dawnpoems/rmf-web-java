@@ -1,13 +1,20 @@
 package com.rmf.apiserverjava.entity.alerts;
 
+import java.util.Optional;
+
+import com.rmf.apiserverjava.global.exception.custom.BusinessException;
+
+import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Converter;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
@@ -22,6 +29,7 @@ import lombok.NoArgsConstructor;
 	@Index(name = "IDX_ALERT_ACKNOWLEDGED_BY_00", columnList = "acknowledged_by"),
 	@Index(name = "IDX_ALERT_UNIX_MILLIS_ACKNOWLEDGED_TIME_00", columnList = "unix_millis_acknowledged_time")
 })
+@Getter
 public class Alert {
 	@Id
 	@Column(name = "id", updatable = false, unique = true, columnDefinition = "VARCHAR(255)")
@@ -30,7 +38,7 @@ public class Alert {
 	@Column(name = "original_id", nullable = false, columnDefinition = "VARCHAR(255)")
 	private String originalId;
 
-	@Enumerated(EnumType.STRING)
+	@Convert(converter = CategoryConverter.class)
 	@Column(name = "category", nullable = false, columnDefinition = "VARCHAR(7)")
 	private Category category;
 
@@ -38,21 +46,77 @@ public class Alert {
 	private long unixMillisCreatedTime;
 
 	@Column(name = "acknowledged_by", columnDefinition = "VARCHAR(255)")
-	private String acknowledged_by;
+	private String acknowledgedBy;
 
 	@Column(name = "unix_millis_acknowledged_time", columnDefinition = "BIGINT")
 	private Long unixMillisAcknowledgedTime;
 
-	enum Category {
-		Default("default"),
-		Task("task"),
-		Fleet("fleet"),
-		Robot("robot");
+	@Builder
+	public Alert(String id, String originalId, Category category, long unixMillisCreatedTime) {
+		this.id = id;
+		this.originalId = originalId;
+		this.category = category;
+		this.unixMillisCreatedTime = unixMillisCreatedTime;
+	}
+
+	@Getter
+	public enum Category {
+		DEFAULT("default"),
+		TASK("task"),
+		FLEET("fleet"),
+		ROBOT("robot");
 
 		private final String value;
 
 		Category(String value) {
 			this.value = value;
+		}
+
+		/**
+		 * String value로부터 Category enum을 Optional로 반환한다.
+		 */
+		public static Optional<Category> fromValue(String value) {
+			for (Category category : Category.values()) {
+				if (category.getValue().equals(value)) {
+					return Optional.of(category);
+				}
+			}
+			return Optional.empty();
+		}
+	}
+
+	/**
+	 * Category converter.
+	 *
+	 * <p>
+	 *     Alert Category enum에 default를 정의할 수 없기 때문에 사용한다.
+	 * </p>
+	 */
+	@Converter(autoApply = true)
+	static class CategoryConverter implements AttributeConverter<Category, String> {
+		private static final String NOT_NULL = "CATEGORY CAN'T BE NULL";
+		private static final String UNKNOWN_VALUE = "UNKNOWN ALERT CATEGORY VALUE: ";
+
+		/**
+		 * DB 저장을 위해 Category enum을 String으로 변환한다.
+		 */
+		@Override
+		public String convertToDatabaseColumn(Alert.Category category) {
+			if (category == null) {
+				throw new BusinessException(NOT_NULL);
+			}
+			return category.getValue();
+		}
+
+		/**
+		 * DB에서 조회된 String을 Category enum으로 변환한다.
+		 */
+		@Override
+		public Alert.Category convertToEntityAttribute(String dbData) {
+			if (dbData == null) {
+				throw new BusinessException(NOT_NULL);
+			}
+			return Category.fromValue(dbData).orElseThrow(() -> new BusinessException(UNKNOWN_VALUE + dbData));
 		}
 	}
 }

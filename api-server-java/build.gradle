@@ -95,6 +95,7 @@ def	jacocoExcludes = [
         '*.rmfapi.*',
         '*.rosmsgs.*',
         '*.exception.*',
+        '*.dto.*',
 ] + QDomains + enums
 
 //커버리지 리포트 생성
