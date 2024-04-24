@@ -2,6 +2,13 @@ package com.rmf.apiserverjava.rosmsgs.buildingmap;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class LiftMsg {
 	// name: str = ""  # string
 	// levels: List[str] = []  # string
@@ -13,26 +20,35 @@ public class LiftMsg {
 	// width: float = 0  # float32
 	// depth: float = 0  # float32
 
+	@JsonProperty("name")
 	private String name;
 
+	@JsonProperty("levels")
 	private List<String> levels;
 
+	@JsonProperty("doors")
 	private List<DoorMsg> doors;
 
+	@JsonProperty("wall_graph")
 	private GraphMsg wallGraph;
 
 	// float32
+	@JsonProperty("ref_x")
 	private float refX;
 
 	// float32
+	@JsonProperty("ref_y")
 	private float refY;
 
 	// float32
+	@JsonProperty("ref_yaw")
 	private float refYaw;
 
 	// float32
+	@JsonProperty("width")
 	private float width;
 
 	// float32
+	@JsonProperty("depth")
 	private float depth;
 }

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
+import com.rmf.apiserverjava.global.exception.custom.JsonProcessingException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 
 import lombok.Getter;
@@ -21,7 +22,8 @@ import lombok.extern.slf4j.Slf4j;
 @ControllerAdvice
 @Slf4j
 public class GlobalExceptionHandlerAdvice {
-	private static String INTERNAL_SERVER_ERROR_MSG = "Internal Server Error";
+
+	private static final String INTERNAL_SERVER_ERROR_MSG = "Internal Server Error";
 
 	@Getter
 	public static class ErrorResponse {
@@ -37,6 +39,13 @@ public class GlobalExceptionHandlerAdvice {
 		log.error(ex.getMessage());
 		ErrorResponse response = new ErrorResponse(ex.getMessage());
 		return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+	}
+
+	@ExceptionHandler({JsonProcessingException.class})
+	public ResponseEntity<ErrorResponse> validException(JsonProcessingException ex) {
+		log.error(ex.getMessage());
+		ErrorResponse response = new ErrorResponse(ex.getMessage());
+		return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 
 	@ExceptionHandler({BusinessException.class})
