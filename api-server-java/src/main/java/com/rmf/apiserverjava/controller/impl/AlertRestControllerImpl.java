@@ -1,5 +1,8 @@
 package com.rmf.apiserverjava.controller.impl;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +31,19 @@ public class AlertRestControllerImpl implements AlertRestController {
 	private static final String ALTER_WITH_ID_NOT_FOUND = "Alert with ID %s not found";
 
 	private final AlertService alertService;
+
+	/**
+	 * 서비스에 alert의 전체 조회를 요청한다.
+	 */
+	@Override
+	@GetMapping
+	public ResponseEntity<List<AlertResponseDto>> getAlerts() {
+		List<Alert> alerts = alertService.getAlerts();
+		List<AlertResponseDto> alertsDto = alerts.stream()
+			.map(AlertResponseDto.MapStruct.INSTANCE::toDto)
+			.collect(Collectors.toList());
+		return ResponseEntity.ok(alertsDto);
+	}
 
 	/**
 	 * 서비스에 alert의 조회를 요청한다. alert가 존재하지 않을 경우 NotFoundException을 발생시킨다.

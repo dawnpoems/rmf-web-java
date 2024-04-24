@@ -1,5 +1,6 @@
 package com.rmf.apiserverjava.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.rmf.apiserverjava.entity.alerts.Alert;
@@ -8,12 +9,17 @@ import com.rmf.apiserverjava.entity.alerts.Alert;
  * AlertService.
  *
  * <p>
- *
+ *	Alert에 대한 비즈니스 로직을 수행한다.
  * </p>
  */
 public interface AlertService {
 	/**
-	 * alert 단일 조회를 수행한다.
+	 * Alert 단일 조회를 수행한다.
 	 */
 	Optional<Alert> getAlert(String alertId);
+
+	/**
+	 * Alert 전체 조회를 수행한다.
+	 */
+	List<Alert> getAlerts();
 }

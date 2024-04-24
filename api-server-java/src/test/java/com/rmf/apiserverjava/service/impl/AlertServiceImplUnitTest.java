@@ -2,6 +2,8 @@ package com.rmf.apiserverjava.service.impl;
 
 import static org.mockito.Mockito.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
@@ -23,6 +25,28 @@ class AlertServiceImplUnitTest {
 
 	@InjectMocks
 	AlertServiceImpl alertServiceImpl;
+
+	@Nested
+	@DisplayName("getAlerts")
+	class GetAlerts {
+		@Test
+		@DisplayName("조회에 성공할 경우 List<Alert>를 반환한다.")
+		void getAlertsFound() {
+			//Arrange
+			List<Alert> alerts = new ArrayList<>();
+			for (int i = 0; i < 10; i++) {
+				alerts.add(mock(Alert.class));
+			}
+			when(alertRepository.findAll()).thenReturn(alerts);
+
+			//Act
+			List<Alert> results = alertServiceImpl.getAlerts();
+
+			//Assert
+			Assertions.assertThat(results).isEqualTo(alerts);
+			Assertions.assertThat(results.size()).isEqualTo(alerts.size());
+		}
+	}
 
 	@Nested
 	@DisplayName("getAlert")

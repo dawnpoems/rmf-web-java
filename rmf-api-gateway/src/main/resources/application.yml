@@ -24,6 +24,16 @@ spring:
           uri: ws://localhost:8000
           predicates:
             - Path=/ws/**
+        - id: alert-get-all
+          uri: http://localhost:8080
+          predicates:
+            - Path=/alerts
+            - Method=GET
+        - id: alert-single-get
+          uri: http://localhost:8080
+          predicates:
+            - Path=/alerts/{alert_id}
+            - Method=GET
         - id: rest-api
           uri: http://localhost:8000
           predicates:

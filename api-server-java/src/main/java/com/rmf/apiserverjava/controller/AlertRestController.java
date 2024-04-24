@@ -1,5 +1,7 @@
 package com.rmf.apiserverjava.controller;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 
 import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
@@ -9,10 +11,16 @@ import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
  * AlertRestController.
  *
  * <p>
- *
+ *	Alert에 대한 REST API 엔드포인트를 정의한다.
  * </p>
  */
 public interface AlertRestController {
+
+	/**
+	 * Alert의 전체 조회를 수행한다.
+	 * */
+	ResponseEntity<List<AlertResponseDto>> getAlerts();
+
 	/**
 	 * PK인 alertId를 기준으로 Alert의 단일 조회를 수행한다.
 	 * @throws NotFoundException

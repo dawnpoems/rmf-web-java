@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.assertj.core.api.Assertions;
+import java.util.List;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,49 @@ public class AlertIntegrationTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Nested
+	@DisplayName("GET /alerts")
+	class GetAlerts {
+		@Test
+		@DisplayName("DB에 alert가 존재하지 않을 경우 빈 리스트를 반환한다.")
+		void notExist() throws Exception {
+			//Arrange
+			//Act
+			String res = mockMvc.perform(get("/alerts"))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			List<AlertResponseDto> response = objectMapper.readValue(res,
+				objectMapper.getTypeFactory().constructCollectionType(List.class, AlertResponseDto.class));
+
+			//Assert
+			assertThat(response).isNotNull();
+			assertThat(response.size()).isEqualTo(0);
+		}
+
+		@Test
+		@DisplayName("DB에 alert가 존재할 경우 전체 alert를 반환한다")
+		void exist() throws Exception {
+			//Arrange
+			int size = 10;
+			for (int i = 0; i < size; i++) {
+				String id = String.valueOf(i);
+				Alert alert = new Alert(id, id, Alert.Category.FLEET, System.currentTimeMillis());
+				em.persist(alert);
+			}
+			em.flush();
+			em.clear();
+
+			//Act
+			String res = mockMvc.perform(get("/alerts"))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			List<AlertResponseDto> response = objectMapper.readValue(res,
+				objectMapper.getTypeFactory().constructCollectionType(List.class, AlertResponseDto.class));
+
+			//Assert
+			assertThat(response).isNotNull();
+			assertThat(response.size()).isEqualTo(size);
+		}
+	}
 
 	@Nested
 	@DisplayName("GET /alerts/{alertId}")
