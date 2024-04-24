@@ -21,7 +21,7 @@ services:
     container_name: innovation-rmf-web
     command: sleep infinity
     depends_on:
-      - mysql
+      - java-server
 
   java-server:
     network_mode: 'host'
@@ -29,7 +29,17 @@ services:
       context: .
       dockerfile: Dockerfile-java
     container_name: innovation-java-server
-    command: sleep infinity
+    restart: always
+    depends_on:
+      - gateway-server
+
+  gateway-server:
+    network_mode: 'host'
+    build:
+      context: .
+      dockerfile: Dockerfile-gateway
+    container_name: innovation-gateway-server
+    restart: always
     depends_on:
       - mysql
 

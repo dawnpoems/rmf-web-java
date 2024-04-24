@@ -28,7 +28,7 @@ RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.37.2/install.sh | b
 ENV PNPM_HOME=/root/.local/share/pnpm
 RUN curl -fsSL https://get.pnpm.io/install.sh | bash - \
   && export PATH="$PNPM_HOME:$PATH" \
-  && pnpm env use --global 16 
+  && pnpm env use --global 16
 RUN apt update && apt install -y python3-venv
 
 RUN echo "source /opt/ros/$ROS_DISTRO/setup.bash" >> /root/.bashrc
@@ -43,4 +43,4 @@ RUN export PATH="$PNPM_HOME:$PATH" && pnpm install
 EXPOSE 3000
 
 WORKDIR /rmf-web/packages/dashboard
-# CMD ["pnpm", "start"]
+# CMD ["pnpm", "start:mysql"]
