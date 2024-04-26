@@ -39,6 +39,11 @@ spring:
           predicates:
             - Path=/alerts/{alert_id}
             - Method=GET
+        - id: task-request-get
+          uri: http://localhost:8080
+          predicates:
+            - Path=/tasks/{task_id}/request
+            - Method=GET
         - id: fleet-get-all
           uri: http://localhost:8080
           predicates:

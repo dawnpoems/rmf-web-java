@@ -1,17 +1,16 @@
 package com.rmf.apiserverjava.entity.tasks;
 
-import java.util.Map;
-
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -31,5 +30,11 @@ public class TaskRequest {
 
 	@Column(nullable = false, columnDefinition = "json")
 	@JdbcTypeCode(SqlTypes.JSON)
-	private Map<String, Object> request;
+	private TaskRequestApi request;
+
+	@Builder
+	public TaskRequest(String id, TaskRequestApi request) {
+		this.id = id;
+		this.request = request;
+	}
 }

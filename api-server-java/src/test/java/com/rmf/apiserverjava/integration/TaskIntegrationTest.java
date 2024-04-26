@@ -1,0 +1,89 @@
+package com.rmf.apiserverjava.integration;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rmf.apiserverjava.config.annotation.IntegrationTest;
+import com.rmf.apiserverjava.entity.tasks.TaskRequest;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
+
+import jakarta.persistence.EntityManager;
+
+@IntegrationTest
+@AutoConfigureMockMvc
+@Transactional
+public class TaskIntegrationTest {
+
+	@Autowired
+	EntityManager em;
+
+	@Autowired
+	private ObjectMapper objectMapper;
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@Nested
+	@DisplayName("GET /tasks/{taskId}/request")
+	class GetAlert {
+		@Test
+		@DisplayName("존재하지 않는 taskId로 요청하면 404 에러코드와 Not found 에러메시지를 반환한다.")
+		void getTaskRequestNotFound() throws Exception {
+			//Arrange
+			String taskId = "not_exist_task_id";
+
+			//Act
+			String content = mockMvc.perform(get("/tasks/{taskId}/request", taskId))
+				.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(content).contains("Not found");
+		}
+
+		@Test
+		@DisplayName("존재하는 taskId로 요청하면 해당 taskRequest 데이터를 반환한다.")
+		void getTaskRequestFound() throws Exception {
+			//Arrange
+			String id = "t1";
+			TaskRequestApi req = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			TaskRequest taskRequest = TaskRequest.builder().id(id).request(req).build();
+			em.persist(taskRequest);
+			em.flush();
+			em.clear();
+
+			//Act
+			String rep = mockMvc.perform(get("/tasks/{taskId}/request", taskRequest.getId()))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+			TaskRequestApi content = objectMapper.readValue(rep, TaskRequestApi.class);
+			//Assert
+			assertThat(content).isNotNull();
+			assertThat(content.getUnixMillisEarliestStartTime())
+					.isEqualTo(req.getUnixMillisEarliestStartTime());
+			assertThat(content.getUnixMillisRequestTime()).isEqualTo(req.getUnixMillisRequestTime());
+			assertThat(content.getPriority().get("key")).isEqualTo(req.getPriority().get("key"));
+			assertThat(content.getLabels()).isEqualTo(req.getLabels());
+			assertThat(content.getRequester()).isEqualTo(req.getRequester());
+		}
+	}
+}
