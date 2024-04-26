@@ -1,20 +1,17 @@
 package com.rmf.apiserverjava.entity.fleets;
 
-import java.util.Map;
-
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import com.rmf.apiserverjava.baseentity.JsonMixin;
+import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
@@ -23,12 +20,19 @@ import lombok.NoArgsConstructor;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "fleetstate")
+@Getter
 public class FleetState {
 	@Id
 	@Column(name = "name", updatable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String name;
 
-	@Column(nullable = false, columnDefinition = "json")
+	@Column(name = "data", nullable = false, columnDefinition = "json")
 	@JdbcTypeCode(SqlTypes.JSON)
-	private Map<String, Object> data;
+	private FleetStateApi data;
+
+	@Builder
+	public FleetState(String name, FleetStateApi data) {
+		this.name = name;
+		this.data = data;
+	}
 }

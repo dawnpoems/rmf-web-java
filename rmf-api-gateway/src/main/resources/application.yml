@@ -39,6 +39,16 @@ spring:
           predicates:
             - Path=/alerts/{alert_id}
             - Method=GET
+        - id: fleet-get-all
+          uri: http://localhost:8080
+          predicates:
+            - Path=/fleets
+            - Method=GET
+        - id: fleet-state-get
+          uri: http://localhost:8080
+          predicates:
+            - Path=/fleets/{fleetStateName}/state
+            - Method=GET
         - id: beacons-api
           uri: http://localhost:8080
           predicates:
