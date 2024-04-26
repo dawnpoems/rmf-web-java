@@ -8,8 +8,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * BeaconState entity.
@@ -22,6 +24,7 @@ import lombok.NoArgsConstructor;
 	@Index(name = "IDX_BEACONSTATE_LEVEL_00", columnList = "level")
 })
 @Getter
+@ToString
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class BeaconState {
 
@@ -41,4 +44,20 @@ public class BeaconState {
 	@Column(columnDefinition = "VARCHAR(255)")
 	private String level;
 
+	public BeaconState updateBeaconState(int online, String category, int activated, String level) {
+		this.online = online;
+		this.category = category;
+		this.activated = activated;
+		this.level = level;
+		return this;
+	}
+
+	@Builder
+	public BeaconState(String id, int online, String category, int activated, String level) {
+		this.id = id;
+		this.online = online;
+		this.category = category;
+		this.activated = activated;
+		this.level = level;
+	}
 }
