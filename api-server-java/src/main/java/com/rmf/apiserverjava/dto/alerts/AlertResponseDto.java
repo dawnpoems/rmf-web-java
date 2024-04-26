@@ -1,8 +1,6 @@
 package com.rmf.apiserverjava.dto.alerts;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -25,7 +23,7 @@ public class AlertResponseDto {
 	private String id;
 	@JsonProperty("original_id")
 	private String originalId;
-	private String category;
+	private Alert.Category category;
 	@JsonProperty("unix_millis_created_time")
 	private long unixMillisCreatedTime;
 	@JsonProperty("acknowledged_by")
@@ -33,7 +31,7 @@ public class AlertResponseDto {
 	@JsonProperty("unix_millis_acknowledged_time")
 	private Long unixMillisAcknowledgedTime;
 
-	public AlertResponseDto(String id, String originalId, String category, long unixMillisCreatedTime,
+	public AlertResponseDto(String id, String originalId, Alert.Category category, long unixMillisCreatedTime,
 		String acknowledgedBy, Long unixMillisAcknowledgedTime) {
 		this.id = id;
 		this.originalId = originalId;
@@ -47,15 +45,6 @@ public class AlertResponseDto {
 	public interface MapStruct {
 		MapStruct INSTANCE = Mappers.getMapper(MapStruct.class);
 
-		@Mapping(source = "category", target = "category", qualifiedByName = "categoryToValue")
 		AlertResponseDto toDto(Alert alert);
-
-		/**
-		 * Alert.Category를 value로 변환한다.
-		 */
-		@Named("categoryToValue")
-		default String mapCategoryToValue(Alert.Category category) {
-			return category != null ? category.getValue() : null;
-		}
 	}
 }

@@ -67,6 +67,10 @@ dependencies {
     testImplementation "org.testcontainers:mysql:1.19.3"
     testImplementation "org.testcontainers:testcontainers:1.19.3"
     testImplementation "org.testcontainers:junit-jupiter:1.19.3"
+
+   // hibernate-validator 추가
+    implementation 'org.hibernate.validator:hibernate-validator:7.0.2.Final'
+
 }
 
 //Querydsl 추가, 자동 생성된 Q클래스 gradle clean으로 제거

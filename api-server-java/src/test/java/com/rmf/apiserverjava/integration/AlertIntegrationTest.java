@@ -86,8 +86,7 @@ public class AlertIntegrationTest {
 			//Arrange
 			//Act
 			//Assert
-			String res = mockMvc.perform(get("/alerts/" + "notExistId"))
-				.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+			mockMvc.perform(get("/alerts/" + "notExistId")).andExpect(status().isNotFound());
 		}
 
 		@Test
@@ -110,7 +109,81 @@ public class AlertIntegrationTest {
 			assertThat(response.getOriginalId()).isEqualTo(alert.getOriginalId());
 			assertThat(response.getAcknowledgedBy()).isEqualTo(alert.getAcknowledgedBy());
 			assertThat(response.getUnixMillisCreatedTime()).isEqualTo(alert.getUnixMillisCreatedTime());
-			assertThat(response.getCategory()).isEqualTo(alert.getCategory().getValue());
+			assertThat(response.getCategory()).isEqualTo(alert.getCategory());
+		}
+	}
+
+	@Nested
+	@DisplayName("POST /alerts")
+	class CreateAlert {
+		@Test
+		@DisplayName("기존에 존재하지 않는 alertId로 요청하면 새로운 Alert를 생성한다.")
+		void notExist() throws Exception {
+			//Arrange
+			String queryFormat = "alert_id=%s&category=%s";
+			String notExistId = "notExistId";
+			String validCategory = "fleet";
+			String query = String.format(queryFormat, notExistId, validCategory);
+
+			//Act
+			String res = mockMvc.perform(post("/alerts?" + query))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
+
+			//Assert
+			assertThat(response).isNotNull();
+			assertThat(response.getId()).isEqualTo(notExistId);
+			assertThat(response.getOriginalId()).isEqualTo(notExistId);
+			assertThat(response.getCategory()).isEqualTo(Alert.Category.fromValue(validCategory).get());
+			assertThat(response.getUnixMillisCreatedTime()).isNotNull();
+			assertThat(response.getAcknowledgedBy()).isNull();
+			assertThat(response.getUnixMillisAcknowledgedTime()).isNull();
+		}
+
+		@Test
+		@DisplayName("존재하는 alertId로 요청하면 해당 Alert 업데이트한다.")
+		void exist() throws Exception {
+			//Arrange
+			String queryFormat = "alert_id=%s&category=%s";
+			String existId = "existId";
+			String previousCategoryValue = "fleet";
+			String updateCategoryValue = "default";
+			String query = String.format(queryFormat, existId, updateCategoryValue);
+			Alert.Category previousCategory = Alert.Category.fromValue(previousCategoryValue).get();
+			Alert.Category updateCategory = Alert.Category.fromValue(updateCategoryValue).get();
+
+			Alert alert = new Alert(existId, existId, previousCategory, System.currentTimeMillis());
+			em.persist(alert);
+			em.flush();
+			em.clear();
+
+			//Act
+			String res = mockMvc.perform(post("/alerts?" + query))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
+
+			//Assert
+			assertThat(response).isNotNull();
+			assertThat(response.getId()).isEqualTo(alert.getId());
+			assertThat(response.getOriginalId()).isEqualTo(alert.getOriginalId());
+			assertThat(response.getCategory()).isEqualTo(updateCategory);
+			assertThat(response.getUnixMillisCreatedTime()).isNotNull();
+			assertThat(response.getAcknowledgedBy()).isNull();
+			assertThat(response.getUnixMillisAcknowledgedTime()).isNull();
+		}
+
+		@Test
+		@DisplayName("유효하지 않은 category value로 요청하면 500에러를 반환한다")
+		void invalidCategory() throws Exception {
+			//Arrange
+			String queryFormat = "alert_id=%s&category=%s";
+			String notExistId = "notExistId";
+			String invalidCategory = "notExistCategory";
+			String query = String.format(queryFormat, notExistId, invalidCategory);
+
+			//Act
+			//Assert
+			mockMvc.perform(post("/alerts?" + query)).andExpect(status().is5xxServerError());
 		}
 	}
 }

@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.global.exception.hadler;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -55,5 +56,11 @@ public class GlobalExceptionHandlerAdvice {
 		return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 
-
+	@ExceptionHandler({MethodArgumentNotValidException.class})
+	public ResponseEntity<ErrorResponse> validException(MethodArgumentNotValidException ex) {
+		// todo: 입력값 검증 에러 기준 결정 후 수정
+		log.error("INVALID INPUT");
+		ErrorResponse response = new ErrorResponse(INTERNAL_SERVER_ERROR_MSG);
+		return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+	}
 }

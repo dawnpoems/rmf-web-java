@@ -1,7 +1,10 @@
 package com.rmf.apiserverjava.entity.alerts;
 
+import static java.lang.Thread.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.UUID;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -29,9 +32,38 @@ class AlertUnitTest {
 				void successTest() {
 					//Arrange
 					//Act
-					Alert alert = new Alert("id", "originalId", Alert.Category.DEFAULT, 0L);
+					Alert alert = createAlert();
 					//Assert
 					assertNotNull(alert);
+				}
+			}
+
+			@Nested
+			@DisplayName("update")
+			class Update {
+				@ParameterizedTest
+				@ValueSource(strings = {"DEFAULT", "TASK", "FLEET", "ROBOT"})
+				@DisplayName("CATEGORY가 null이 아니면 update에 성공한다.")
+				void updateSuccess(Alert.Category category) throws InterruptedException {
+					//Arrange
+					Alert alert = createAlert();
+					String id = alert.getId();
+					String originalId = alert.getOriginalId();
+					String acknowledgedBy = alert.getAcknowledgedBy();
+					Long unixMillisAcknowledgedTime = alert.getUnixMillisAcknowledgedTime();
+					long unixMillisCreatedTime = alert.getUnixMillisCreatedTime();
+
+					//Act
+					sleep(10);
+					alert.update(category);
+
+					//Assert
+					assertThat(alert.getCategory()).isEqualTo(category);
+					assertThat(alert.getUnixMillisCreatedTime()).isNotEqualTo(unixMillisCreatedTime);
+					assertThat(alert.getId()).isEqualTo(id);
+					assertThat(alert.getOriginalId()).isEqualTo(originalId);
+					assertThat(alert.getAcknowledgedBy()).isEqualTo(acknowledgedBy);
+					assertThat(alert.getUnixMillisAcknowledgedTime()).isEqualTo(unixMillisAcknowledgedTime);
 				}
 			}
 		}
@@ -114,5 +146,15 @@ class AlertUnitTest {
 					() -> new Alert.CategoryConverter().convertToEntityAttribute(dbData));
 			}
 		}
+	}
+
+	private Alert createAlert() {
+		String id = UUID.randomUUID().toString();
+		return Alert.builder()
+			.id(id)
+			.originalId(id)
+			.category(Alert.Category.DEFAULT)
+			.unixMillisCreatedTime(System.currentTimeMillis())
+			.build();
 	}
 }

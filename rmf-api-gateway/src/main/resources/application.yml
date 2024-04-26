@@ -29,6 +29,11 @@ spring:
           predicates:
             - Path=/alerts
             - Method=GET
+        - id: alert-create
+          uri: http://localhost:8080
+          predicates:
+            - Path=/alerts
+            - Method=POST
         - id: alert-single-get
           uri: http://localhost:8080
           predicates:

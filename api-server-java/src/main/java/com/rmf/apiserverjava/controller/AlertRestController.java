@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 
 import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
+import com.rmf.apiserverjava.dto.alerts.CreateAlertRequestDto;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 
 /**
@@ -26,4 +27,10 @@ public interface AlertRestController {
 	 * @throws NotFoundException
 	 * */
 	ResponseEntity<AlertResponseDto> getAlert(String alertId);
+
+	/**
+	 * alertId 맟 category 정보를 통해 Alert를 생성한다.
+	 * @throws NotFoundException
+	 * */
+	ResponseEntity<AlertResponseDto> createAlert(CreateAlertRequestDto requestDto);
 }

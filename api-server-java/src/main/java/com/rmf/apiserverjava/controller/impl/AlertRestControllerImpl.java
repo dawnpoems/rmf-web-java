@@ -5,16 +5,21 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.rmf.apiserverjava.controller.AlertRestController;
 import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
+import com.rmf.apiserverjava.dto.alerts.CreateAlertDto;
+import com.rmf.apiserverjava.dto.alerts.CreateAlertRequestDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.service.AlertService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -28,7 +33,8 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/alerts")
 @RequiredArgsConstructor
 public class AlertRestControllerImpl implements AlertRestController {
-	private static final String ALTER_WITH_ID_NOT_FOUND = "Alert with ID %s not found";
+	public static final String ALTER_WITH_ID_NOT_FOUND = "Alert with ID %s not found";
+	public static final String CREATE_ALERT_FAILED = "Failed to create Alert with ID ";
 
 	private final AlertService alertService;
 
@@ -53,6 +59,15 @@ public class AlertRestControllerImpl implements AlertRestController {
 	public ResponseEntity<AlertResponseDto> getAlert(@PathVariable String alertId) {
 		Alert alert = alertService.getAlert(alertId)
 			.orElseThrow(() -> new NotFoundException(String.format(ALTER_WITH_ID_NOT_FOUND, alertId)));
+		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));
+	}
+
+	@Override
+	@PostMapping
+	public ResponseEntity<AlertResponseDto> createAlert(@ModelAttribute @Valid CreateAlertRequestDto requestDto) {
+		CreateAlertDto createAlertDto = CreateAlertDto.MapStruct.INSTANCE.toDto(requestDto);
+		Alert alert = alertService.createAlert(createAlertDto)
+			.orElseThrow(() -> new NotFoundException(CREATE_ALERT_FAILED + createAlertDto.getAlertId()));
 		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));
 	}
 }

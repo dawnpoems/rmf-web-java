@@ -2,6 +2,8 @@ package com.rmf.apiserverjava.entity.alerts;
 
 import java.util.Optional;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 
 import jakarta.persistence.AttributeConverter;
@@ -59,7 +61,14 @@ public class Alert {
 		this.unixMillisCreatedTime = unixMillisCreatedTime;
 	}
 
-	@Getter
+	/**
+	 * Alert의 Category 및 unixMillisCreatedTime 정보를 업데이트한다.
+	 */
+	public void update(Category category) {
+		this.category = category;
+		this.unixMillisCreatedTime = System.currentTimeMillis();
+	}
+
 	public enum Category {
 		DEFAULT("default"),
 		TASK("task"),
@@ -72,9 +81,15 @@ public class Alert {
 			this.value = value;
 		}
 
+		@JsonValue
+		public String getValue() {
+			return value;
+		}
+
 		/**
 		 * String value로부터 Category enum을 Optional로 반환한다.
 		 */
+		@JsonCreator
 		public static Optional<Category> fromValue(String value) {
 			for (Category category : Category.values()) {
 				if (category.getValue().equals(value)) {

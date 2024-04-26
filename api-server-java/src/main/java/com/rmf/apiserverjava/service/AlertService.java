@@ -3,6 +3,7 @@ package com.rmf.apiserverjava.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.rmf.apiserverjava.dto.alerts.CreateAlertDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
 
 /**
@@ -22,4 +23,9 @@ public interface AlertService {
 	 * Alert 전체 조회를 수행한다.
 	 */
 	List<Alert> getAlerts();
+
+	/**
+	 * Alert 생성을 수행한다.
+	 */
+	Optional<Alert> createAlert(CreateAlertDto createAlertDto);
 }
