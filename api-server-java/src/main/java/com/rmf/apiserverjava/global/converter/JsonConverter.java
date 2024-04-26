@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.global.converter;
 
 import java.util.Map;
 
+import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.rmf.apiserverjava.global.exception.custom.JsonProcessingException;
 import com.rmf.apiserverjava.global.utils.ObjectMapperUtils;
@@ -17,7 +18,7 @@ import jakarta.persistence.Converter;
  * </p>
  */
 @Converter
-public abstract class JsonConverter<T> implements AttributeConverter<T, Map<String, Object>> {
+public abstract class JsonConverter<T> implements AttributeConverter<T, String> {
 
 	private static final String FAILED = "JSON CONVERTER FAILED: ";
 
@@ -28,17 +29,16 @@ public abstract class JsonConverter<T> implements AttributeConverter<T, Map<Stri
 	}
 
 	@Override
-	public Map<String, Object> convertToDatabaseColumn(T object) {
+	public String convertToDatabaseColumn(T object) {
 		try {
-			return ObjectMapperUtils.MAPPER.convertValue(object, new TypeReference<>() {
-			});
-		} catch (IllegalArgumentException e) {
-			throw new JsonProcessingException(FAILED + object.getClass());
+			return ObjectMapperUtils.MAPPER.writeValueAsString(object);
+		} catch (JacksonException e) {
+			throw new JsonProcessingException(FAILED + typeReference);
 		}
 	}
 
 	@Override
-	public T convertToEntityAttribute(Map<String, Object> data) {
+	public T convertToEntityAttribute(String data) {
 		try {
 			return ObjectMapperUtils.MAPPER.convertValue(data, typeReference);
 		} catch (IllegalArgumentException e) {

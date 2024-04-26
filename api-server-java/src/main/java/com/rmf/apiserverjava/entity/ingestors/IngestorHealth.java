@@ -1,6 +1,6 @@
 package com.rmf.apiserverjava.entity.ingestors;
 
-import com.rmf.apiserverjava.baseentity.Health;
+import com.rmf.apiserverjava.entity.health.Health;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;

@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.baseentity;
+package com.rmf.apiserverjava.entity.health;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -6,9 +6,9 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum HealthStatus {
-	HEALTHY("Healthy"),
-	UNHEALTHY("Unhealthy"),
-	DEAD("Dead");
+	Healthy("Healthy"),
+	Unhealthy("Unhealthy"),
+	Dead("Dead");
 
 	private final String value;
 }

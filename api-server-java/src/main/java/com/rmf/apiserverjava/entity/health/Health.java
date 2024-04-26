@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.baseentity;
+package com.rmf.apiserverjava.entity.health;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EnumType;
@@ -6,8 +6,10 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+@Getter
 @MappedSuperclass
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class Health {
@@ -22,4 +24,10 @@ public abstract class Health {
 
 	@Column(name = "health_message", columnDefinition = "TEXT")
 	private String healthMessage;
+
+	protected Health(String id, HealthStatus healthStatus, String healthMessage) {
+		this.id = id;
+		this.healthStatus = healthStatus;
+		this.healthMessage = healthMessage;
+	}
 }
