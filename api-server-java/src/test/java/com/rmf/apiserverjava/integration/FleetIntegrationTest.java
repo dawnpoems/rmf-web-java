@@ -20,7 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
+import com.rmf.apiserverjava.entity.fleets.FleetLog;
 import com.rmf.apiserverjava.entity.fleets.FleetState;
+import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
 import com.rmf.apiserverjava.rmfapi.fleet.Location2DApi;
 import com.rmf.apiserverjava.rmfapi.fleet.RobotStateApi;
@@ -109,7 +111,7 @@ public class FleetIntegrationTest {
 	}
 
 	@Nested
-	@DisplayName("GET /fleets/{fleetStateName}")
+	@DisplayName("GET /fleets/{fleetStateName}/state")
 	class GetFleetState {
 		@Test
 		@DisplayName("존재하지 않는 FleetStateName으로 요청하면 404 NOT_FOUND를 반환한다.")
@@ -140,6 +142,39 @@ public class FleetIntegrationTest {
 			assertThat(response).isNotNull();
 			assertThat(response.getName()).isEqualTo(fleetStateApi.getName());
 			assertThat(response.getRobots()).isEqualTo(fleetStateApi.getRobots());
+		}
+	}
+
+	@Nested
+	@DisplayName("GET /fleets/{fleetLogName}/log")
+	class GetFleetLog {
+		@Test
+		@DisplayName("존재하지 않는 FleetLogName으로 요청하면 404 NOT_FOUND를 반환한다.")
+		void notExist() throws Exception {
+			//Arrange
+			//Act
+			//Assert
+			String res = mockMvc.perform(get("/fleets/" + "NotExistName" + "/log"))
+				.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+		}
+
+		@Test
+		@DisplayName("존재하는 FleetLogName으로 요청하면 data인 FleetLogApi를 반환한다.")
+		void exist() throws Exception {
+			//Arrange
+			FleetLog fleetLog = new FleetLog("fleetLog");
+			em.persist(fleetLog);
+			em.flush();
+			em.clear();
+
+			//Act
+			String res = mockMvc.perform(get("/fleets/" + fleetLog.getName() + "/log"))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			FleetLogApi response = objectMapper.readValue(res, FleetLogApi.class);
+
+			//Assert
+			assertThat(response).isNotNull();
+			assertThat(response.getName()).isEqualTo(fleetLog.getName());
 		}
 	}
 }

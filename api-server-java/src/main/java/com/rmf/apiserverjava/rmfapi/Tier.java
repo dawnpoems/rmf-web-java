@@ -6,10 +6,10 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum Tier {
-	UNINITIALIZED("uninitialized"),
-	INFO("info"),
-	WARNING("warning"),
-	ERROR("error");
+	uninitialized("uninitialized"),
+	info("info"),
+	warning("warning"),
+	error("error");
 
 	private final String value;
 }

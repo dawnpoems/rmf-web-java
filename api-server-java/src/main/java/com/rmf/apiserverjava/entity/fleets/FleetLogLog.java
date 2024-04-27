@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.entity.fleets;
 
 import com.rmf.apiserverjava.baseentity.LogMixin;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -14,6 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
@@ -21,6 +23,7 @@ import lombok.NoArgsConstructor;
  *
  */
 @Entity
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "fleetloglog", indexes = {
 	@Index(name = "FK_FLEETLOGLOG_FLEET_ID", columnList = "fleet_id"),
@@ -36,6 +39,6 @@ public class FleetLogLog extends LogMixin {
 	private Integer id;
 
 	@JoinColumn(name = "fleet_id", nullable = false, columnDefinition = "VARCHAR(255)")
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
 	private FleetLog fleet;
 }

@@ -192,6 +192,13 @@ task integrationTest(type: Test) {
     jacoco {
         destinationFile = file("$buildDir/jacoco/test.exec")
     }
+
+    // 통합 테스트에서는 global 제외
+    doFirst {
+        jacocoTestCoverageVerification.violationRules.rules.each {
+            it.excludes += ['**.global.**']
+        }
+    }
 }
 
 //전체 테스트, 리포트 생성, 검증

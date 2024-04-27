@@ -14,8 +14,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
+import com.rmf.apiserverjava.dto.fleets.GetFleetLogsDto;
+import com.rmf.apiserverjava.dto.time.TimeRangeDto;
+import com.rmf.apiserverjava.entity.fleets.FleetLog;
+import com.rmf.apiserverjava.entity.fleets.FleetLogLog;
+import com.rmf.apiserverjava.entity.fleets.FleetLogRobots;
 import com.rmf.apiserverjava.entity.fleets.FleetState;
+import com.rmf.apiserverjava.repository.FleetLogLogRepository;
+import com.rmf.apiserverjava.repository.FleetLogRepository;
+import com.rmf.apiserverjava.repository.FleetLogRobotRepository;
 import com.rmf.apiserverjava.repository.FleetStateRepository;
+import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
 
 @UnitTest
@@ -23,6 +32,15 @@ class FleetServiceImplUnitTest {
 
 	@Mock
 	FleetStateRepository fleetStateRepository;
+
+	@Mock
+	FleetLogRepository fleetLogRepository;
+
+	@Mock
+	FleetLogLogRepository fleetLogLogRepository;
+
+	@Mock
+	FleetLogRobotRepository fleetLogRobotsRepository;
 
 	@InjectMocks
 	FleetServiceImpl fleetServiceImpl;
@@ -96,6 +114,45 @@ class FleetServiceImplUnitTest {
 
 			//Act
 			Optional<FleetStateApi> result = fleetServiceImpl.getFleetState(fleetStateName);
+
+			//Assert
+			Assertions.assertThat(result).isEmpty();
+		}
+	}
+
+	@Nested
+	@DisplayName("getFleetLog")
+	class GetFleetLog {
+		@Test
+		@DisplayName("이름에 해당하는 fleetLog가 존재할 경우 Optional<FleetLogApi>를 반환한다.")
+		void getFleetLogFound() {
+			//Arrange
+			String fleetName = "fleetId";
+			GetFleetLogsDto dto = mock(GetFleetLogsDto.class);
+
+			when(dto.getFleetStateName()).thenReturn(fleetName);
+			when(dto.getTimeRange()).thenReturn(mock(TimeRangeDto.class));
+			when(fleetLogRepository.findByIdFetchRobots(eq(fleetName))).thenReturn(Optional.of(mock(FleetLog.class)));
+
+			//Act
+			Optional<FleetLogApi> result = fleetServiceImpl.getFleetLog(dto);
+
+			//Assert
+			Assertions.assertThat(result).isNotEmpty();
+		}
+
+		@Test
+		@DisplayName("이름에 해당하는 fleetLog가 존재하지 않을 경우 Optional.empty()를 반환한다.")
+		void getFleetLogNotFound() {
+			//Arrange
+			String fleetLogName = "fleetId";
+			GetFleetLogsDto dto = mock(GetFleetLogsDto.class);
+			when(fleetLogRepository.findByIdFetchRobots(eq(fleetLogName))).thenReturn(Optional.empty());
+			when(dto.getFleetStateName()).thenReturn(fleetLogName);
+			when(dto.getTimeRange()).thenReturn(mock(TimeRangeDto.class));
+
+			//Act
+			Optional<FleetLogApi> result = fleetServiceImpl.getFleetLog(dto);
 
 			//Assert
 			Assertions.assertThat(result).isEmpty();

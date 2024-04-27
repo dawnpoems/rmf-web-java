@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
+import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentException;
 import com.rmf.apiserverjava.global.exception.custom.JsonProcessingException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 
@@ -33,6 +34,13 @@ public class GlobalExceptionHandlerAdvice {
 		ErrorResponse(String detail) {
 			this.detail = detail;
 		}
+	}
+
+	@ExceptionHandler({InvalidClientArgumentException.class})
+	public ResponseEntity<ErrorResponse> validException(InvalidClientArgumentException ex) {
+		log.error(ex.getMessage());
+		ErrorResponse response = new ErrorResponse(ex.getMessage());
+		return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 	}
 
 	@ExceptionHandler({NotFoundException.class})
