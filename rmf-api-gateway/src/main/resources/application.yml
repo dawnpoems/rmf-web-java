@@ -64,6 +64,16 @@ spring:
           predicates:
             - Path=/beacons/**
             - Method=GET, POST
+        - id: task-request-api
+          uri: http://localhost:8080
+          predicates:
+            - Path=/tasks/{task_id}/request
+            - Method=GET
+        - id: task-state-api
+          uri: http://localhost:8080
+          predicates:
+            - Path=/tasks/{task_id}/state
+            - Method=GET
         - id: rest-api
           uri: http://localhost:8000
           predicates:

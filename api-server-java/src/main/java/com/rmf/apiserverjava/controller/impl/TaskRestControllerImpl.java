@@ -11,6 +11,7 @@ import com.rmf.apiserverjava.controller.TaskRestController;
 import com.rmf.apiserverjava.entity.tasks.TaskRequest;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 import com.rmf.apiserverjava.service.TaskService;
 
 import lombok.RequiredArgsConstructor;
@@ -38,13 +39,15 @@ public class TaskRestControllerImpl implements TaskRestController {
 	// public List<TaskState> queryTaskState(@PathVariable String taskId) {
 	// 	return null;
 	// }
-	//
-	// @Override
-	// @GetMapping("/{task_id}/state")
-	// public ResponseEntity<TaskState> getTaskState(@PathVariable String taskId) {
-	// 	return null;
-	// }
-	//
+
+	@Override
+	@GetMapping("/{taskId}/state")
+	public ResponseEntity<TaskStateApi> getTaskState(@PathVariable String taskId) {
+		TaskStateApi taskStateApi = taskService.getTaskState(taskId)
+			.orElseThrow(() -> new NotFoundException(String.format(NOT_FOUND, taskId)));
+		return ResponseEntity.ok(taskStateApi);
+	}
+
 	// @Override
 	// @GetMapping("/{task_id}/log")
 	// public ResponseEntity<TaskEventLog> getTaskLog(@PathVariable String taskId) {

@@ -9,7 +9,7 @@ import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
 import com.rmf.apiserverjava.entity.tasks.TaskRequest;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
-
+import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
 /**
  * Task와 관련된 비즈니스 로직을 정의한다.
@@ -21,9 +21,15 @@ public interface TaskService {
 	 * */
 	public Optional<TaskRequestApi> getTaskRequest(String taskId);
 
-	// public List<TaskState> getTaskStateList(TaskStatesQueryDto taskStatesQueryDto);
-	//
-	// public Optional<TaskState> getTaskState(String taskId);
+	/*
+	*
+	* */
+	// public List<TaskStateApi> getTaskStateList(TaskStatesQueryDto taskStatesQueryDto);
+
+	/*
+	* TaskId를 기준으로 TaskState를 조회한다.
+	* */
+	public Optional<TaskStateApi> getTaskState(String taskId);
 	//
 	// public Optional<TaskEventLog> getTaskLog(TaskLogRequestDto taskLogRequestDto);
 }

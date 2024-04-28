@@ -19,7 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
 import com.rmf.apiserverjava.entity.tasks.TaskRequest;
+import com.rmf.apiserverjava.entity.tasks.TaskState;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
 import jakarta.persistence.EntityManager;
 
@@ -39,7 +41,7 @@ public class TaskIntegrationTest {
 
 	@Nested
 	@DisplayName("GET /tasks/{taskId}/request")
-	class GetAlert {
+	class GetTaskRequest {
 		@Test
 		@DisplayName("존재하지 않는 taskId로 요청하면 404 에러코드와 Not found 에러메시지를 반환한다.")
 		void getTaskRequestNotFound() throws Exception {
@@ -84,6 +86,45 @@ public class TaskIntegrationTest {
 			assertThat(content.getPriority().get("key")).isEqualTo(req.getPriority().get("key"));
 			assertThat(content.getLabels()).isEqualTo(req.getLabels());
 			assertThat(content.getRequester()).isEqualTo(req.getRequester());
+		}
+	}
+
+	@Nested
+	@DisplayName("GET /tasks/{taskId}/state")
+	class GetTaskState {
+		@Test
+		@DisplayName("존재하지 않는 taskId로 요청하면 404 에러코드와 Not found 에러메시지를 반환한다.")
+		void getTaskStateNotFound() throws Exception {
+			//Arrange
+			String taskId = "not_exist_task_id";
+
+			//Act
+			String content = mockMvc.perform(get("/tasks/{taskId}/state", taskId))
+				.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(content).contains("Not found");
+		}
+
+		@Test
+		@DisplayName("존재하는 taskId로 요청하면 해당 taskStateApi 데이터를 반환한다.")
+		void getTaskStateFound() throws Exception {
+			//Arrange
+			String id = "t1";
+			TaskStateApi state = TaskStateApi.builder().build();
+			TaskState taskState = TaskState.builder().id(id).data(state).build();
+			em.persist(taskState);
+			em.flush();
+			em.clear();
+
+			//Act
+			String rep = mockMvc.perform(get("/tasks/{taskId}/state", taskState.getId()))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+			TaskStateApi content = objectMapper.readValue(rep, TaskStateApi.class);
+
+			//Assert
+			assertThat(content).isNotNull();
 		}
 	}
 }
