@@ -186,4 +186,75 @@ public class AlertIntegrationTest {
 			mockMvc.perform(post("/alerts?" + query)).andExpect(status().is5xxServerError());
 		}
 	}
+
+	@Nested
+	@DisplayName("POST /alerts/{alertId}")
+	class AcknowledgeAlert {
+		@Test
+		@DisplayName("존재하지 않는 alertId로 요청할 경우 404 에러를 반환한다")
+		void notExistID() throws Exception {
+
+			//Arrange
+			String notExistId = "notExistId";
+
+			//Act
+			//Assert
+			mockMvc.perform(post("/alerts/" + notExistId)).andExpect(status().isNotFound());
+		}
+
+		@Test
+		@DisplayName("이미 인지된 알림일 경우 기존 알림을 전달한다.")
+		void alreadyAcknowledge() throws Exception {
+			//Arrange
+			String existId = "existId";
+			Alert.Category category = Alert.Category.FLEET;
+			long unixMillis = System.currentTimeMillis();
+			String username = "username";
+
+			Alert alert = new Alert(existId, existId, category, unixMillis);
+			alert.acknowledge(unixMillis, username);
+			em.persist(alert);
+			em.flush();
+			em.clear();
+
+			//Act
+			String res = mockMvc.perform(post("/alerts/" + existId))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
+
+			//Assert
+			assertThat(response.getId()).isEqualTo(existId + Alert.ACK_ID_PREFIX + unixMillis);
+			assertThat(response.getOriginalId()).isEqualTo(existId);
+			assertThat(response.getCategory()).isEqualTo(category);
+			assertThat(response.getUnixMillisCreatedTime()).isEqualTo(unixMillis);
+			assertThat(response.getUnixMillisAcknowledgedTime()).isEqualTo(unixMillis);
+			assertThat(response.getAcknowledgedBy()).isEqualTo(username);
+		}
+
+
+		@Test
+		@DisplayName("알림이 존재하고 인지되지 않았을 경우 acknowledge 이벤트를 수행한다.")
+		void acknowledgeEventSuccess() throws Exception {
+			//Arrange
+			String existId = "existId";
+			Alert.Category category = Alert.Category.FLEET;
+			long unixMillis = System.currentTimeMillis();
+
+			Alert alert = new Alert(existId, existId, category, unixMillis);
+			em.persist(alert);
+			em.flush();
+			em.clear();
+
+			//Act
+			String res = mockMvc.perform(post("/alerts/" + existId))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
+
+			//Assert
+			assertThat(response.getId()).contains(existId + Alert.ACK_ID_PREFIX);
+			assertThat(response.getOriginalId()).isEqualTo(existId);
+			assertThat(response.getCategory()).isEqualTo(category);
+			assertThat(response.getUnixMillisCreatedTime()).isEqualTo(unixMillis);
+		}
+	}
 }

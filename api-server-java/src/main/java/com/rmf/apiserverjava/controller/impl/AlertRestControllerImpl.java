@@ -35,6 +35,9 @@ import lombok.RequiredArgsConstructor;
 public class AlertRestControllerImpl implements AlertRestController {
 	public static final String ALTER_WITH_ID_NOT_FOUND = "Alert with ID %s not found";
 	public static final String CREATE_ALERT_FAILED = "Failed to create Alert with ID ";
+	public static final String ACKNOWLEDGE_ALERT_FAILED = "Could acknowledge alert with ID ";
+
+
 
 	private final AlertService alertService;
 
@@ -62,12 +65,27 @@ public class AlertRestControllerImpl implements AlertRestController {
 		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));
 	}
 
+	/**
+	 * 서비스에 alert 생성을 요청한다. 생성에 실패할 경우 NotFoundException을 발생시킨다.
+	 */
 	@Override
 	@PostMapping
 	public ResponseEntity<AlertResponseDto> createAlert(@ModelAttribute @Valid CreateAlertRequestDto requestDto) {
 		CreateAlertDto createAlertDto = CreateAlertDto.MapStruct.INSTANCE.toDto(requestDto);
 		Alert alert = alertService.createAlert(createAlertDto)
 			.orElseThrow(() -> new NotFoundException(CREATE_ALERT_FAILED + createAlertDto.getAlertId()));
+		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));
+	}
+
+	/**
+	 * 서비스에 alert의 acknowledge 이벤트를 요청한다. 실패할 경우 NotFoundException을 발생시킨다.
+	 */
+	@Override
+	@PostMapping("/{alertId}")
+	public ResponseEntity<AlertResponseDto> acknowledgeAlert(@PathVariable String alertId) {
+		Alert alert = alertService.acknowledgeAlert(alertId)
+			.orElseThrow(() -> new NotFoundException(ACKNOWLEDGE_ALERT_FAILED + alertId));
+		// TODO: alert_events.alerts.on_next(alert) socket io 구현시 추가
 		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));
 	}
 }

@@ -28,4 +28,9 @@ public interface AlertService {
 	 * Alert 생성을 수행한다.
 	 */
 	Optional<Alert> createAlert(CreateAlertDto createAlertDto);
+
+	/**
+	 * Alert의 acknowledge 이벤트를 처리한다.
+	 */
+	Optional<Alert> acknowledgeAlert(String alertId);
 }

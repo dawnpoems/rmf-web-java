@@ -33,4 +33,10 @@ public interface AlertRestController {
 	 * @throws NotFoundException
 	 * */
 	ResponseEntity<AlertResponseDto> createAlert(CreateAlertRequestDto requestDto);
+
+	/**
+	 * alertId를 기준으로 Alert의 acknowledge 이벤트를 처리한다.
+	 * @throws NotFoundException
+	 * */
+	ResponseEntity<AlertResponseDto> acknowledgeAlert(String alertId);
 }

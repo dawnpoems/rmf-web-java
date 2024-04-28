@@ -141,4 +141,58 @@ class AlertServiceImplUnitTest {
 			assertThat(result.isEmpty());
 		}
 	}
+
+	@Nested
+	@DisplayName("acknowledgeAlert")
+	class AcknowledgeAlert {
+		@Test
+		@DisplayName("이미 인지가 된 알림이 존재한다면 해당 알림을 반환한다.")
+		void alreadyAcknowledge() {
+			//Arrange
+			String id = "a1";
+			Alert alert = mock(Alert.class);
+			when(alertRepository.findById(eq(id))).thenReturn(Optional.empty());
+			when(alertRepository.findFirstByOriginalId(eq(id))).thenReturn(Optional.of(alert));
+
+			//Act
+			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id);
+
+			//Assert
+			assertThat(result.get()).isEqualTo(alert);
+		}
+
+		@Test
+		@DisplayName("조회에 실패할 경우 Optional.empty()를 반환한다.")
+		void alertNotFound() {
+			//Arrange
+			String id = "a1";
+			when(alertRepository.findById(eq(id))).thenReturn(Optional.empty());
+			when(alertRepository.findFirstByOriginalId(eq(id))).thenReturn(Optional.empty());
+
+			//Act
+			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id);
+
+			//Assert
+			assertThat(result.isEmpty());
+		}
+
+		@Test
+		@DisplayName("알림이 인지되었을때 새로운 인지된 알림이 추가되고 기존 알림은 삭제되어야 한다.")
+		void alertAcknowledgeSuccess() {
+			//Arrange
+			String id = "a1";
+			Alert alert = mock(Alert.class);
+			Alert newAlert = new Alert("id", "id", Alert.Category.FLEET, System.currentTimeMillis());
+			when(alertRepository.findById(eq(id))).thenReturn(Optional.of(alert));
+			when(alert.clone()).thenReturn(newAlert);
+
+			//Act
+			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id);
+
+			//Assert
+			assertThat(result.get()).isEqualTo(newAlert);
+			verify(alertRepository).save(eq(newAlert));
+			verify(alertRepository).delete(eq(alert));
+		}
+	}
 }

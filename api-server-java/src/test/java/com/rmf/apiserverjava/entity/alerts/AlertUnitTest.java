@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.UUID;
 
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -64,6 +63,54 @@ class AlertUnitTest {
 					assertThat(alert.getOriginalId()).isEqualTo(originalId);
 					assertThat(alert.getAcknowledgedBy()).isEqualTo(acknowledgedBy);
 					assertThat(alert.getUnixMillisAcknowledgedTime()).isEqualTo(unixMillisAcknowledgedTime);
+				}
+			}
+
+			@Nested
+			@DisplayName("clone")
+			class Clone {
+				@Test
+				@DisplayName("clone을 통해 복제한 객체는 originalId, category, unixMillisCreatedTime이 같다.")
+				void cloneSuccess() {
+					//Arrange
+					Alert alert = createAlert();
+
+					//Act
+					Alert clonedAlert = alert.clone();
+
+					//Assert
+					assertThat(clonedAlert.getCategory()).isEqualTo(alert.getCategory());
+					assertThat(clonedAlert.getOriginalId()).isEqualTo(alert.getOriginalId());
+					assertThat(clonedAlert.getUnixMillisCreatedTime()).isEqualTo(alert.getUnixMillisCreatedTime());
+					assertThat(clonedAlert.getId()).isNull();
+					assertThat(clonedAlert.getAcknowledgedBy()).isNull();
+					assertThat(clonedAlert.getUnixMillisAcknowledgedTime()).isNull();
+				}
+			}
+
+			@Nested
+			@DisplayName("acknowledge")
+			class Acknowledge {
+				@Test
+				@DisplayName("acknowledge를 수행하면 전달받은 acknowledgedBy와 unixMillisAcknowledgedTime 필드를 설정한다. "
+					+ "id는 originalId + ACK_ID_PREFIX + unixMillisAcknowledgedTime로 설정된다.")
+				void acknowledgeSuccess() {
+					//Arrange
+					Alert alert = createAlert();
+					String acknowledgedBy = "username";
+					long unixMillisAcknowledgedTime = System.currentTimeMillis();
+					String expectedId = alert.getOriginalId() + Alert.ACK_ID_PREFIX + unixMillisAcknowledgedTime;
+					//Act
+
+					Alert acknowledge = alert.acknowledge(unixMillisAcknowledgedTime, acknowledgedBy);
+
+					//Assert
+					assertThat(acknowledge.getCategory()).isEqualTo(alert.getCategory());
+					assertThat(acknowledge.getOriginalId()).isEqualTo(alert.getOriginalId());
+					assertThat(acknowledge.getUnixMillisCreatedTime()).isEqualTo(alert.getUnixMillisCreatedTime());
+					assertThat(acknowledge.getId()).isEqualTo(expectedId);
+					assertThat(acknowledge.getAcknowledgedBy()).isEqualTo(acknowledgedBy);
+					assertThat(acknowledge.getUnixMillisAcknowledgedTime()).isEqualTo(unixMillisAcknowledgedTime);
 				}
 			}
 		}

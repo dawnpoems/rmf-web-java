@@ -33,6 +33,7 @@ import lombok.NoArgsConstructor;
 })
 @Getter
 public class Alert {
+	public static final String ACK_ID_PREFIX = "__";
 	@Id
 	@Column(name = "id", updatable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String id;
@@ -67,6 +68,27 @@ public class Alert {
 	public void update(Category category) {
 		this.category = category;
 		this.unixMillisCreatedTime = System.currentTimeMillis();
+	}
+
+	/**
+	 * Alert를 복제한다. pk는 전달받은 id로 설정한다.
+	 */
+	public Alert clone() {
+		return Alert.builder()
+			.originalId(this.originalId)
+			.category(this.category)
+			.unixMillisCreatedTime(this.unixMillisCreatedTime)
+			.build();
+	}
+
+	/**
+	 * Alert가 인지되었음을 설정한다. id는 originalId + ACK_ID_PREFIX + unixMillisAcknowledgedTime로 설정한다.
+	 */
+	public Alert acknowledge(long unixMillisAcknowledgedTime, String acknowledgedBy) {
+		this.id = this.originalId + ACK_ID_PREFIX + unixMillisAcknowledgedTime;
+		this.unixMillisAcknowledgedTime = unixMillisAcknowledgedTime;
+		this.acknowledgedBy = acknowledgedBy;
+		return this;
 	}
 
 	public enum Category {
