@@ -1,0 +1,156 @@
+package com.rmf.apiserverjava.controller.impl;
+
+import org.springframework.stereotype.Component;
+
+import com.corundumstudio.socketio.SocketIOServer;
+import com.corundumstudio.socketio.listener.ConnectListener;
+import com.corundumstudio.socketio.listener.DataListener;
+import com.corundumstudio.socketio.listener.DisconnectListener;
+import com.rmf.apiserverjava.controller.SocketIoController;
+import com.rmf.apiserverjava.global.annotation.socketio.ListenEvent;
+import com.rmf.apiserverjava.global.annotation.socketio.SendEvent;
+import com.rmf.apiserverjava.rxjava.eventbus.AlertEvents;
+import com.rmf.apiserverjava.rxjava.eventbus.BeaconEvents;
+import com.rmf.apiserverjava.rxjava.eventbus.RmfEvents;
+import com.rmf.apiserverjava.rxjava.eventbus.TaskEvents;
+import com.rmf.apiserverjava.rxjava.eventconsumer.AlertConsumers;
+import com.rmf.apiserverjava.rxjava.eventconsumer.BeaconConsumers;
+import com.rmf.apiserverjava.rxjava.eventconsumer.RmfConsumers;
+import com.rmf.apiserverjava.rxjava.eventconsumer.TaskConsumers;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * SocketIoControllerImpl.
+ *
+ * <p>
+ *	 SocketIoController의 구현체
+ * </p>
+ */
+@Component
+@Slf4j
+public class SocketIoControllerImpl implements SocketIoController {
+	private static final String SUBSCRIBE_EVENT = "subscribe";
+	private static final String UNSUBSCRIBE_EVENT = "unsubscribe";
+	private static final String ALERTS_ROOM_EVENT = "/alerts";
+
+	private final SocketIOServer server;
+	private final RmfEvents rmfEvents;
+	private final AlertEvents alertEvents;
+	private final BeaconEvents beaconEvents;
+	private final TaskEvents taskEvents;
+	private final AlertConsumers alertConsumers;
+	private final BeaconConsumers beaconConsumers;
+	private final TaskConsumers taskConsumers;
+	private final RmfConsumers rmfConsumers;
+
+	/**
+	 * 이벤트 버스, 이벤트 컨슈머 의존성 설정 및 소켓 이벤트 리스너 등록
+	 */
+	public SocketIoControllerImpl(SocketIOServer server, RmfEvents rmfEvents, AlertEvents alertEvents,
+		BeaconEvents beaconEvents, TaskEvents taskEvents, AlertConsumers alertConsumers,
+		BeaconConsumers beaconConsumers, TaskConsumers taskConsumers, RmfConsumers rmfConsumers) {
+		this.server = server;
+
+		this.rmfEvents = rmfEvents;
+		this.alertEvents = alertEvents;
+		this.beaconEvents = beaconEvents;
+		this.taskEvents = taskEvents;
+
+		this.alertConsumers = alertConsumers;
+		this.beaconConsumers = beaconConsumers;
+		this.taskConsumers = taskConsumers;
+		this.rmfConsumers = rmfConsumers;
+
+		// 소켓 이벤트 리스너 등록
+		server.addConnectListener(listenConnected());
+		server.addDisconnectListener(listenDisconnected());
+		server.addEventListener(SUBSCRIBE_EVENT, Message.class, listenSubscribe());
+		server.addEventListener(UNSUBSCRIBE_EVENT, Message.class, listenUnsubscribe());
+
+		// 전송할 소켓 이벤트 등록
+		sendAlertsRoom();
+	}
+
+	/**
+	 * 클라이언트 연결 리스너
+	 */
+	@ListenEvent(eventPath = "/connect")
+	public ConnectListener listenConnected() {
+		return (client) -> {
+			var params = client.getHandshakeData().getUrlParams();
+			log.info(params.toString());
+		};
+	}
+
+	/**
+	 * 클라이언트 연결 해제 리스너
+	 */
+	@ListenEvent(eventPath = "/disconnect")
+	public DisconnectListener listenDisconnected() {
+		return client -> {
+			log.info("disconnect clients: " + client.getSessionId());
+			client.getAllRooms().clear();
+			client.disconnect();
+		};
+	}
+
+	/**
+	 * 클라이언트 구독 리스너. netty에는 기본 제공되지 않아서 커스텀 이벤트로 구현
+	 */
+	@ListenEvent(eventPath = "/subscribe")
+	public DataListener<Message> listenSubscribe() {
+		return (senderClient, data, ackSender) -> {
+			log.info("subscribe clients: " + senderClient.getSessionId() + " to room: " + data.getRoom());
+			senderClient.joinRoom(data.getRoom());
+			senderClient.sendEvent("subscribe", new Success(true));
+		};
+	}
+
+	/**
+	 * 클라이언트 구독 해제 리스너. netty에는 기본 제공되지 않아서 커스텀 이벤트로 구현
+	 */
+	@ListenEvent(eventPath = "/unsubscribe")
+	public DataListener<Message> listenUnsubscribe() {
+		return (senderClient, data, ackSender) -> {
+			log.info("unsubscribe clients: " + senderClient.getSessionId());
+			senderClient.leaveRoom(data.getRoom());
+			senderClient.sendEvent("unsubscribe", new Success(true));
+		};
+	}
+
+	/**
+	 * Alerts 룸에 존재하는 사용자에게 알림을 전송
+	 */
+	@SendEvent(eventPath = "/alerts")
+	public void sendAlertsRoom() {
+		alertConsumers.getAlertsConsumer().subscribe(data -> {
+			log.info("Data send start: " + data);
+			server.getRoomOperations(ALERTS_ROOM_EVENT).sendEvent(ALERTS_ROOM_EVENT, data);
+		}, error -> log.error("Error in alertsStream: " + error.getMessage()));
+	}
+
+	/**
+	 * subsribe, unsubscribe 이벤트에서 클라이언트가 전달하는 데이터
+	 */
+	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor(access = AccessLevel.PROTECTED)
+	public static class Message {
+		private String room;
+	}
+
+	/**
+	 * 클라이언트에게 이벤트 성공 여부를 전달하기 위한 데이터
+	 */
+	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor(access = AccessLevel.PROTECTED)
+	public static class Success {
+		private boolean success;
+	}
+}

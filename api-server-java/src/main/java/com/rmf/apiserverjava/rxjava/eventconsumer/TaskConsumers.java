@@ -1,0 +1,31 @@
+package com.rmf.apiserverjava.rxjava.eventconsumer;
+
+import org.springframework.stereotype.Component;
+
+import com.rmf.apiserverjava.rxjava.eventbus.TaskEvents;
+
+import io.reactivex.rxjava3.core.Observable;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * TaskConsumers.
+ *
+ * <p>
+ *     Task 이벤트를 구독하는 이벤트 컨슈머. shared()를 통해 다수의 구독자가 동일한 이벤트를 구독할 수 있다.
+ * </p>
+ */
+@Component
+@Getter
+@Slf4j
+public class TaskConsumers {
+	private final TaskEvents taskEvents;
+
+	private final Observable<String> taskStatesConsumer;
+
+	public TaskConsumers(TaskEvents taskEvents) {
+		this.taskEvents = taskEvents;
+		taskStatesConsumer = taskEvents.getTaskStatesEvent().share();
+		taskStatesConsumer.doOnNext(data -> log.info("Task State Data received: " + data));
+	}
+}

@@ -51,7 +51,7 @@ dependencies {
     implementation 'com.corundumstudio.socketio:netty-socketio:2.0.9'
 
     // rx java 추가
-    implementation 'io.reactivex:rxjava:1.3.8'
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.0'
 
     // mysql 추가
     implementation 'mysql:mysql-connector-java:8.0.27'
@@ -102,6 +102,8 @@ def	jacocoExcludes = [
         '*.dto.*',
         '*Converter*',
         '*.utils.*',
+        '*.rxjava.*',
+        '*.SocketIoControllerImpl*',
 ] + QDomains + enums
 
 //커버리지 리포트 생성
