@@ -7,6 +7,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
@@ -15,6 +17,7 @@ import lombok.NoArgsConstructor;
 
 //주석은 추후 로그인 관련 기능 추가시 추가
 @Entity
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User {
 
@@ -31,4 +34,10 @@ public class User {
 	// @OneToOne(fetch = FetchType.LAZY)
 	// @JoinColumn(name = "email_id", nullable = false, columnDefinition = "INTEGER")
 	// private Email email;
+
+	@Builder
+	public User(boolean isAdmin, String username) {
+		this.isAdmin = isAdmin;
+		this.username = username;
+	}
 }

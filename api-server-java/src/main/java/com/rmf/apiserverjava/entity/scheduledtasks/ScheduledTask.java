@@ -2,20 +2,27 @@ package com.rmf.apiserverjava.entity.scheduledtasks;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Optional;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+
+import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
+@Getter
 @Table(name = "scheduledtask")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ScheduledTask {
@@ -26,7 +33,8 @@ public class ScheduledTask {
 	private int id;
 
 	@Column(name = "task_request", nullable = false, columnDefinition = "json")
-	private String taskRequest;
+	@JdbcTypeCode(SqlTypes.JSON)
+	private TaskRequestApi taskRequest;
 
 	@Column(name = "created_by", nullable = false, columnDefinition = "VARCHAR(255)")
 	private String createdBy;
@@ -37,4 +45,29 @@ public class ScheduledTask {
 	@Column(name = "except_dates", columnDefinition = "json")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private List<String> exceptDates;
+
+	@OneToMany(mappedBy = "scheduledTask")
+	private List<ScheduledTaskSchedule> schedules;
+
+	/**
+	 * 연관관계 편의 메서드 - 호출
+	 */
+	protected void addScheduledTaskSchedule(ScheduledTaskSchedule scheduledTaskSchedule) {
+		Optional<ScheduledTaskSchedule> result = this.schedules.stream()
+			.filter(s -> s.getUuid().equals(scheduledTaskSchedule.getUuid()))
+			.findAny();
+		result.ifPresent(taskSchedule -> this.schedules.remove(taskSchedule));
+		this.schedules.add(scheduledTaskSchedule);
+	}
+
+	@Builder
+	public ScheduledTask(String createdBy, List<String> exceptDates, int id, Timestamp lastRan,
+		List<ScheduledTaskSchedule> schedules, TaskRequestApi taskRequest) {
+		this.createdBy = createdBy;
+		this.exceptDates = exceptDates;
+		this.id = id;
+		this.lastRan = lastRan;
+		this.schedules = schedules;
+		this.taskRequest = taskRequest;
+	}
 }

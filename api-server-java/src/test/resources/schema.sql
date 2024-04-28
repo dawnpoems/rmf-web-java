@@ -134,6 +134,7 @@ CREATE TABLE IF NOT EXISTS scheduledtask (
 
 CREATE TABLE IF NOT EXISTS scheduledtaskschedule (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    uuid VARCHAR(255) NOT NULL,
     every SMALLINT,
     start_from TIMESTAMP,
     until TIMESTAMP,
