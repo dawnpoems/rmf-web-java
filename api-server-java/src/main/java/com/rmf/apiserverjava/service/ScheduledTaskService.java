@@ -16,6 +16,4 @@ public interface ScheduledTaskService {
 	List<ScheduledTask> getScheduledTasks(ScheduledTaskSearchCondition condition);
 
 	Optional<ScheduledTask> postScheduledTask(CreateScheduledTaskDto condition, User user);
-
-	void scheduleTask(ScheduledTask scheduledTask);
 }

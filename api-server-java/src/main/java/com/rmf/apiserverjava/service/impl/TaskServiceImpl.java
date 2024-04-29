@@ -79,4 +79,9 @@ public class TaskServiceImpl implements TaskService {
 	// public Optional<TaskEventLog> getTaskLog(TaskLogRequestDto taskLogRequestDto) {
 	// 	return Optional.empty();
 	// }
+
+	@Override
+	public void postDispatchTask(TaskRequestApi taskRequest) {
+		// TODO: Implement this method
+	}
 }

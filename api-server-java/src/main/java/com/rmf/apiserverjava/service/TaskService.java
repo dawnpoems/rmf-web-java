@@ -28,4 +28,6 @@ public interface TaskService {
 	public Optional<TaskStateApi> getTaskState(String taskId);
 	//
 	// public Optional<TaskEventLog> getTaskLog(TaskLogRequestDto taskLogRequestDto);
+
+	void postDispatchTask(TaskRequestApi taskRequest);
 }

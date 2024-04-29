@@ -1,7 +1,18 @@
 package com.rmf.apiserverjava.entity.scheduledtasks;
 
 import java.sql.Timestamp;
+import java.time.temporal.ChronoField;
+import java.util.Calendar;
 import java.util.UUID;
+
+import org.quartz.CronExpression;
+import org.quartz.CronScheduleBuilder;
+import org.quartz.ScheduleBuilder;
+import org.quartz.SimpleScheduleBuilder;
+import org.quartz.SimpleTrigger;
+import org.quartz.Trigger;
+import org.quartz.TriggerBuilder;
+import org.springframework.scheduling.support.CronTrigger;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -21,7 +32,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Getter
@@ -62,14 +72,6 @@ public class ScheduledTaskSchedule {
 	@JoinColumn(name = "scheduled_task_id", nullable = false, columnDefinition = "INTEGER")
 	private ScheduledTask scheduledTask;
 
-	/**
-	 * 연관관계 편의 메서드 - 주체
-	 */
-	public void setScheduledTaskWith(ScheduledTask scheduledTask) {
-		this.scheduledTask = scheduledTask;
-		this.scheduledTask.addScheduledTaskSchedule(this);
-	}
-
 	@Builder
 	public ScheduledTaskSchedule(int id, Short every, Timestamp startFrom, Timestamp until, Period period, String at,
 		ScheduledTask scheduledTask) {
@@ -82,20 +84,62 @@ public class ScheduledTaskSchedule {
 		this.scheduledTask = scheduledTask;
 	}
 
+	/**
+	 * 연관관계 편의 메서드 - 주체
+	 */
+	public void setScheduledTaskWith(ScheduledTask scheduledTask) {
+		this.scheduledTask = scheduledTask;
+		this.scheduledTask.addScheduledTaskSchedule(this);
+	}
+
+	/**
+	 * ScheduledTaskSchedule을 Trigger로 변환합니다.
+	 */
+	public Trigger toTrigger() {
+		ScheduleBuilder<?> scheduleBuilder = this.getScheduleBuilder();
+		return TriggerBuilder.newTrigger()
+			.startAt(startFrom)
+			.withSchedule(scheduleBuilder)
+			.endAt(until)
+			.build();
+	}
+
+	/**
+	 * ScheduledTaskSchedule의 프로퍼티를 기반으로 ScheduleBuilder를 반환합니다.
+	 */
+	private ScheduleBuilder<?> getScheduleBuilder() {
+		int every = this.every == null ? 1 : this.every;
+		String[] hourAndMinute = at.split(":");
+		int hour = Integer.parseInt(hourAndMinute[0]);
+		int minute = Integer.parseInt(hourAndMinute[1]);
+
+		if (period == Period.day) {
+			return CronScheduleBuilder.dailyAtHourAndMinute(hour, minute);
+		} else if (period == Period.hour) {
+			return SimpleScheduleBuilder.repeatHourlyForever(every);
+		} else if (period == Period.minute) {
+			return SimpleScheduleBuilder.repeatMinutelyForever(every);
+		} else {    // period이 요일인 경우
+			return CronScheduleBuilder.weeklyOnDayAndHourAndMinute(period.getDayOfWeek(), hour, minute);
+		}
+	}
+
 	@Getter
 	@RequiredArgsConstructor
 	public enum Period {
-		monday("monday"),
-		tuesday("tuesday"),
-		wednesday("wednesday"),
-		thursday("thursday"),
-		friday("friday"),
-		saturday("saturday"),
-		sunday("sunday"),
-		day("day"),
-		hour("hour"),
-		minute("minute");
+		monday("monday", Calendar.MONDAY),
+		tuesday("tuesday", Calendar.TUESDAY),
+		wednesday("wednesday", Calendar.WEDNESDAY),
+		thursday("thursday", Calendar.THURSDAY),
+		friday("friday", Calendar.FRIDAY),
+		saturday("saturday", Calendar.SATURDAY),
+		sunday("sunday", Calendar.SUNDAY),
+		day("day", -1),
+		hour("hour", -1),
+		minute("minute", -1);
 
 		private final String value;
+
+		private final int dayOfWeek;
 	}
 }

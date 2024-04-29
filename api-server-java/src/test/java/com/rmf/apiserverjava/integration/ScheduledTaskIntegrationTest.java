@@ -388,9 +388,11 @@ public class ScheduledTaskIntegrationTest {
 	@Nested
 	@DisplayName("POST /scheduled_tasks")
 	class PostScheduledTask {
-		@Test
+		@ParameterizedTest
+		@ValueSource(strings = {"monday", "tuesday", "wednesday", "thursday", "friday",
+			"saturday", "sunday", "day", "hour", "minute"})
 		@DisplayName("ScheduledTask를 등록한다.")
-		void createScheduledTask() throws Exception {
+		void createScheduledTask(String period) throws Exception {
 			// Arrange
 			TaskRequestApi taskRequest = TaskRequestApi.builder()
 				.unixMillisEarliestStartTime(System.currentTimeMillis())
@@ -401,7 +403,7 @@ public class ScheduledTaskIntegrationTest {
 				.build();
 			ScheduledTaskScheduleRequestDto schedule = ScheduledTaskScheduleRequestDto.builder()
 				.startFrom(Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z")))
-				.period(Period.monday)
+				.period(Period.valueOf(period))
 				.at("18:44")
 				.build();
 			CreateScheduledTaskDto createScheduledTaskDto = CreateScheduledTaskDto.builder()

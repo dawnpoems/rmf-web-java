@@ -1,11 +1,13 @@
 package com.rmf.apiserverjava.entity.scheduledtasks;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.quartz.Trigger;
 
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 
@@ -49,6 +51,17 @@ public class ScheduledTask {
 	@OneToMany(mappedBy = "scheduledTask")
 	private List<ScheduledTaskSchedule> schedules;
 
+	@Builder
+	public ScheduledTask(String createdBy, List<String> exceptDates, int id, Timestamp lastRan,
+		List<ScheduledTaskSchedule> schedules, TaskRequestApi taskRequest) {
+		this.createdBy = createdBy;
+		this.exceptDates = exceptDates;
+		this.id = id;
+		this.lastRan = lastRan;
+		this.schedules = schedules;
+		this.taskRequest = taskRequest;
+	}
+
 	/**
 	 * 연관관계 편의 메서드 - 호출
 	 */
@@ -60,14 +73,14 @@ public class ScheduledTask {
 		this.schedules.add(scheduledTaskSchedule);
 	}
 
-	@Builder
-	public ScheduledTask(String createdBy, List<String> exceptDates, int id, Timestamp lastRan,
-		List<ScheduledTaskSchedule> schedules, TaskRequestApi taskRequest) {
-		this.createdBy = createdBy;
-		this.exceptDates = exceptDates;
-		this.id = id;
-		this.lastRan = lastRan;
-		this.schedules = schedules;
-		this.taskRequest = taskRequest;
+	public void updateLastRun(LocalDateTime now) {
+		this.lastRan = Timestamp.valueOf(now);
+	}
+
+	/**
+	 * Trigger 목록을 반환합니다.
+	 */
+	public List<Trigger> getTriggers() {
+		return this.schedules.stream().map(ScheduledTaskSchedule::toTrigger).toList();
 	}
 }

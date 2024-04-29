@@ -50,6 +50,9 @@ dependencies {
     // netty-socketio 추가
     implementation 'com.corundumstudio.socketio:netty-socketio:2.0.9'
 
+    // quartz 추가
+    implementation 'org.springframework.boot:spring-boot-starter-quartz'
+
     // rx java 추가
     implementation 'io.reactivex.rxjava3:rxjava:3.1.0'
 
@@ -104,6 +107,7 @@ def	jacocoExcludes = [
         '*.utils.*',
         '*.rxjava.*',
         '*.SocketIoControllerImpl*',
+        '*.jobs.*',
 ] + QDomains + enums
 
 //커버리지 리포트 생성

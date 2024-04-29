@@ -1,5 +1,6 @@
 package com.rmf.apiserverjava;
 
+import org.quartz.SchedulerException;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -15,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 @SpringBootApplication
 @Slf4j
 public class ApiServerJavaApplication {
+
 	private static SocketIOServer nettyServer;
 
 	/**
@@ -31,7 +33,7 @@ public class ApiServerJavaApplication {
 	 * 서버가 종료될 때 nettyServer를 종료
 	 */
 	@PreDestroy
-	public void onExit() {
+	public void onExit() throws SchedulerException {
 		log.info("SERVER SHUT DOWN");
 		nettyServer.stop();
 	}

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.quartz.SchedulerException;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskDto;
@@ -27,6 +28,7 @@ import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.repository.ScheduledTaskRepository;
 import com.rmf.apiserverjava.repository.ScheduledTaskScheduleRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
+import com.rmf.apiserverjava.service.QuartzService;
 
 @UnitTest
 class ScheduledTaskServiceImplUnitTest {
@@ -36,6 +38,9 @@ class ScheduledTaskServiceImplUnitTest {
 
 	@Mock
 	ScheduledTaskScheduleRepository scheduledTaskScheduleRepository;
+
+	@Mock
+	QuartzService quartzService;
 
 	@InjectMocks
 	ScheduledTaskServiceImpl scheduledTaskService;
@@ -86,13 +91,15 @@ class ScheduledTaskServiceImplUnitTest {
 	class PostScheduledTask {
 		@Test
 		@DisplayName("등록에 성공할 경우 Optional<ScheduledTask>를 반환한다.")
-		void saveScheduledTask() {
+		void saveScheduledTask() throws SchedulerException {
 			// Arrange
 			ScheduledTask scheduledTask = mock(ScheduledTask.class);
 			ScheduledTaskSchedule scheduledTaskSchedule = mock(ScheduledTaskSchedule.class);
 
 			when(scheduledTaskRepository.save(any(ScheduledTask.class))).thenReturn(scheduledTask);
 			when(scheduledTaskScheduleRepository.saveAll(anyList())).thenReturn(List.of(scheduledTaskSchedule));
+			doNothing().when(quartzService).scheduleTask(any(ScheduledTask.class));
+
 
 			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
 			List<ScheduledTaskScheduleRequestDto> schedules = new ArrayList<>();
@@ -101,7 +108,7 @@ class ScheduledTaskServiceImplUnitTest {
 				.until(timestamp)
 				.every((short)1)
 				.period(Period.monday)
-				.at("00:00")
+				.at("18:44")
 				.build();
 			schedules.add(scheduledTaskScheduleRequestDto);
 			CreateScheduledTaskDto createScheduledTaskDto = CreateScheduledTaskDto.builder()
