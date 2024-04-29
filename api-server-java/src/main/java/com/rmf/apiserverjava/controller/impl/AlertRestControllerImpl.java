@@ -85,7 +85,6 @@ public class AlertRestControllerImpl implements AlertRestController {
 	public ResponseEntity<AlertResponseDto> acknowledgeAlert(@PathVariable String alertId) {
 		Alert alert = alertService.acknowledgeAlert(alertId)
 			.orElseThrow(() -> new NotFoundException(ACKNOWLEDGE_ALERT_FAILED + alertId));
-		// TODO: alert_events.alerts.on_next(alert) socket io 구현시 추가
 		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));
 	}
 }

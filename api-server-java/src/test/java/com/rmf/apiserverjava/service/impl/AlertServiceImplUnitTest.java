@@ -14,16 +14,21 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
+import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
 import com.rmf.apiserverjava.dto.alerts.CreateAlertDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
 import com.rmf.apiserverjava.repository.AlertRepository;
+import com.rmf.apiserverjava.rxjava.eventbus.AlertEvents;
+
+import io.reactivex.rxjava3.subjects.PublishSubject;
 
 @UnitTest
 class AlertServiceImplUnitTest {
 
 	@Mock
 	AlertRepository alertRepository;
-
+	@Mock
+	AlertEvents alertEvents;
 	@InjectMocks
 	AlertServiceImpl alertServiceImpl;
 
@@ -97,6 +102,7 @@ class AlertServiceImplUnitTest {
 			when(alertRepository.findById(eq(id))).thenReturn(Optional.of(alert));
 			when(createAlertDto.getCategory()).thenReturn(category);
 			when(createAlertDto.getAlertId()).thenReturn(id);
+			when(alertEvents.getAlertsEvent()).thenReturn(mock(PublishSubject.class));
 
 			//Act
 			Optional<Alert> result = alertServiceImpl.createAlert(createAlertDto);
@@ -117,6 +123,7 @@ class AlertServiceImplUnitTest {
 
 			when(alertRepository.findById(eq(id))).thenReturn(Optional.empty());
 			when(createAlertDto.getAlertId()).thenReturn(id);
+			when(alertEvents.getAlertsEvent()).thenReturn(mock(PublishSubject.class));
 
 			//Act
 			Optional<Alert> result = alertServiceImpl.createAlert(createAlertDto);
@@ -184,6 +191,8 @@ class AlertServiceImplUnitTest {
 			Alert alert = mock(Alert.class);
 			Alert newAlert = new Alert("id", "id", Alert.Category.FLEET, System.currentTimeMillis());
 			when(alertRepository.findById(eq(id))).thenReturn(Optional.of(alert));
+			when(alertEvents.getAlertsEvent()).thenReturn(mock(PublishSubject.class));
+
 			when(alert.clone()).thenReturn(newAlert);
 
 			//Act
