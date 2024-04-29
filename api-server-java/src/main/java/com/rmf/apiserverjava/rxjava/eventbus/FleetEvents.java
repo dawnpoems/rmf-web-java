@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.rxjava.eventbus;
 
 import org.springframework.stereotype.Component;
 
+import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
 
 import io.reactivex.rxjava3.subjects.PublishSubject;
@@ -18,7 +19,7 @@ import lombok.Getter;
 @Getter
 public class FleetEvents {
 	private final PublishSubject<FleetStateApi> fleetStatesEvent;
-	private final PublishSubject<String> fleetEventLogsEvent;
+	private final PublishSubject<FleetLogApi> fleetEventLogsEvent;
 
 	public FleetEvents() {
 		fleetStatesEvent = PublishSubject.create();

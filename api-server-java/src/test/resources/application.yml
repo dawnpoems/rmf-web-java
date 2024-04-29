@@ -18,6 +18,10 @@ spring:
         show_sql: true
         format_sql: true
         use_sql_comments: false
+socketio:
+  server:
+    hostname: localhost
+    port: 0
 
 #JPA log
 logging:

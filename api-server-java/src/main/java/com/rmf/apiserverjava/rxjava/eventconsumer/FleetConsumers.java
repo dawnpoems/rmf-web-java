@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.rxjava.eventconsumer;
 
 import org.springframework.stereotype.Component;
 
+import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
 import com.rmf.apiserverjava.rxjava.eventbus.FleetEvents;
 
@@ -23,10 +24,14 @@ public class FleetConsumers {
 	private final FleetEvents fleetEvents;
 
 	private final Observable<FleetStateApi> fleetStatesConsumer;
+	private final Observable<FleetLogApi> fleetLogsConsumer;
 
 	public FleetConsumers(FleetEvents fleetEvents) {
 		this.fleetEvents = fleetEvents;
 		fleetStatesConsumer = fleetEvents.getFleetStatesEvent().share();
 		fleetStatesConsumer.doOnNext(data -> log.info("Fleet State Data received: " + data));
+
+		fleetLogsConsumer = fleetEvents.getFleetEventLogsEvent().share();
+		fleetLogsConsumer.doOnNext(data -> log.info("Fleet Log Data received: " + data));
 	}
 }

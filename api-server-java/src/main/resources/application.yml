@@ -16,3 +16,8 @@ spring:
       hibernate:
         format_sql: true
         ddl-auto: validate
+
+socketio:
+  server:
+    hostname: localhost
+    port: 8081
