@@ -3,11 +3,7 @@ package com.rmf.apiserverjava.service;
 import java.util.List;
 import java.util.Optional;
 
-import com.rmf.apiserverjava.dto.tasks.TaskLogRequestDto;
-import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryDto;
-import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
-import com.rmf.apiserverjava.entity.tasks.TaskRequest;
-import com.rmf.apiserverjava.entity.tasks.TaskState;
+import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
@@ -22,9 +18,9 @@ public interface TaskService {
 	public Optional<TaskRequestApi> getTaskRequest(String taskId);
 
 	/*
-	*
+	* 쿼리파라미터를 기준으로 TaskState의 목록을 조회한다.
 	* */
-	// public List<TaskStateApi> getTaskStateList(TaskStatesQueryDto taskStatesQueryDto);
+	public List<TaskStateApi> getTaskStateList(TaskStatesQueryRequestDto taskStatesQueryRequestDto);
 
 	/*
 	* TaskId를 기준으로 TaskState를 조회한다.

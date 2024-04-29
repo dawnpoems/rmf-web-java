@@ -3,18 +3,28 @@ package com.rmf.apiserverjava.service.impl;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.util.List;
 import java.util.Optional;
 
+import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Bean;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
+import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
+import com.rmf.apiserverjava.dto.time.TimeRangeDto;
 import com.rmf.apiserverjava.entity.tasks.TaskRequest;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
+import com.rmf.apiserverjava.global.parser.LogBetweenParser;
 import com.rmf.apiserverjava.repository.TaskRequestRepository;
+import com.rmf.apiserverjava.repository.TaskStateQueryRepository;
 import com.rmf.apiserverjava.repository.TaskStateRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
@@ -27,6 +37,12 @@ class TaskServiceImplUnitTest {
 
 	@Mock
 	TaskStateRepository taskStateRepository;
+
+	@Mock
+	TaskStateQueryRepository taskStateQueryRepository;
+
+	@Mock
+	LogBetweenParser logBetweenParser;
 
 	@InjectMocks
 	TaskServiceImpl taskServiceImpl;
@@ -67,6 +83,65 @@ class TaskServiceImplUnitTest {
 	}
 
 	@Nested
+	@DisplayName("queryTaskState")
+	class QueryTaskState {
+
+		@Test
+		@DisplayName("조회에 성공할 경우 List<TaskStateApi>를 반환한다.")
+		void queryTaskStateFound() {
+			//Arrange
+			TaskState state = mock(TaskState.class);
+			TaskStateApi stateApi = mock(TaskStateApi.class);
+			when(state.getData()).thenReturn(stateApi);
+			when(taskStateQueryRepository.findAllTaskStateByQuery(any())).thenReturn(List.of(state));
+
+			//Act
+			List<TaskStateApi> result = taskServiceImpl.getTaskStateList(mock(TaskStatesQueryRequestDto.class));
+
+			//Assert
+			assertThat(result).contains(stateApi);
+		}
+
+		@Test
+		@DisplayName("쿼리가 존재할 경우, 쿼리에 맞는 TaskStateApi를 반환한다.")
+		void queryTaskStateFoundWithQuery() {
+
+			//Arrange
+			TaskState state = mock(TaskState.class);
+			TaskStateApi stateApi = mock(TaskStateApi.class);
+			TaskStatesQueryRequestDto queryRequestDto = mock(TaskStatesQueryRequestDto.class);
+			when(queryRequestDto.getTaskId()).thenReturn("t1");
+			when(queryRequestDto.getCategory()).thenReturn("category");
+			when(queryRequestDto.getStartTimeBetween()).thenReturn("0,10000");
+			when(queryRequestDto.getFinishTimeBetween()).thenReturn("0,10000");
+			when(queryRequestDto.getAssignedTo()).thenReturn("assignedTo");
+			when(queryRequestDto.getStatus()).thenReturn("status");
+			when(state.getData()).thenReturn(stateApi);
+			when(taskStateQueryRepository.findAllTaskStateByQuery(any())).thenReturn(List.of(state));
+
+			//Act
+			List<TaskStateApi> result = taskServiceImpl.getTaskStateList(queryRequestDto);
+
+			//Assert
+			assertThat(result).contains(stateApi);
+		}
+
+		@Test
+		@DisplayName("조회에 실패할 경우 빈 List를 반환한다.")
+		void queryTaskStateNotFound() {
+			//Arrange
+			when(taskStateQueryRepository.findAllTaskStateByQuery(any())).thenReturn(List.of());
+
+			//Act
+			List<TaskStateApi> result = taskServiceImpl.getTaskStateList(mock(TaskStatesQueryRequestDto.class));
+
+			//Assert
+			assertThat(result).isEmpty();
+
+		}
+	}
+
+	@Nested
 	@DisplayName("getTaskState")
 	class GetTaskState {
 		@Test
@@ -101,3 +176,4 @@ class TaskServiceImplUnitTest {
 		}
 	}
 }
+

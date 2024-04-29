@@ -1,21 +1,24 @@
 package com.rmf.apiserverjava.controller.impl;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.rmf.apiserverjava.controller.TaskRestController;
-import com.rmf.apiserverjava.entity.tasks.TaskRequest;
+import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 import com.rmf.apiserverjava.service.TaskService;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @Controller
 @RestController
@@ -34,11 +37,20 @@ public class TaskRestControllerImpl implements TaskRestController {
 		return ResponseEntity.ok(taskRequestApi);
 	}
 
-	// @Override
-	// @GetMapping("")
-	// public List<TaskState> queryTaskState(@PathVariable String taskId) {
-	// 	return null;
-	// }
+	@Override
+	@GetMapping("")
+	public List<TaskStateApi> queryTaskState(
+		@RequestParam(name = "task_id", required = false) String taskId,
+		@RequestParam(name = "assigned_to", required = false) String assignedTo,
+		@RequestParam(name = "start_time_between", required = false) String startTimeBetween,
+		@RequestParam(name = "finish_time_between", required = false) String finishTimeBetween,
+		@ModelAttribute TaskStatesQueryRequestDto taskStatesQueryRequestDto) {
+		taskStatesQueryRequestDto.setTaskId(taskId);
+		taskStatesQueryRequestDto.setAssignedTo(assignedTo);
+		taskStatesQueryRequestDto.setStartTimeBetween(startTimeBetween);
+		taskStatesQueryRequestDto.setFinishTimeBetween(finishTimeBetween);
+		return taskService.getTaskStateList(taskStatesQueryRequestDto);
+	}
 
 	@Override
 	@GetMapping("/{taskId}/state")

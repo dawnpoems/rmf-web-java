@@ -90,6 +90,59 @@ public class TaskIntegrationTest {
 	}
 
 	@Nested
+	@DisplayName("GET /tasks")
+	class GetTaskStateList {
+		@Test
+		@DisplayName("쿼리파라미터에 해당하는 taskState가 존재하지 않을 경우 빈 목록을 반환한다.")
+		void getTaskStateListNotFound() throws Exception {
+			//Arrange
+			//Act
+			String response = mockMvc.perform(get("/tasks").param("task_id", "not_exist_task_id"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(response).isEqualTo("[]");
+		}
+
+		@Test
+		@DisplayName("쿼리파라미터에 해당하는 taskState가 존재할 경우 taskStateApi 목록을 반환한다.")
+		void getTaskStateListFound() throws Exception {
+			//Arrange
+			String id = "t1";
+			String category = "category";
+			String assignedTo = "assignedTo";
+			String status = "status";
+			TaskStateApi state = TaskStateApi.builder().build();
+			TaskState taskState = TaskState.builder()
+				.id(id).data(state)
+				.category(category)
+				.assignedTo(assignedTo)
+				.status(status)
+				.build();
+			em.persist(taskState);
+			em.flush();
+			em.clear();
+
+			//Act
+			String rep = mockMvc.perform(get("/tasks")
+					.param("task_id", id)
+					.param("category", category)
+					.param("assigned_to", assignedTo)
+					.param("status", status)
+				)
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+			TaskStateApi[] content = objectMapper.readValue(rep, TaskStateApi[].class);
+
+			//Assert
+			assertThat(content).isNotNull();
+			assertThat(content.length).isEqualTo(1);
+		}
+
+	}
+
+	@Nested
 	@DisplayName("GET /tasks/{taskId}/state")
 	class GetTaskState {
 		@Test

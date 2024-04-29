@@ -106,7 +106,6 @@ public class BeaconsIntegrationTest {
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			BeaconStateDto beaconStateDto = objectMapper.readValue(response, BeaconStateDto.class);
 			//Assert
-			System.out.println("beaconStateDto = " + beaconStateDto);
 			assertThat(beaconStateDto).isNotNull();
 			assertThat(beaconStateDto.getId()).isEqualTo(beaconState.getId());
 			assertThat(beaconStateDto.isOnline()).isEqualTo(beaconState.getOnline() == 1);
