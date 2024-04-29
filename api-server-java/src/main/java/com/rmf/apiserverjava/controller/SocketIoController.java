@@ -43,4 +43,10 @@ public interface SocketIoController {
 	 *
 	 */
 	void sendAlertsRoom();
+
+	/**
+	 * FleetStates 룸에 존재하는 사용자에게 FleetStates를 전송
+	 *
+	 */
+	void sendFleetStatesRoomByName();
 }

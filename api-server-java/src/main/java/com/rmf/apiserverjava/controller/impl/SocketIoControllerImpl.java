@@ -11,10 +11,12 @@ import com.rmf.apiserverjava.global.annotation.socketio.ListenEvent;
 import com.rmf.apiserverjava.global.annotation.socketio.SendEvent;
 import com.rmf.apiserverjava.rxjava.eventbus.AlertEvents;
 import com.rmf.apiserverjava.rxjava.eventbus.BeaconEvents;
+import com.rmf.apiserverjava.rxjava.eventbus.FleetEvents;
 import com.rmf.apiserverjava.rxjava.eventbus.RmfEvents;
 import com.rmf.apiserverjava.rxjava.eventbus.TaskEvents;
 import com.rmf.apiserverjava.rxjava.eventconsumer.AlertConsumers;
 import com.rmf.apiserverjava.rxjava.eventconsumer.BeaconConsumers;
+import com.rmf.apiserverjava.rxjava.eventconsumer.FleetConsumers;
 import com.rmf.apiserverjava.rxjava.eventconsumer.RmfConsumers;
 import com.rmf.apiserverjava.rxjava.eventconsumer.TaskConsumers;
 
@@ -37,34 +39,40 @@ public class SocketIoControllerImpl implements SocketIoController {
 	private static final String SUBSCRIBE_EVENT = "subscribe";
 	private static final String UNSUBSCRIBE_EVENT = "unsubscribe";
 	private static final String ALERTS_ROOM_EVENT = "/alerts";
+	private static final String FLEET_STATE_ROOM_EVENT = "/fleets/%s/state";
 
 	private final SocketIOServer server;
 	private final RmfEvents rmfEvents;
 	private final AlertEvents alertEvents;
 	private final BeaconEvents beaconEvents;
 	private final TaskEvents taskEvents;
+	private final FleetEvents fleetEvents;
 	private final AlertConsumers alertConsumers;
 	private final BeaconConsumers beaconConsumers;
 	private final TaskConsumers taskConsumers;
 	private final RmfConsumers rmfConsumers;
+	private final FleetConsumers fleetConsumers;
 
 	/**
 	 * 이벤트 버스, 이벤트 컨슈머 의존성 설정 및 소켓 이벤트 리스너 등록
 	 */
 	public SocketIoControllerImpl(SocketIOServer server, RmfEvents rmfEvents, AlertEvents alertEvents,
-		BeaconEvents beaconEvents, TaskEvents taskEvents, AlertConsumers alertConsumers,
-		BeaconConsumers beaconConsumers, TaskConsumers taskConsumers, RmfConsumers rmfConsumers) {
+		BeaconEvents beaconEvents, FleetEvents fleetEvents, TaskEvents taskEvents, AlertConsumers alertConsumers,
+		BeaconConsumers beaconConsumers, TaskConsumers taskConsumers, RmfConsumers rmfConsumers,
+		FleetConsumers fleetConsumers) {
 		this.server = server;
 
 		this.rmfEvents = rmfEvents;
 		this.alertEvents = alertEvents;
 		this.beaconEvents = beaconEvents;
 		this.taskEvents = taskEvents;
+		this.fleetEvents = fleetEvents;
 
 		this.alertConsumers = alertConsumers;
 		this.beaconConsumers = beaconConsumers;
 		this.taskConsumers = taskConsumers;
 		this.rmfConsumers = rmfConsumers;
+		this.fleetConsumers = fleetConsumers;
 
 		// 소켓 이벤트 리스너 등록
 		server.addConnectListener(listenConnected());
@@ -74,6 +82,8 @@ public class SocketIoControllerImpl implements SocketIoController {
 
 		// 전송할 소켓 이벤트 등록
 		sendAlertsRoom();
+		sendFleetStatesRoomByName();
+
 	}
 
 	/**
@@ -135,7 +145,19 @@ public class SocketIoControllerImpl implements SocketIoController {
 	}
 
 	/**
-	 * subsribe, unsubscribe 이벤트에서 클라이언트가 전달하는 데이터
+	 * fleetState의 Id와 일치하는 room에 존재하는 사용자에게 fleetState 데이터 전송
+	 */
+	@SendEvent(eventPath = "/fleets/{fleetStateName}/state")
+	public void sendFleetStatesRoomByName() {
+		fleetConsumers.getFleetStatesConsumer().subscribe(data -> {
+			log.info("Fleet State Data send start: " + data);
+			String roomName = String.format(FLEET_STATE_ROOM_EVENT, data.getName());
+			server.getRoomOperations(roomName).sendEvent(roomName, data);
+		}, error -> log.error("Error in fleetsStateStream: " + error.getMessage()));
+	}
+
+	/**
+	 * subscribe, unsubscribe 이벤트에서 클라이언트가 전달하는 데이터
 	 */
 	@Data
 	@AllArgsConstructor
