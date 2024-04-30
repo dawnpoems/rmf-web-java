@@ -57,6 +57,12 @@ public interface SocketIoController {
 	void sendTaskStatesRoomByTaskId();
 
 	/**
+	 * TasksLog 룸에 존재하는 사용자에게 TaskEventLog를 전송
+	 *
+	 */
+	void sendTasksLogsRoomByTaskId();
+
+	/**
 	 * FleetStates 룸에 존재하는 사용자에게 FleetStates를 전송
 	 *
 	 */

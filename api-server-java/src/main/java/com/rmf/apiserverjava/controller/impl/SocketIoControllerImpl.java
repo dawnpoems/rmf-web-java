@@ -36,6 +36,8 @@ public class SocketIoControllerImpl implements SocketIoController {
 	private static final String ALERTS_ROOM_EVENT = "/alerts";
 	private static final String BEACONS_ROOM_EVENT = "/beacons";
 	private static final String TASK_STATE_ROOM_EVENT = "/tasks/%s/state";
+
+	private static final String TASK_LOG_ROOM_EVENT = "/tasks/%s/log";
 	private static final String FLEET_STATE_ROOM_EVENT = "/fleets/%s/state";
 	private static final String FLEET_LOG_ROOM_EVENT = "/fleets/%s/log";
 
@@ -70,6 +72,7 @@ public class SocketIoControllerImpl implements SocketIoController {
 		sendAlertsRoom();
 		sendBeaconsRoom();
 		sendTaskStatesRoomByTaskId();
+		sendTasksLogsRoomByTaskId();
 		sendFleetStatesRoomByName();
 		sendFleetLogsRoomByName();
 	}
@@ -156,6 +159,18 @@ public class SocketIoControllerImpl implements SocketIoController {
 	}
 
 	/**
+	 taskEventLog에 taskId와 일치하는 room에 존재하는 사용자에게 taskEventLog 데이터 전송
+	 */
+	@SendEvent(eventPath = "/tasks/{taskId}/log")
+	public void sendTasksLogsRoomByTaskId() {
+		taskConsumers.getTaskEventLogConsumer().subscribe(data -> {
+			log.info("Tasks Log Data send start: " + data);
+			String roomName = String.format(TASK_LOG_ROOM_EVENT, data.getTaskId());
+			server.getRoomOperations(roomName).sendEvent(roomName, data);
+		}, error -> log.error("Error in tasksLogStream: " + error.getMessage()));
+	}
+
+	/**
 	 * fleetState의 Id와 일치하는 room에 존재하는 사용자에게 fleetState 데이터 전송
 	 */
 	@SendEvent(eventPath = "/fleets/{fleetStateName}/state")
@@ -168,9 +183,9 @@ public class SocketIoControllerImpl implements SocketIoController {
 	}
 
 	/**
-	 * fleetLog의 name과 일치하는 room에 존재하는 사용자에게 fleetState 데이터 전송
+	 * fleetLog의 name과 일치하는 room에 존재하는 사용자에게 fleetLog 데이터 전송
 	 */
-	@SendEvent(eventPath = "/fleets/{fleetLogName}/state")
+	@SendEvent(eventPath = "/fleets/{fleetLogName}/log")
 	public void sendFleetLogsRoomByName() {
 		fleetConsumers.getFleetLogsConsumer().subscribe(data -> {
 			log.info("Fleet Log Data send start: " + data);

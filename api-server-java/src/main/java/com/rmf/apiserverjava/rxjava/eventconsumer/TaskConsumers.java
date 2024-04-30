@@ -7,6 +7,8 @@ import javax.swing.text.html.Option;
 import org.springframework.stereotype.Component;
 
 import com.rmf.apiserverjava.entity.tasks.TaskState;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskLogApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 import com.rmf.apiserverjava.rxjava.eventbus.TaskEvents;
 
@@ -29,9 +31,13 @@ public class TaskConsumers {
 
 	private final Observable<TaskStateApi> taskStatesConsumer;
 
+	private final Observable<TaskEventLogApi> taskEventLogConsumer;
+
 	public TaskConsumers(TaskEvents taskEvents) {
 		this.taskEvents = taskEvents;
 		taskStatesConsumer = taskEvents.getTaskStatesEvent().share();
 		taskStatesConsumer.doOnNext(data -> log.info("Task State Data received: " + data));
+		taskEventLogConsumer = taskEvents.getTaskEventLogsEvent().share();
+		taskEventLogConsumer.doOnNext(data -> log.info("Task Event Log Data received: " + data));
 	}
 }
