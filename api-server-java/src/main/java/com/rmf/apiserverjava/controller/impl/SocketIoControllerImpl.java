@@ -40,6 +40,9 @@ public class SocketIoControllerImpl implements SocketIoController {
 	private static final String TASK_LOG_ROOM_EVENT = "/tasks/%s/log";
 	private static final String FLEET_STATE_ROOM_EVENT = "/fleets/%s/state";
 	private static final String FLEET_LOG_ROOM_EVENT = "/fleets/%s/log";
+	private static final String BUILDING_MAP_ROOM_EVENT = "/building_map";
+	private static final String DOOR_STATE_ROOM_EVENT = "/doors/%s/state";
+	private static final String DOOR_HEALTH_ROOM_EVENT = "/doors/%s/health";
 
 	private final SocketIOServer server;
 	private final AlertConsumers alertConsumers;
@@ -75,6 +78,9 @@ public class SocketIoControllerImpl implements SocketIoController {
 		sendTasksLogsRoomByTaskId();
 		sendFleetStatesRoomByName();
 		sendFleetLogsRoomByName();
+		sendBuildingMap();
+		sendDoorState();
+		sendDoorHealth();
 	}
 
 	/**
@@ -192,6 +198,32 @@ public class SocketIoControllerImpl implements SocketIoController {
 			String roomName = String.format(FLEET_LOG_ROOM_EVENT, data.getName());
 			server.getRoomOperations(roomName).sendEvent(roomName, data);
 		}, error -> log.error("Error in fleetsLogStream: " + error.getMessage()));
+	}
+
+	@SendEvent(eventPath = "/building_map")
+	public void sendBuildingMap() {
+		rmfConsumers.getBuildingMapConsumer().subscribe(data -> {
+			log.info("Building Map Data send start: {}", data);
+			server.getRoomOperations(BUILDING_MAP_ROOM_EVENT).sendEvent(BUILDING_MAP_ROOM_EVENT, data);
+		}, error -> log.error("Error in BuildingMapStream: {}", error.getMessage()));
+	}
+
+	@SendEvent(eventPath = "/doors/{doorName}/state")
+	public void sendDoorState() {
+		rmfConsumers.getDoorStateConsumer().subscribe(data -> {
+			String roomName = String.format(DOOR_STATE_ROOM_EVENT, data.getId());
+			log.info("Door State Data send start: {}", data.getId());
+			server.getRoomOperations(roomName).sendEvent(roomName, data);
+		}, error -> log.error("Error in DoorStateStream: {}", error.getMessage()));
+	}
+
+	@SendEvent(eventPath = "/doors/{doorName}/health")
+	public void sendDoorHealth() {
+		rmfConsumers.getDoorHealthConsumer().subscribe(data -> {
+			String roomName = String.format(DOOR_HEALTH_ROOM_EVENT, data.getId());
+			log.info("Door Health Data send start: {}", data.getId());
+			server.getRoomOperations(roomName).sendEvent(roomName, data);
+		}, error -> log.error("Error in DoorHealthStream: {}", error.getMessage()));
 	}
 
 	/**

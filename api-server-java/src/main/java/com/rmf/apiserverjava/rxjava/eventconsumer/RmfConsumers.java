@@ -2,6 +2,9 @@ package com.rmf.apiserverjava.rxjava.eventconsumer;
 
 import org.springframework.stereotype.Component;
 
+import com.rmf.apiserverjava.entity.buildingmaps.BuildingMap;
+import com.rmf.apiserverjava.entity.doors.DoorHealth;
+import com.rmf.apiserverjava.entity.doors.DoorState;
 import com.rmf.apiserverjava.rxjava.eventbus.RmfEvents;
 
 import io.reactivex.rxjava3.core.Observable;
@@ -21,8 +24,8 @@ import lombok.extern.slf4j.Slf4j;
 public class RmfConsumers {
 	private final RmfEvents RmfEvents;
 
-	private final Observable<String> doorStateConsumer;
-	private final Observable<String> doorHealthConsumer;
+	private final Observable<DoorState> doorStateConsumer;
+	private final Observable<DoorHealth> doorHealthConsumer;
 	private final Observable<String> liftStatesConsumer;
 	private final Observable<String> liftHealthConsumer;
 	private final Observable<String> dispenserStatesConsumer;
@@ -31,7 +34,7 @@ public class RmfConsumers {
 	private final Observable<String> ingestorHealthConsumer;
 	private final Observable<String> fleetStatesConsumer;
 	private final Observable<String> robotHealthConsumer;
-	private final Observable<String> buildingMapConsumer;
+	private final Observable<BuildingMap> buildingMapConsumer;
 
 	public RmfConsumers(RmfEvents RmfEvents) {
 		this.RmfEvents = RmfEvents;

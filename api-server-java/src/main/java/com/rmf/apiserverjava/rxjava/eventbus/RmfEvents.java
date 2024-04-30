@@ -2,6 +2,10 @@ package com.rmf.apiserverjava.rxjava.eventbus;
 
 import org.springframework.stereotype.Component;
 
+import com.rmf.apiserverjava.entity.buildingmaps.BuildingMap;
+import com.rmf.apiserverjava.entity.doors.DoorHealth;
+import com.rmf.apiserverjava.entity.doors.DoorState;
+
 import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 import jakarta.validation.constraints.NotNull;
@@ -17,8 +21,8 @@ import lombok.Getter;
 @Component
 @Getter
 public class RmfEvents {
-	private final PublishSubject<String> doorStateEvent;
-	private final PublishSubject<String> doorHealthEvent;
+	private final PublishSubject<DoorState> doorStateEvent;
+	private final PublishSubject<DoorHealth> doorHealthEvent;
 	private final PublishSubject<String> liftStatesEvent;
 	private final PublishSubject<String> liftHealthEvent;
 	private final PublishSubject<String> dispenserStatesEvent;
@@ -27,7 +31,7 @@ public class RmfEvents {
 	private final PublishSubject<String> ingestorHealthEvent;
 	private final PublishSubject<String> fleetStatesEvent;
 	private final PublishSubject<String> robotHealthEvent;
-	private final @NotNull BehaviorSubject<String> buildingMapEvent;
+	private final @NotNull BehaviorSubject<BuildingMap> buildingMapEvent;
 
 	public RmfEvents() {
 		doorStateEvent = PublishSubject.create();
