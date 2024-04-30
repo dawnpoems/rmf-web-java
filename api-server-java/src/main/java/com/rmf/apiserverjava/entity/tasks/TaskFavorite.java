@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.entity.tasks;
 
 import java.sql.Timestamp;
 import java.util.Map;
+import java.util.UUID;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -12,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -32,7 +34,7 @@ public class TaskFavorite {
 
 	@Id
 	@Column(updatable = false, unique = true, columnDefinition = "VARCHAR(255)")
-	private String id;
+	private String id = UUID.randomUUID().toString();
 
 	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
 	private String name;
@@ -53,4 +55,18 @@ public class TaskFavorite {
 
 	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
 	private String user;
+
+	/**
+	 * id와 unixMillisEarliestStartTime은 필드 레벨에서 설정한다.
+	 */
+	@Builder
+	public TaskFavorite(String name, Map<String, Object> priority,
+		String category, Map<String, Object> description, String user, Timestamp unixMillisEarliestStartTime) {
+		this.name = name;
+		this.priority = priority;
+		this.category = category;
+		this.description = description;
+		this.user = user;
+		this.unixMillisEarliestStartTime = unixMillisEarliestStartTime;
+	}
 }

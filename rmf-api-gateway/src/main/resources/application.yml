@@ -83,6 +83,16 @@ spring:
           uri: http://localhost:8080
           predicates:
             - Path=/tasks/{task_id}/log
+        - id: task-favorite-api
+          uri: http://localhost:8080
+          predicates:
+            - Path=/favorite_task
+            - Method=GET,POST
+        - id: task-favorite-delete-api
+          uri: http://localhost:8080
+          predicates:
+            - Path=/favorite_task/{favoriteTaskId}
+            - Method=DELETE
         - id: query-task-state-api
           uri: http://localhost:8080
           predicates:
