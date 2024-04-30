@@ -35,4 +35,11 @@ public class FleetState {
 		this.name = name;
 		this.data = data;
 	}
+
+	/**
+	 * FleetStateApi 객체를 전달받아 data 필드를 업데이트
+	 */
+	public void updateData(FleetStateApi fleetStateApi) {
+		this.data = fleetStateApi;
+	}
 }

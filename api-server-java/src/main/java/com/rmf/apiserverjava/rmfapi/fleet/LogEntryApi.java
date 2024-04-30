@@ -1,7 +1,11 @@
 package com.rmf.apiserverjava.rmfapi.fleet;
 
+import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.rmf.apiserverjava.baseentity.LogMixin;
+import com.rmf.apiserverjava.entity.fleets.FleetLogLog;
 import com.rmf.apiserverjava.rmfapi.Tier;
 
 import lombok.AccessLevel;
@@ -24,10 +28,24 @@ public class LogEntryApi {
 	// The text of the log entry
 	private String text;
 
+	public LogEntryApi(int seq, Tier tier, long unixMillisTime, String text) {
+		this.seq = seq;
+		this.tier = tier;
+		this.unixMillisTime = unixMillisTime;
+		this.text = text;
+	}
+
 	public LogEntryApi(LogMixin log) {
 		this.seq = log.getSeq();
 		this.tier = log.getTier();
 		this.unixMillisTime = log.getUnixMillisTime();
 		this.text = log.getText();
+	}
+
+	@Mapper
+	public interface MapStruct {
+		MapStruct INSTANCE = Mappers.getMapper(MapStruct.class);
+
+		FleetLogLog toFleetLogLogEntity(LogEntryApi fleetLogLog);
 	}
 }

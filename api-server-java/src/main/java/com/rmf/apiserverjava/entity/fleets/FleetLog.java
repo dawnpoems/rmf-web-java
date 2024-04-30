@@ -2,6 +2,9 @@ package com.rmf.apiserverjava.entity.fleets;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
+import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -30,6 +34,7 @@ public class FleetLog {
 	@OneToMany(mappedBy = "fleet", orphanRemoval = true)
 	private List<FleetLogRobots> robots = new ArrayList<>();
 
+	@Builder
 	public FleetLog(String name) {
 		this.name = name;
 	}

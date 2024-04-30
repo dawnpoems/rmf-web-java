@@ -1,10 +1,13 @@
 package com.rmf.apiserverjava.entity.fleets;
 
 import com.rmf.apiserverjava.baseentity.LogMixin;
+import com.rmf.apiserverjava.rmfapi.Tier;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -12,9 +15,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -41,4 +46,20 @@ public class FleetLogLog extends LogMixin {
 	@JoinColumn(name = "fleet_id", nullable = false, columnDefinition = "VARCHAR(255)")
 	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
 	private FleetLog fleet;
+
+	@Builder
+	public FleetLogLog(int seq, Tier tier, long unixMillisTime, String text) {
+		this.seq = seq;
+		this.tier = tier;
+		this.unixMillisTime = unixMillisTime;
+		this.text = text;
+	}
+
+	/**
+	 * 연관관계 동기화를 하지 않고 FleetLog를 설정.
+	 */
+	public FleetLogLog setFleetLogWithoutRelation(FleetLog fleet) {
+		this.fleet = fleet;
+		return this;
+	}
 }

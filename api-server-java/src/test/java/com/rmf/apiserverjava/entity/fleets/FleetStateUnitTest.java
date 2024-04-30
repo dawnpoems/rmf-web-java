@@ -1,5 +1,6 @@
 package com.rmf.apiserverjava.entity.fleets;
 
+import static org.assertj.core.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -33,6 +34,24 @@ class FleetStateUnitTest {
 					//Assert
 					assertNotNull(fleetState);
 				}
+			}
+		}
+
+		@Nested
+		@DisplayName("updateData")
+		class UpdateData {
+			@Test
+			@DisplayName("FleetStateApi 객체를 전달받아 data 필드를 업데이트한다.")
+			void updateDataTest() {
+				//Arrange
+				FleetState fleetState = new FleetState();
+				FleetStateApi data = mock(FleetStateApi.class);
+
+				//Act
+				fleetState.updateData(data);
+
+				//Assert
+				assertThat(fleetState.getData()).isEqualTo(data);
 			}
 		}
 	}

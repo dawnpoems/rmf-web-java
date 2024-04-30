@@ -16,15 +16,15 @@ import lombok.NoArgsConstructor;
 public abstract class LogMixin {
 
 	@Column(name = "seq", nullable = false, columnDefinition = "INTEGER")
-	private int seq;
+	protected int seq;
 
 	@Column(name = "unix_millis_time", nullable = false, columnDefinition = "BIGINT")
-	private long unixMillisTime;
+	protected long unixMillisTime;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "tier", nullable = false, columnDefinition = "VARCHAR(255)")
-	private Tier tier;
+	protected Tier tier;
 
 	@Column(name = "text", nullable = false, columnDefinition = "TEXT")
-	private String text;
+	protected String text;
 }

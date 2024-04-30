@@ -27,6 +27,12 @@ public class FleetLogApi {
 	// Dictionary of logs for the individual robots. The keys (property names) are the robot names.
 	private Map<String, List<LogEntryApi>> robots = new HashMap<>();
 
+	public FleetLogApi(String name, List<LogEntryApi> log, Map<String, List<LogEntryApi>> robots) {
+		this.name = name;
+		this.log = log;
+		this.robots = robots;
+	}
+
 	@Builder
 	public FleetLogApi(FleetLog fleetLog, List<FleetLogLog> log, List<FleetLogRobots> robots) {
 		this.name = fleetLog.getName();
