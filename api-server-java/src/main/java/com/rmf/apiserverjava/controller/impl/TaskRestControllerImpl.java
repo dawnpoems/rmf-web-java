@@ -22,8 +22,10 @@ import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 import com.rmf.apiserverjava.service.TaskService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Tasks")
 @Controller
 @RestController
 @RequestMapping("/tasks")

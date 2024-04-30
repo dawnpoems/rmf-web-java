@@ -1,5 +1,7 @@
 package com.rmf.apiserverjava.controller.impl;
 
+import static com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvice.*;
+
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,12 @@ import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.rosmsgs.door.DoorStateMsg;
 import com.rmf.apiserverjava.service.DoorService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -25,6 +33,7 @@ import lombok.RequiredArgsConstructor;
  *     DoorRestController의 구현체.
  * </p>
  */
+@Tag(name = "Doors")
 @RestController
 @RequestMapping("/doors")
 @RequiredArgsConstructor
@@ -34,14 +43,11 @@ public class DoorRestControllerImpl implements DoorRestController {
 
 	private final DoorService doorService;
 
-	/**
-	 * getDoors
-	 *
-	 * <p>
-	 *     서비스에 DoorState의 전체 조회를 요청한다.
-	 * </p>
-	 */
 	@Override
+	@Operation(summary = "Get Doors", description = "전체 Doors의 State를 조회합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "DoorStates 조회 성공"),
+	})
 	@GetMapping()
 	public ResponseEntity<List<DoorStateMsg>> getDoorStates() {
 		List<DoorState> doorStates = doorService.getDoorStates();
@@ -49,14 +55,13 @@ public class DoorRestControllerImpl implements DoorRestController {
 		return ResponseEntity.ok(doorStateMsgs);
 	}
 
-	/**
-	 * getDoorState
-	 *
-	 * <p>
-	 *     서비스에 DoorState의 조회를 요청한다. DoorState가 존재하지 않을 경우 NotFoundException을 발생시킨다.
-	 * </p>
-	 */
 	@Override
+	@Operation(summary = "Get Door State", description = "해당 Door에 대한 State를 조회합니다. (Available in socket.io)")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "DoorState 조회 성공"),
+		@ApiResponse(responseCode = "404", description = "DoorState 조회 실패",
+			content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+	})
 	@GetMapping("/{doorName}/state")
 	public ResponseEntity<DoorStateMsg> getDoorState(@PathVariable String doorName) {
 		DoorState doorState = doorService.getDoorState(doorName)
@@ -64,14 +69,13 @@ public class DoorRestControllerImpl implements DoorRestController {
 		return ResponseEntity.ok(doorState.getData());
 	}
 
-	/**
-	 * getDoorHealth
-	 *
-	 * <p>
-	 *     서비스에 DoorHealth의 조회를 요청한다. DoorHealth가 존재하지 않을 경우 NotFoundException을 발생시킨다.
-	 * </p>
-	 */
 	@Override
+	@Operation(summary = "Get Door Health", description = "해당 Door에 대한 Health를 조회합니다. (Available in socket.io)")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "DoorHealth 조회 성공"),
+		@ApiResponse(responseCode = "404", description = "DoorHealth 조회 실패",
+			content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+	})
 	@GetMapping("/{doorName}/health")
 	public ResponseEntity<HealthResponseDto> getDoorHealth(@PathVariable String doorName) {
 		DoorHealth doorHealth = doorService.getDoorHealth(doorName)

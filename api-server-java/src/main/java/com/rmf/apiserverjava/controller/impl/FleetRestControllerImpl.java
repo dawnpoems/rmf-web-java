@@ -18,6 +18,7 @@ import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
 import com.rmf.apiserverjava.service.FleetService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
  *	FleetRestController의 구현체.
  * </p>
  */
+@Tag(name = "Fleets")
 @RestController
 @RequestMapping("/fleets")
 @RequiredArgsConstructor

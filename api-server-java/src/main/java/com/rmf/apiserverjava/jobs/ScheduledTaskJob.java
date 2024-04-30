@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.jobs;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import org.quartz.Job;
 import org.quartz.JobDataMap;
@@ -52,7 +53,8 @@ public class ScheduledTaskJob implements Job {
 		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
 			.orElseThrow(() -> new NotFoundException("ScheduledTask not found"));
 		LocalDateTime now = LocalDateTime.now();
-		if (scheduledTask.getExceptDates().contains(now.format(DateTimeFormatter.ISO_DATE))) {
+		List<String> exceptDates = scheduledTask.getExceptDates();
+		if (exceptDates != null && exceptDates.contains(now.format(DateTimeFormatter.ISO_DATE))) {
 			log.info("ScheduledTask is in exceptDates");
 			return;
 		}
