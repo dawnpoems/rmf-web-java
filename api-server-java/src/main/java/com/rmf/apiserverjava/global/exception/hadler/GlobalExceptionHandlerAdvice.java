@@ -7,9 +7,11 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
+import com.rmf.apiserverjava.global.exception.custom.DateTimeParseException;
 import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentException;
 import com.rmf.apiserverjava.global.exception.custom.JsonProcessingException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
+import com.rmf.apiserverjava.global.exception.custom.SchedulerParseException;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +45,13 @@ public class GlobalExceptionHandlerAdvice {
 		return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 	}
 
+	@ExceptionHandler({DateTimeParseException.class})
+	public ResponseEntity<ErrorResponse> validException(DateTimeParseException ex) {
+		log.error(ex.getMessage());
+		ErrorResponse response = new ErrorResponse(ex.getMessage());
+		return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+	}
+
 	@ExceptionHandler({NotFoundException.class})
 	public ResponseEntity<ErrorResponse> validException(NotFoundException ex) {
 		log.error(ex.getMessage());
@@ -70,5 +79,12 @@ public class GlobalExceptionHandlerAdvice {
 		log.error("INVALID INPUT");
 		ErrorResponse response = new ErrorResponse(INTERNAL_SERVER_ERROR_MSG);
 		return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+	}
+
+	@ExceptionHandler({SchedulerParseException.class})
+	public ResponseEntity<ErrorResponse> validException(SchedulerParseException ex) {
+		log.error(ex.getMessage());
+		ErrorResponse response = new ErrorResponse(ex.getMessage());
+		return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 	}
 }

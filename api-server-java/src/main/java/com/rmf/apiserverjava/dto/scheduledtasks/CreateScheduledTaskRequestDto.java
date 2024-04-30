@@ -13,6 +13,7 @@ import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule;
 import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,7 +25,15 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class CreateScheduledTaskRequestDto {
 
+	@NotNull
 	private TaskRequestApi task_request;
 
+	@NotNull
 	private List<ScheduledTaskScheduleRequestDto> schedules;
+
+	@Builder
+	public CreateScheduledTaskRequestDto(List<ScheduledTaskScheduleRequestDto> schedules, TaskRequestApi task_request) {
+		this.schedules = schedules;
+		this.task_request = task_request;
+	}
 }

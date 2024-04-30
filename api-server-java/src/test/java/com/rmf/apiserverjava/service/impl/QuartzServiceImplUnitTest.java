@@ -1,5 +1,6 @@
 package com.rmf.apiserverjava.service.impl;
 
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
@@ -63,6 +64,41 @@ class QuartzServiceImplUnitTest {
 			// Assert
 			Assertions.assertThrows(InvalidClientArgumentException.class,
 				() -> quartzService.scheduleTask(scheduledTask));
+		}
+	}
+
+	@Nested
+	@DisplayName("unScheduleTask")
+	class UnScheduleTask {
+		@Test
+		@DisplayName("ScheduledTask를 스케줄러에서 제거합니다.")
+		void removeJob() throws SchedulerException {
+			// Arrange
+			ScheduledTask scheduledTask = mock(ScheduledTask.class);
+			Trigger trigger = TriggerBuilder.newTrigger()
+				.withSchedule(SimpleScheduleBuilder.repeatSecondlyForever(1))
+				.build();
+			when(schedulerFactoryBean.getScheduler()).thenReturn(schedulerFactory.getScheduler());
+			when(scheduledTask.getTriggers()).thenReturn(List.of(trigger));
+			quartzService.scheduleTask(scheduledTask);
+
+			// Act
+			// Assert
+			quartzService.unScheduleTask(scheduledTask);
+			assertThat(quartzService.getScheduledTaskJobCount()).isEqualTo(0);
+		}
+
+		@Test
+		@DisplayName("등록되지 않은 ScheduledTask를 제거하는 함수를 호출합니다.")
+		void removeJobNotFound() throws SchedulerException {
+			// Arrange
+			ScheduledTask scheduledTask = mock(ScheduledTask.class);
+			when(schedulerFactoryBean.getScheduler()).thenReturn(schedulerFactory.getScheduler());
+
+			// Act
+			// Assert
+			quartzService.unScheduleTask(scheduledTask);
+			assertThat(quartzService.getScheduledTaskJobCount()).isEqualTo(0);
 		}
 	}
 }

@@ -3,16 +3,23 @@ package com.rmf.apiserverjava.service.impl;
 import java.util.List;
 import java.util.Optional;
 
+import org.quartz.SchedulerException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskDto;
+import com.rmf.apiserverjava.dto.scheduledtasks.ScheduledTaskScheduleRequestDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.ScheduledTaskSearchCondition;
+import com.rmf.apiserverjava.dto.scheduledtasks.UpdateScheduledTaskDto;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule;
 import com.rmf.apiserverjava.entity.users.User;
+import com.rmf.apiserverjava.global.exception.custom.BusinessException;
+import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
+import com.rmf.apiserverjava.global.exception.custom.SchedulerParseException;
 import com.rmf.apiserverjava.repository.ScheduledTaskRepository;
 import com.rmf.apiserverjava.repository.ScheduledTaskScheduleRepository;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.service.QuartzService;
 import com.rmf.apiserverjava.service.ScheduledTaskService;
 
@@ -28,6 +35,14 @@ import lombok.extern.slf4j.Slf4j;
 public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 
 	private static final String SCHEDULED_TASK_POST_FAILED = "Failed to save ScheduledTask: {}";
+
+	private static final String SCHEDULED_TASK_DELETE_FAILED = "Failed to delete ScheduledTask: ";
+
+	private static final String SCHEDULED_TASK_CLEAR_FAILED = "Failed to delete ScheduledTask Event: ";
+
+	public static final String SCHEDULED_TASK_NOT_FOUND = "ScheduledTask not found";
+
+	public static final String INVALID_SCHEDULE = "Invalid Schedule Request: ";
 
 	private final ScheduledTaskRepository scheduledTaskRepository;
 
@@ -70,8 +85,92 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 			return Optional.of(savedScheduledTask);
 		} catch (Exception e) {
 			log.error(SCHEDULED_TASK_POST_FAILED, newScheduledTask);
-			log.error("{}", e.getMessage());
 			return Optional.empty();
+		}
+	}
+
+	/**
+	 * getScheduledTask
+	 *
+	 * <p>
+	 *     ScheduledTaskId를 기준으로 ScheduledTask를 조회합니다.
+	 * </p>
+	 */
+	@Override
+	public Optional<ScheduledTask> getScheduledTask(int scheduledTaskId) {
+		return scheduledTaskRepository.findById(scheduledTaskId);
+	}
+
+	/**
+	 * deleteScheduledTask
+	 *
+	 * <p>
+	 *     ScheduledTaskId를 기준으로 ScheduledTask를 삭제합니다.
+	 * </p>
+	 */
+	@Override
+	@Transactional
+	public void deleteScheduledTask(int scheduledTaskId) {
+		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
+			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
+		try {
+			quartzService.unScheduleTask(scheduledTask);
+			scheduledTaskRepository.delete(scheduledTask);
+		} catch (Exception e) {
+			throw new BusinessException(SCHEDULED_TASK_DELETE_FAILED + e.getMessage());
+		}
+	}
+
+	/**
+	 * updateScheduledTask
+	 *
+	 * <p>
+	 *     ScheduledTaskId를 기준으로 ScheduledTask를 수정합니다.
+	 * </p>
+	 */
+	@Override
+	@Transactional
+	public Optional<ScheduledTask> updateScheduledTask(int scheduledTaskId, String exceptDate,
+		UpdateScheduledTaskDto updateScheduledTaskDto) {
+		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
+			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
+
+		TaskRequestApi newTaskRequest = updateScheduledTaskDto.getTaskRequest();
+		List<ScheduledTaskSchedule> newSchedules = updateScheduledTaskDto.getSchedules().stream()
+			.map(ScheduledTaskScheduleRequestDto.MapStruct.INSTANCE::toEntity).toList();
+
+		try {
+			quartzService.unScheduleTask(scheduledTask);
+			scheduledTask.update(newTaskRequest, newSchedules);
+			scheduledTask.addExceptDate(exceptDate);
+			quartzService.scheduleTask(scheduledTask);
+			return Optional.of(scheduledTask);
+		} catch (SchedulerException e) {
+			throw new SchedulerParseException(INVALID_SCHEDULE + e.getMessage());
+		} catch (Exception e) {
+			return Optional.empty();
+		}
+	}
+
+	/**
+	 * clearScheduledTaskEvent
+	 *
+	 * <p>
+	 *     ScheduledTaskId에 해당하는 ScheduledTask의 스케쥴링을 삭제하고,
+	 *     exceptDate에 해당하는 날짜를 exceptDates에 추가하여 스케쥴링을 다시 등록합니다.
+	 * </p>
+	 */
+	@Override
+	@Transactional
+	public void clearScheduledTaskEvent(int scheduledTaskId, String eventDate) {
+		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
+			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
+		try {
+			quartzService.unScheduleTask(scheduledTask);
+			scheduledTask.addExceptDate(eventDate);
+			quartzService.scheduleTask(scheduledTask);
+		} catch (Exception e) {
+			throw new BusinessException(SCHEDULED_TASK_CLEAR_FAILED + e.getMessage());
 		}
 	}
 }

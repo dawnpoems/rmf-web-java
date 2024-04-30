@@ -72,8 +72,8 @@ public class QuartzScheduler {
 			for (ScheduledTask scheduledTask : scheduledTasks) {
 				// TODO: User 검증 로직 추가
 				quartzService.scheduleTask(scheduledTask);
+				scheduledCount++;
 			}
-			scheduledCount++;
 		} catch (SchedulerException e) {
 			throw new BusinessException(QUARTZ_INIT_FAIL);
 		}

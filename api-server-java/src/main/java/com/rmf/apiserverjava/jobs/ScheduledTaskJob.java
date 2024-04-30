@@ -28,7 +28,9 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ScheduledTaskJob implements Job {
 
-	public static final String SCHEDULED_TASK_KEY = "scheduledTaskId";
+	public static final String KEY = "SCHEDULED_TASK_KEY";
+
+	public static final String GROUP = "SCHEDULED_TASK_GROUP";
 
 	private final TaskService taskService;
 
@@ -46,7 +48,7 @@ public class ScheduledTaskJob implements Job {
 	@Override
 	public void execute(JobExecutionContext jobExecutionContext) {
 		JobDataMap jobDataMap = jobExecutionContext.getJobDetail().getJobDataMap();
-		int scheduledTaskId = jobDataMap.getIntValue(SCHEDULED_TASK_KEY);
+		int scheduledTaskId = jobDataMap.getIntValue(ScheduledTaskJob.KEY);
 		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
 			.orElseThrow(() -> new NotFoundException("ScheduledTask not found"));
 		LocalDateTime now = LocalDateTime.now();

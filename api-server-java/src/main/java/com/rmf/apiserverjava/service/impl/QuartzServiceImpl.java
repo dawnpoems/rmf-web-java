@@ -1,12 +1,15 @@
 package com.rmf.apiserverjava.service.impl;
 
 import java.util.List;
+import java.util.Set;
 
 import org.quartz.JobBuilder;
 import org.quartz.JobDetail;
+import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.quartz.Trigger;
+import org.quartz.impl.matchers.GroupMatcher;
 import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +35,14 @@ public class QuartzServiceImpl implements QuartzService {
 
 	private static final String SCHEDULE_NEVER_RUN = "Task is never going to run";
 
+	private static final String JOB_COUNT = "Quartz Scheduler: Current Job Count: {}";
+
+	private static final String JOB_REGISTER = "Quartz Scheduler: Job을 성공적으로 등록했습니다: Current Job Count: {}";
+
+	private static final String JOB_NOT_FOUND = "Quartz Scheduler: Job Not Found: Scheduled Task Id: {}";
+
+	private static final String JOB_DELETED = "Quartz Scheduler: Job Deleted: Scheduled Task Id: {}";
+
 	private final SchedulerFactoryBean schedulerFactoryBean;
 
 	/**
@@ -49,10 +60,39 @@ public class QuartzServiceImpl implements QuartzService {
 			throw new InvalidClientArgumentException(SCHEDULE_NEVER_RUN);
 		}
 		JobDetail job = JobBuilder.newJob(ScheduledTaskJob.class)
-			.usingJobData(ScheduledTaskJob.SCHEDULED_TASK_KEY, scheduledTask.getId()).build();
+			.usingJobData(ScheduledTaskJob.KEY, scheduledTask.getId())
+			.withIdentity(JobKey.jobKey(String.valueOf(scheduledTask.getId()), ScheduledTaskJob.GROUP))
+			.build();
 		Scheduler scheduler = schedulerFactoryBean.getScheduler();
 		for (Trigger trigger : triggers) {
 			scheduler.scheduleJob(job, trigger);
 		}
+		log.info(JOB_REGISTER, getScheduledTaskJobCount());
+	}
+
+	/**
+	 * unScheduleTask
+	 *
+	 * <p>
+	 *     ScheduledTask를 스케줄러에서 삭제합니다.
+	 * </p>
+	 */
+	@Override
+	public void unScheduleTask(ScheduledTask scheduledTask) throws SchedulerException {
+		Scheduler scheduler = schedulerFactoryBean.getScheduler();
+		JobKey jobKey = JobKey.jobKey(String.valueOf(scheduledTask.getId()), ScheduledTaskJob.GROUP);
+		if (!scheduler.checkExists(jobKey)) {
+			log.info(JOB_NOT_FOUND, jobKey.getName());
+			return;
+		}
+		scheduler.deleteJob(jobKey);
+		log.info(JOB_DELETED, jobKey.getName());
+		log.info(JOB_COUNT, getScheduledTaskJobCount());
+	}
+
+	public int getScheduledTaskJobCount() throws SchedulerException {
+		Scheduler scheduler = schedulerFactoryBean.getScheduler();
+		Set<JobKey> jobKeys = scheduler.getJobKeys(GroupMatcher.jobGroupEquals(ScheduledTaskJob.GROUP));
+		return jobKeys.size();
 	}
 }

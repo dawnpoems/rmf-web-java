@@ -9,6 +9,8 @@ import org.mapstruct.factory.Mappers;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,13 +24,17 @@ public class ScheduledTaskScheduleRequestDto {
 
 	private Short every;
 
+	@NotNull
 	@JsonProperty("start_from")
 	private Timestamp startFrom;
 
 	private Timestamp until;
 
+	@NotNull
 	private ScheduledTaskSchedule.Period period;
 
+	@NotNull
+	@NotEmpty
 	private String at;
 
 	@Builder

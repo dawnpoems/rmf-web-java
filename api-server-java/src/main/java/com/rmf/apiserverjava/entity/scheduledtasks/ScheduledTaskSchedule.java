@@ -1,18 +1,14 @@
 package com.rmf.apiserverjava.entity.scheduledtasks;
 
 import java.sql.Timestamp;
-import java.time.temporal.ChronoField;
 import java.util.Calendar;
 import java.util.UUID;
 
-import org.quartz.CronExpression;
 import org.quartz.CronScheduleBuilder;
 import org.quartz.ScheduleBuilder;
 import org.quartz.SimpleScheduleBuilder;
-import org.quartz.SimpleTrigger;
 import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
-import org.springframework.scheduling.support.CronTrigger;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -113,12 +109,12 @@ public class ScheduledTaskSchedule {
 		int hour = Integer.parseInt(hourAndMinute[0]);
 		int minute = Integer.parseInt(hourAndMinute[1]);
 
-		if (period == Period.day) {
-			return CronScheduleBuilder.dailyAtHourAndMinute(hour, minute);
-		} else if (period == Period.hour) {
+		if (period == Period.hour) {
 			return SimpleScheduleBuilder.repeatHourlyForever(every);
 		} else if (period == Period.minute) {
 			return SimpleScheduleBuilder.repeatMinutelyForever(every);
+		} else if (period == Period.day) {
+			return CronScheduleBuilder.dailyAtHourAndMinute(hour, minute);
 		} else {    // period이 요일인 경우
 			return CronScheduleBuilder.weeklyOnDayAndHourAndMinute(period.getDayOfWeek(), hour, minute);
 		}

@@ -14,4 +14,8 @@ import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
 public interface QuartzService {
 
 	void scheduleTask(ScheduledTask scheduledTask) throws SchedulerException;
+
+	void unScheduleTask(ScheduledTask scheduledTask) throws SchedulerException;
+
+	int getScheduledTaskJobCount() throws SchedulerException;
 }

@@ -4,10 +4,10 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 
-import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskRequestDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.ScheduledTaskPaginationDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.ScheduledTaskResponseDto;
+import com.rmf.apiserverjava.dto.scheduledtasks.UpdateScheduledTaskRequestDto;
 
 /**
  * ScheduledTaskController
@@ -18,11 +18,17 @@ import com.rmf.apiserverjava.dto.scheduledtasks.ScheduledTaskResponseDto;
  */
 public interface ScheduledTaskController {
 
-	/**
-	 * getScheduledTasks
-	 */
 	List<ScheduledTaskResponseDto> getScheduledTasks(ScheduledTaskPaginationDto scheduledTaskRequest);
 
 	ResponseEntity<ScheduledTaskResponseDto> postScheduledTask(
 		CreateScheduledTaskRequestDto createScheduledTaskRequestDto);
+
+	ResponseEntity<ScheduledTaskResponseDto> getScheduledTask(int scheduledTaskId);
+
+	ResponseEntity<String> deleteScheduledTask(int scheduledTaskId);
+
+	ResponseEntity<ScheduledTaskResponseDto> updateScheduledTask(int scheduledTaskId,
+		String exceptDate, UpdateScheduledTaskRequestDto createScheduledTaskRequestDto);
+
+	ResponseEntity<String> clearScheduledTaskEvent(int scheduledTaskId, String eventDate);
 }
