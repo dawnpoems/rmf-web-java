@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.rmf.apiserverjava.dto.beacons.BeaconStateDto;
 import com.rmf.apiserverjava.entity.beacons.BeaconState;
 import com.rmf.apiserverjava.repository.BeaconsRepository;
+import com.rmf.apiserverjava.rxjava.eventbus.BeaconEvents;
 import com.rmf.apiserverjava.service.BeaconsService;
 
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class BeaconsServiceImpl implements BeaconsService {
 
 	private final BeaconsRepository beaconsRepository;
+	private final BeaconEvents beaconEvents;
 
 	// get all beacon states by calling the repository
 	@Override
@@ -39,24 +41,29 @@ public class BeaconsServiceImpl implements BeaconsService {
 	@Override
 	@Transactional
 	public BeaconState updateOrCreate(BeaconStateDto beaconStateDto) {
-		BeaconState beaconState = beaconsRepository.findById(beaconStateDto.getId()).orElse(null);
-		if (beaconState != null) {
-			beaconState.updateBeaconState(
+		BeaconState beaconState;
+
+		Optional<BeaconState> beaconStateOptional = beaconsRepository.findById(beaconStateDto.getId());
+		if (beaconStateOptional.isPresent()) {
+			BeaconState existing = beaconStateOptional.get();
+			existing.updateBeaconState(
 				beaconStateDto.isOnline() ? 1 : 0,
 				beaconStateDto.getCategory(),
 				beaconStateDto.isActivated() ? 1 : 0,
-				beaconStateDto.getLevel()
-			);
+				beaconStateDto.getLevel());
+			beaconState = existing;
 		} else {
-			beaconState = BeaconState.builder()
+			BeaconState newBeaconState = BeaconState.builder()
 				.id(beaconStateDto.getId())
 				.online(beaconStateDto.isOnline() ? 1 : 0)
 				.category(beaconStateDto.getCategory())
 				.activated(beaconStateDto.isActivated() ? 1 : 0)
 				.level(beaconStateDto.getLevel())
 				.build();
-			beaconsRepository.save(beaconState);
+			beaconsRepository.save(newBeaconState);
+			beaconState = newBeaconState;
 		}
+		beaconEvents.getBeaconsEvent().onNext(BeaconStateDto.MapStruct.INSTANCE.toDto(beaconState));
 		return beaconState;
 	}
 }

@@ -2,6 +2,8 @@ package com.rmf.apiserverjava.rxjava.eventbus;
 
 import org.springframework.stereotype.Component;
 
+import com.rmf.apiserverjava.dto.beacons.BeaconStateDto;
+
 import io.reactivex.rxjava3.subjects.PublishSubject;
 import lombok.Getter;
 
@@ -15,7 +17,7 @@ import lombok.Getter;
 @Component
 @Getter
 public class BeaconEvents {
-	private final PublishSubject<String> beaconsEvent;
+	private final PublishSubject<BeaconStateDto> beaconsEvent;
 
 	public BeaconEvents() {
 		beaconsEvent = PublishSubject.create();

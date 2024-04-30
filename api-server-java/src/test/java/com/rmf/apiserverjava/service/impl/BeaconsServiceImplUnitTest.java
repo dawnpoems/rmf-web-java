@@ -18,12 +18,18 @@ import com.rmf.apiserverjava.config.annotation.UnitTest;
 import com.rmf.apiserverjava.dto.beacons.BeaconStateDto;
 import com.rmf.apiserverjava.entity.beacons.BeaconState;
 import com.rmf.apiserverjava.repository.BeaconsRepository;
+import com.rmf.apiserverjava.rxjava.eventbus.BeaconEvents;
+
+import io.reactivex.rxjava3.subjects.PublishSubject;
 
 @UnitTest
 class BeaconsServiceImplUnitTest {
 
 	@Mock
 	BeaconsRepository beaconsRepository;
+
+	@Mock
+	BeaconEvents beaconEvents;
 
 	@InjectMocks
 	BeaconsServiceImpl beaconsServiceImpl;
@@ -96,6 +102,7 @@ class BeaconsServiceImplUnitTest {
 			when(beaconStateDto.isActivated()).thenReturn(true);
 			when(beaconStateDto.getLevel()).thenReturn("level");
 			BeaconState beaconState = mock(BeaconState.class);
+			when(beaconEvents.getBeaconsEvent()).thenReturn(mock(PublishSubject.class));
 			when(beaconsRepository.findById(eq(beaconStateDto.getId()))).thenReturn(Optional.of(beaconState));
 
 			//Act
@@ -115,6 +122,7 @@ class BeaconsServiceImplUnitTest {
 			when(beaconStateDto.getCategory()).thenReturn("category");
 			when(beaconStateDto.isActivated()).thenReturn(true);
 			when(beaconStateDto.getLevel()).thenReturn("level");
+			when(beaconEvents.getBeaconsEvent()).thenReturn(mock(PublishSubject.class));
 			when(beaconsRepository.findById(eq(beaconStateDto.getId()))).thenReturn(Optional.empty());
 
 			//Act

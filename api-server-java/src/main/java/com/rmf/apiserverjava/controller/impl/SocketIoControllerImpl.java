@@ -34,6 +34,8 @@ public class SocketIoControllerImpl implements SocketIoController {
 	private static final String SUBSCRIBE_EVENT = "subscribe";
 	private static final String UNSUBSCRIBE_EVENT = "unsubscribe";
 	private static final String ALERTS_ROOM_EVENT = "/alerts";
+
+	private static final String BEACONS_ROOM_EVENT = "/beacons";
 	private static final String FLEET_STATE_ROOM_EVENT = "/fleets/%s/state";
 	private static final String FLEET_LOG_ROOM_EVENT = "/fleets/%s/log";
 
@@ -66,6 +68,7 @@ public class SocketIoControllerImpl implements SocketIoController {
 
 		// 전송할 소켓 이벤트 등록
 		sendAlertsRoom();
+		sendBeaconsRoom();
 		sendFleetStatesRoomByName();
 		sendFleetLogsRoomByName();
 	}
@@ -126,6 +129,17 @@ public class SocketIoControllerImpl implements SocketIoController {
 			log.info("Data send start: " + data);
 			server.getRoomOperations(ALERTS_ROOM_EVENT).sendEvent(ALERTS_ROOM_EVENT, data);
 		}, error -> log.error("Error in alertsStream: " + error.getMessage()));
+	}
+
+	/**
+	 * Beacons 룸에 존재하는 사용자에게 알림을 전송
+	 */
+	@SendEvent(eventPath = "/beacons")
+	public void sendBeaconsRoom() {
+		beaconConsumers.getBeaconsConsumer().subscribe(data -> {
+			log.info("Data send start: " + data);
+			server.getRoomOperations(BEACONS_ROOM_EVENT).sendEvent(BEACONS_ROOM_EVENT, data);
+		}, error -> log.error("Error in beaconsStream: " + error.getMessage()));
 	}
 
 	/**

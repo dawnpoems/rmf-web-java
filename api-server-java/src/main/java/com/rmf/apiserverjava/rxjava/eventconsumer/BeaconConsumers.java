@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.rxjava.eventconsumer;
 
 import org.springframework.stereotype.Component;
 
+import com.rmf.apiserverjava.dto.beacons.BeaconStateDto;
 import com.rmf.apiserverjava.rxjava.eventbus.BeaconEvents;
 
 import io.reactivex.rxjava3.core.Observable;
@@ -21,7 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 public class BeaconConsumers {
 	private final BeaconEvents beaconEvents;
 
-	private final Observable<String> beaconsConsumer;
+	private final Observable<BeaconStateDto> beaconsConsumer;
 
 	public BeaconConsumers(BeaconEvents beaconEvents) {
 		this.beaconEvents = beaconEvents;

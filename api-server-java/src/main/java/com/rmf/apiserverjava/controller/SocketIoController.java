@@ -45,7 +45,13 @@ public interface SocketIoController {
 	void sendAlertsRoom();
 
 	/**
-	 * FleetState 룸에 존재하는 사용자에게 FleetState를 전송
+	 * Beacons 룸에 존재하는 사용자에게 알림을 전송
+	 *
+	 */
+	void sendBeaconsRoom();
+
+	/**
+	 * FleetStates 룸에 존재하는 사용자에게 FleetStates를 전송
 	 *
 	 */
 	void sendFleetStatesRoomByName();
