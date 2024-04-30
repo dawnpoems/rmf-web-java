@@ -52,10 +52,10 @@ public class TaskStateApi {
 
 	@Builder
 	public TaskStateApi(Booking booking, Category category, Detail detail, Long unixMillisStartTime,
-						Long unixMillisFinishTime, EstimateMillis originalEstimateMillis, EstimateMillis estimateMillis,
-						AssignedTo assignedTo, Status status, Dispatch dispatch, Map<String, Phase> phases,
-						List<Id> completed, Id active, List<Id> pending, Map<String, Interruption> interruptions,
-						Cancellation cancellation, Killed killed) {
+		Long unixMillisFinishTime, EstimateMillis originalEstimateMillis, EstimateMillis estimateMillis,
+		AssignedTo assignedTo, Status status, Dispatch dispatch, Map<String, Phase> phases,
+		List<Id> completed, Id active, List<Id> pending, Map<String, Interruption> interruptions,
+		Cancellation cancellation, Killed killed) {
 		this.booking = booking;
 		this.category = category;
 		this.detail = detail;
@@ -78,7 +78,7 @@ public class TaskStateApi {
 	@Getter
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
-	private static class AssignedTo {
+	public static class AssignedTo {
 		private String group;
 		private String name;
 	}
@@ -86,7 +86,7 @@ public class TaskStateApi {
 	@Getter
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
-	private static class Cancellation {
+	public static class Cancellation {
 		@JsonProperty("unix_millis_request_time")
 		private Long unixMillisRequestTime;
 		private List<String> labels;
@@ -96,7 +96,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Killed {
+	public static class Killed {
 		@JsonProperty("unix_millis_request_time")
 		private Long unixMillisRequestTime;
 		private List<String> labels;
@@ -106,7 +106,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Booking {
+	public static class Booking {
 		private String id;
 		@JsonProperty("unix_millis_earliest_start_time")
 		private Long unixMillisEarliestStartTime;
@@ -121,7 +121,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Category {
+	public static class Category {
 		private String category;
 
 		@JsonValue
@@ -132,7 +132,7 @@ public class TaskStateApi {
 
 	@Setter
 	@AllArgsConstructor
-	private static class Detail {
+	public static class Detail {
 		//타입이 Map<str, Any>, List, String중에 하나임.
 		private Map<String, JsonNode> unknownMap = null;
 		private List<JsonNode> unknownList = null;
@@ -180,7 +180,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Assignment {
+	public static class Assignment {
 		@JsonProperty("fleet_name")
 		private String fleetName;
 		@JsonProperty("expected_robot_name")
@@ -191,7 +191,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Dispatch {
+	public static class Dispatch {
 		private Status1 status;
 		private Assignment assignment;
 		private List<Error> errors;
@@ -200,7 +200,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class EstimateMillis {
+	public static class EstimateMillis {
 		@JsonProperty("estimate_millis")
 		private long estimateMillis;
 
@@ -213,7 +213,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Id {
+	public static class Id {
 		private long id;
 
 		@JsonValue
@@ -226,7 +226,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class ResumedBy {
+	public static class ResumedBy {
 		@JsonProperty("unix_millis_request_time")
 		private Long unixMillisRequestTime;
 		private List<String> labels;
@@ -236,7 +236,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Interruption {
+	public static class Interruption {
 		@JsonProperty("unix_millis_request_time")
 		private Long unixMillisRequestTime;
 		private List<String> labels;
@@ -267,7 +267,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class EventState {
+	public static class EventState {
 		private Id id;
 		private Status status;
 		private String name;
@@ -279,7 +279,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Undo {
+	public static class Undo {
 		@JsonProperty("unix_millis_request_time")
 		private Long unixMillisRequestTime;
 		private List<String> labels;
@@ -289,7 +289,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class SkipPhaseRequest {
+	public static class SkipPhaseRequest {
 		@JsonProperty("unix_millis_request_time")
 		private Long unixMillisRequestTime;
 		private List<String> labels;
@@ -300,7 +300,7 @@ public class TaskStateApi {
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
 	@AllArgsConstructor
-	private static class Phase {
+	public static class Phase {
 		private Id id;
 		private Category category;
 		private Detail detail;

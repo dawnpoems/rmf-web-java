@@ -51,6 +51,12 @@ public interface SocketIoController {
 	void sendBeaconsRoom();
 
 	/**
+	 * TaskState 룸에 존재하는 사용자에게 taskState를 전송
+	 *
+	 */
+	void sendTaskStatesRoomByTaskId();
+
+	/**
 	 * FleetStates 룸에 존재하는 사용자에게 FleetStates를 전송
 	 *
 	 */
