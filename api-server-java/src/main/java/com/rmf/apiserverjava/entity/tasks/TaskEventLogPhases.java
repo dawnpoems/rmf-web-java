@@ -1,7 +1,9 @@
 package com.rmf.apiserverjava.entity.tasks;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -15,6 +17,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * TaskEventLogPhases entity.
@@ -23,6 +26,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "taskeventlogphases")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Setter
 public class TaskEventLogPhases {
 
 	@Id
@@ -30,10 +34,16 @@ public class TaskEventLogPhases {
 	@Column(updatable = false, unique = true, columnDefinition = "INTEGER")
 	private int id;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
 	@JoinColumn(name = "task_id", nullable = false, columnDefinition = "VARCHAR(255)")
 	private TaskEventLog task;
 
 	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
 	private String phase;
+
+	@OneToMany(mappedBy = "phase", orphanRemoval = true)
+	private List<TaskEventLogPhasesEvents> events = new ArrayList<>();
+
+	@OneToMany(mappedBy = "phase", orphanRemoval = true)
+	private List<TaskEventLogPhasesLog> logs = new ArrayList<>();
 }

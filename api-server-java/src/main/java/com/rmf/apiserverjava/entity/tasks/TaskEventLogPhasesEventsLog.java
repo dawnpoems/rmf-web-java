@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.entity.tasks;
 
 import com.rmf.apiserverjava.baseentity.LogMixin;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -32,7 +33,7 @@ public class TaskEventLogPhasesEventsLog extends LogMixin {
 	@Column(updatable = false, unique = true, columnDefinition = "INTEGER")
 	private int id;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
 	@JoinColumn(name = "event_id", nullable = false, columnDefinition = "INT")
 	private TaskEventLogPhasesEvents event;
 }

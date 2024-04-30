@@ -79,6 +79,10 @@ spring:
           predicates:
             - Path=/tasks/{task_id}/state
             - Method=GET
+        - id: task-log-api
+          uri: http://localhost:8080
+          predicates:
+            - Path=/tasks/{task_id}/log
         - id: query-task-state-api
           uri: http://localhost:8080
           predicates:

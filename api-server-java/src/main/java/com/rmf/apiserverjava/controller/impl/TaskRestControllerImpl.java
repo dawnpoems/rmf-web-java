@@ -12,8 +12,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.rmf.apiserverjava.controller.TaskRestController;
+import com.rmf.apiserverjava.dto.tasks.TaskLogRequestDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
+import com.rmf.apiserverjava.dto.time.TimeRangeDto;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
+import com.rmf.apiserverjava.global.parser.LogBetweenParser;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 import com.rmf.apiserverjava.service.TaskService;
@@ -26,8 +30,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TaskRestControllerImpl implements TaskRestController {
 
-	private static final String NOT_FOUND = "Not found";
 	private final TaskService taskService;
+
+	private final LogBetweenParser logBetweenParser;
+
+	private static final String NOT_FOUND = "Not found";
+	private static final String DEFAULT_BETWEEN = "-60000";
 
 	@Override
 	@GetMapping("/{taskId}/request")
@@ -60,9 +68,18 @@ public class TaskRestControllerImpl implements TaskRestController {
 		return ResponseEntity.ok(taskStateApi);
 	}
 
-	// @Override
-	// @GetMapping("/{task_id}/log")
-	// public ResponseEntity<TaskEventLog> getTaskLog(@PathVariable String taskId) {
-	// 	return null;
-	// }
+	@Override
+	@GetMapping("/{taskId}/log")
+	public ResponseEntity<TaskEventLogApi> getTaskLog(@PathVariable String taskId,
+		@RequestParam(required = false, defaultValue = DEFAULT_BETWEEN) String between) {
+
+		TimeRangeDto timeRangeDto = logBetweenParser.parseBetween(between);
+		TaskLogRequestDto taskLogRequestDto = TaskLogRequestDto.builder()
+			.taskId(taskId)
+			.timeRange(timeRangeDto)
+			.build();
+		TaskEventLogApi taskEventLogApi = taskService.getTaskLog(taskLogRequestDto)
+			.orElseThrow(() -> new NotFoundException(String.format(NOT_FOUND, taskId)));
+		return ResponseEntity.ok(taskEventLogApi);
+	}
 }

@@ -3,7 +3,9 @@ package com.rmf.apiserverjava.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.rmf.apiserverjava.dto.tasks.TaskLogRequestDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
@@ -18,16 +20,20 @@ public interface TaskService {
 	public Optional<TaskRequestApi> getTaskRequest(String taskId);
 
 	/*
-	* 쿼리파라미터를 기준으로 TaskState의 목록을 조회한다.
-	* */
+	 * 쿼리파라미터를 기준으로 TaskState의 목록을 조회한다.
+	 * */
 	public List<TaskStateApi> getTaskStateList(TaskStatesQueryRequestDto taskStatesQueryRequestDto);
 
 	/*
-	* TaskId를 기준으로 TaskState를 조회한다.
-	* */
+	 * TaskId를 기준으로 TaskState를 조회한다.
+	 * */
 	public Optional<TaskStateApi> getTaskState(String taskId);
-	//
-	// public Optional<TaskEventLog> getTaskLog(TaskLogRequestDto taskLogRequestDto);
+
+	/*
+	 * TaskId에 해당하는 로그를 시간 조건에 따라 조회한다.
+	 * */
+
+	public Optional<TaskEventLogApi> getTaskLog(TaskLogRequestDto taskLogRequestDto);
 
 	void postDispatchTask(TaskRequestApi taskRequest);
 }

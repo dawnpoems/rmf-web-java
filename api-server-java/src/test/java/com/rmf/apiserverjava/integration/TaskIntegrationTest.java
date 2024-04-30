@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
+import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
 import com.rmf.apiserverjava.entity.tasks.TaskRequest;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
@@ -81,7 +81,7 @@ public class TaskIntegrationTest {
 			//Assert
 			assertThat(content).isNotNull();
 			assertThat(content.getUnixMillisEarliestStartTime())
-					.isEqualTo(req.getUnixMillisEarliestStartTime());
+				.isEqualTo(req.getUnixMillisEarliestStartTime());
 			assertThat(content.getUnixMillisRequestTime()).isEqualTo(req.getUnixMillisRequestTime());
 			assertThat(content.getPriority().get("key")).isEqualTo(req.getPriority().get("key"));
 			assertThat(content.getLabels()).isEqualTo(req.getLabels());
@@ -178,6 +178,44 @@ public class TaskIntegrationTest {
 
 			//Assert
 			assertThat(content).isNotNull();
+		}
+	}
+
+	@Nested
+	@DisplayName("GET /tasks/{taskId}/log")
+	class GetTaskLog {
+		@Test
+		@DisplayName("존재하지 않는 taskId로 요청하면 404 에러코드와 Not found 에러메시지를 반환한다.")
+		void getTaskLogNotFound() throws Exception {
+			//Arrange
+			String taskId = "not_exist_task_id";
+
+			//Act
+			String content = mockMvc.perform(get("/tasks/{taskId}/log", taskId))
+				.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(content).contains("Not found");
+		}
+
+		@Test
+		@DisplayName("존재하는 taskId로 요청하면 해당 taskEventLogApi 데이터를 반환한다.")
+		void getTaskLogFound() throws Exception {
+			//Arrange
+			String id = "t1";
+			TaskEventLog taskLog = new TaskEventLog(id);
+			em.persist(taskLog);
+			em.flush();
+			em.clear();
+
+			//Act
+			String content = mockMvc.perform(get("/tasks/{taskId}/log", taskLog.getTaskId()))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(content).isNotNull();
+			assertThat(content).contains("task_id");
 		}
 	}
 }
