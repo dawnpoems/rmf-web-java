@@ -90,8 +90,8 @@ CREATE INDEX IF NOT EXISTS IDX_FLEETLOGLOG_UNIX_MILLIS_TIME_00 ON fleetloglog (u
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS fleetlogrobots (
-                                              id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                                              name VARCHAR(255) NOT NULL,
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
     fleet_id VARCHAR(255) NOT NULL,
 
     CONSTRAINT FK_FLEETLOGROBOTS_FLEET_ID FOREIGN KEY (fleet_id) REFERENCES fleetlog(name) ON DELETE CASCADE
@@ -210,8 +210,8 @@ CREATE INDEX IF NOT EXISTS IDX_TASKEVENTLOGLOG_UNIX_MILLIS_TIME_00 ON taskeventl
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS taskeventlogphases (
-                                                  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                                                  phase VARCHAR(255) NOT NULL,
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    phase VARCHAR(255) NOT NULL,
     task_id VARCHAR(255) NOT NULL,
 
     CONSTRAINT FK_TASKEVENTLOGPHASES_TASK_ID FOREIGN KEY (task_id) REFERENCES taskeventlog(task_id) ON DELETE CASCADE
@@ -219,8 +219,8 @@ CREATE TABLE IF NOT EXISTS taskeventlogphases (
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS taskeventlogphasesevents (
-                                                        id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                                                        event VARCHAR(255) NOT NULL,
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event VARCHAR(255) NOT NULL,
     phase_id INT NOT NULL,
 
     CONSTRAINT FK_TASKEVENTLOGPHASESEVENTS_PHASE_ID FOREIGN KEY (phase_id) REFERENCES taskeventlogphases(id) ON DELETE CASCADE
@@ -273,18 +273,18 @@ CREATE INDEX IF NOT EXISTS IDX_TASKEVENTLOGPHASESLOG_UNIX_MILLIS_TIME_00 ON task
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS taskfavorite (
     id VARCHAR(255) NOT NULL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
+    "name" VARCHAR(255) NOT NULL,
     unix_millis_earliest_start_time TIMESTAMP,
     priority JSONB,
     category VARCHAR(255) NOT NULL,
     description JSONB NOT NULL,
-    username VARCHAR(255) NOT NULL
+    "user" VARCHAR(255) NOT NULL
     );
 
-CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_NAME_00 ON taskfavorite (name);
+CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_NAME_00 ON taskfavorite ("name");
 CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_UNIX_MILLIS_EARLIEST_START_TIME_00 ON taskfavorite (unix_millis_earliest_start_time);
 CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_CATEGORY_00 ON taskfavorite (category);
-CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_USER ON taskfavorite (username);
+CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_USER ON taskfavorite ("user");
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS taskrequest (
@@ -320,8 +320,8 @@ CREATE TABLE IF NOT EXISTS role (
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS resourcepermission (
-                                                  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                                                  authz_grp VARCHAR(255) NOT NULL,
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    authz_grp VARCHAR(255) NOT NULL,
     action VARCHAR(255) NOT NULL,
     role_id VARCHAR(255) NOT NULL,
 
@@ -331,7 +331,7 @@ CREATE TABLE IF NOT EXISTS resourcepermission (
 CREATE INDEX IF NOT EXISTS IDX_RESOURCEPERMISSION_AUTHZ_GRP_00 ON resourcepermission (authz_grp);
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS "user" (
     username VARCHAR(255) NOT NULL PRIMARY KEY,
     is_admin BOOLEAN NOT NULL
     );
@@ -342,7 +342,7 @@ CREATE TABLE IF NOT EXISTS user_role (
     role_id VARCHAR(255) NOT NULL,
     PRIMARY KEY (user_id, role_id),
 
-    CONSTRAINT FK_USER_ROLE_USER_ID FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE,
+    CONSTRAINT FK_USER_ROLE_USER_ID FOREIGN KEY (user_id) REFERENCES "user"(username) ON DELETE CASCADE,
     CONSTRAINT FK_USER_ROLE_ROLE_ID FOREIGN KEY (role_id) REFERENCES role(name) ON DELETE CASCADE
     );
 ------------------------------------------------------------------------------------------------------------------------

@@ -7,7 +7,7 @@ config = {
     "port": 8000,
     # "db_url": "sqlite:///data/db.sqlite",
     # "db_url": "mysql://root:root@localhost:3306/rmf_db", # TODO: password should be in a secret
-	"db_url": "postgresql://root:root@localhost:5432/rmf_db", # TODO: password should be in a secret
+	"db_url": "postgres://root:root@localhost:5432/rmf_db", # TODO: password should be in a secret
     # url that rmf-server is being served on.
     # When being a proxy, this must be the url that rmf-server is mounted on.
     # E.g. https://example.com/rmf/api/v1

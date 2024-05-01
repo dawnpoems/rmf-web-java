@@ -53,7 +53,7 @@ public class TaskFavorite {
 	@JdbcTypeCode(SqlTypes.JSON)
 	private Map<String, Object> description;
 
-	@Column(nullable = false, columnDefinition = "VARCHAR(255)", name = "username")
+	@Column(nullable = false, columnDefinition = "VARCHAR(255)", name = "\"user\"")
 	private String user;
 
 	/**

@@ -273,18 +273,18 @@ CREATE INDEX IF NOT EXISTS IDX_TASKEVENTLOGPHASESLOG_UNIX_MILLIS_TIME_00 ON task
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS taskfavorite (
     id VARCHAR(255) NOT NULL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
+    "name" VARCHAR(255) NOT NULL,
     unix_millis_earliest_start_time TIMESTAMP,
     priority JSONB,
     category VARCHAR(255) NOT NULL,
     description JSONB NOT NULL,
-    username VARCHAR(255) NOT NULL
+    "user" VARCHAR(255) NOT NULL
     );
 
-CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_NAME_00 ON taskfavorite (name);
+CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_NAME_00 ON taskfavorite ("name");
 CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_UNIX_MILLIS_EARLIEST_START_TIME_00 ON taskfavorite (unix_millis_earliest_start_time);
 CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_CATEGORY_00 ON taskfavorite (category);
-CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_USER ON taskfavorite (username);
+CREATE INDEX IF NOT EXISTS IDX_TASKFAVORITE_USER ON taskfavorite ("user");
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS taskrequest (
@@ -331,7 +331,7 @@ CREATE TABLE IF NOT EXISTS resourcepermission (
 CREATE INDEX IF NOT EXISTS IDX_RESOURCEPERMISSION_AUTHZ_GRP_00 ON resourcepermission (authz_grp);
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS "user" (
     username VARCHAR(255) NOT NULL PRIMARY KEY,
     is_admin BOOLEAN NOT NULL
     );
@@ -342,7 +342,7 @@ CREATE TABLE IF NOT EXISTS user_role (
     role_id VARCHAR(255) NOT NULL,
     PRIMARY KEY (user_id, role_id),
 
-    CONSTRAINT FK_USER_ROLE_USER_ID FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE,
+    CONSTRAINT FK_USER_ROLE_USER_ID FOREIGN KEY (user_id) REFERENCES "user"(username) ON DELETE CASCADE,
     CONSTRAINT FK_USER_ROLE_ROLE_ID FOREIGN KEY (role_id) REFERENCES role(name) ON DELETE CASCADE
     );
 ------------------------------------------------------------------------------------------------------------------------
