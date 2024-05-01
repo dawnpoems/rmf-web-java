@@ -62,7 +62,7 @@ class DoorServiceImplUnitTest {
 		@DisplayName("조회에 성공할 경우 Optional<DoorState>를 반환한다.")
 		void getDoorStateFound() {
 			// Arrange
-			DoorModeMsg doorModeMsg = new DoorModeMsg(2);
+			DoorModeMsg doorModeMsg = DoorModeMsg.MODE_OPEN;
 			TimeMsg timeMsg = TimeMsg.builder()
 				.sec(1713951342)
 				.nanoSec(599118563)
@@ -134,6 +134,80 @@ class DoorServiceImplUnitTest {
 
 			// Assert
 			assertThat(result.isEmpty()).isTrue();
+		}
+	}
+
+	@Nested
+	@DisplayName("UpdateOrCreateDoorHealth")
+	class UpdateOrCreateDoorHealth {
+		@Test
+		@DisplayName("기존의 DoorHealth와 HealthStatus가 다르면 DoorHealth를 업데이트합니다.")
+		void update() {
+			// Arrange
+			DoorHealth doorHealth = DoorHealth.builder()
+				.id("test_door")
+				.healthStatus(HealthStatus.Healthy)
+				.healthMessage("Healthy")
+				.build();
+			DoorHealth updateDoorHealth = DoorHealth.builder()
+				.id("test_door")
+				.healthStatus(HealthStatus.Unhealthy)
+				.healthMessage("Unhealthy")
+				.build();
+			when(doorHealthRepository.findById(eq(doorHealth.getId())))
+				.thenReturn(Optional.of(doorHealth));
+
+			// Act
+			Optional<DoorHealth> result = doorService.updateOrCreateDoorHealth(updateDoorHealth);
+
+			// Assert
+			assertThat(result.isPresent()).isTrue();
+			assertThat(result.get().getHealthStatus()).isEqualTo(updateDoorHealth.getHealthStatus());
+		}
+
+		@Test
+		@DisplayName("기존의 DoorHealth와 HealthStatus가 같으면 DoorHealth를 업데이트하지 않습니다.")
+		void noUpdate() {
+			// Arrange
+			DoorHealth doorHealth = DoorHealth.builder()
+				.id("test_door")
+				.healthStatus(HealthStatus.Healthy)
+				.healthMessage("Healthy")
+				.build();
+			DoorHealth updateDoorHealth = DoorHealth.builder()
+				.id("test_door")
+				.healthStatus(HealthStatus.Healthy)
+				.healthMessage("Healthy")
+				.build();
+			when(doorHealthRepository.findById(eq(doorHealth.getId())))
+				.thenReturn(Optional.of(doorHealth));
+
+			// Act
+			Optional<DoorHealth> result = doorService.updateOrCreateDoorHealth(updateDoorHealth);
+
+			// Assert
+			assertThat(result.isPresent()).isTrue();
+			assertThat(result.get().getHealthStatus()).isEqualTo(updateDoorHealth.getHealthStatus());
+		}
+
+		@Test
+		@DisplayName("기존의 DoorHealth가 없으면 DoorHealth를 생성합니다.")
+		void create() {
+			// Arrange
+			DoorHealth updateDoorHealth = DoorHealth.builder()
+				.id("test_door")
+				.healthStatus(HealthStatus.Unhealthy)
+				.healthMessage("Unhealthy")
+				.build();
+			when(doorHealthRepository.findById(eq(updateDoorHealth.getId())))
+				.thenReturn(Optional.empty());
+
+			// Act
+			Optional<DoorHealth> result = doorService.updateOrCreateDoorHealth(updateDoorHealth);
+
+			// Assert
+			assertThat(result.isPresent()).isTrue();
+			assertThat(result.get().getHealthStatus()).isEqualTo(updateDoorHealth.getHealthStatus());
 		}
 	}
 }

@@ -61,7 +61,7 @@ public class DoorIntegrationTest {
 			List<DoorState> doorStates = Stream.generate(() -> {
 				DoorStateMsg doorStateMsg = DoorStateMsg.builder()
 					.doorTime(new TimeMsg(1713951342, 599118563))
-					.currentMode(new DoorModeMsg(2))
+					.currentMode(DoorModeMsg.MODE_OPEN)
 					.doorName(String.valueOf(Math.random() * 100))
 					.build();
 				return new DoorState(doorStateMsg.getDoorName(), doorStateMsg);
@@ -104,7 +104,7 @@ public class DoorIntegrationTest {
 			//Arrange
 			DoorStateMsg doorStateMsg = DoorStateMsg.builder()
 				.doorTime(new TimeMsg(1713951342, 599118563))
-				.currentMode(new DoorModeMsg(2))
+				.currentMode(DoorModeMsg.MODE_OPEN)
 				.doorName("door_name")
 				.build();
 			DoorState doorState = new DoorState(doorStateMsg.getDoorName(), doorStateMsg);

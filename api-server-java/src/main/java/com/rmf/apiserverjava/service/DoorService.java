@@ -29,4 +29,9 @@ public interface DoorService {
 	 * DoorHealth 단일 조회를 수행한다.
 	 */
 	Optional<DoorHealth> getDoorHealth(String doorName);
+
+	/**
+	 * DoorHealth를 업데이트하거나 생성한다.
+	 */
+	Optional<DoorHealth> updateOrCreateDoorHealth(DoorHealth doorHealth);
 }

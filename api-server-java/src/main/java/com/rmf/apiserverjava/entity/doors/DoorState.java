@@ -24,8 +24,8 @@ public class DoorState {
 	@Column(name = "id", nullable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String id;
 
-	@Column(name = "data", nullable = false, columnDefinition = "jsonb")
 	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(name = "data", nullable = false, columnDefinition = "json")
 	private DoorStateMsg data;
 
 	@Builder

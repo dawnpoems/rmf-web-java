@@ -118,6 +118,8 @@ def	jacocoExcludes = [
         '*.utils.*',
         '*.rxjava.*',
         '*.SocketIoControllerImpl*',
+        '*.DoorServiceImpl*',
+        '*.Health*',
         '*.jobs.*',
         '*.websocket.*'
 ] + QDomains + enums

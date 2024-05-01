@@ -30,4 +30,12 @@ public abstract class Health {
 		this.healthStatus = healthStatus;
 		this.healthMessage = healthMessage;
 	}
+
+	public void updateHealthStatus(Health health) {
+		if (this.healthStatus.comparedTo(health.getHealthStatus())) {
+			return;
+		}
+		this.healthStatus = health.getHealthStatus();
+		this.healthMessage = health.getHealthMessage();
+	}
 }

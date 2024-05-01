@@ -6,9 +6,15 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum HealthStatus {
-	Healthy("Healthy"),
-	Unhealthy("Unhealthy"),
-	Dead("Dead");
+	Healthy("Healthy", 0),
+	Unhealthy("Unhealthy", 1),
+	Dead("Dead", 2);
 
 	private final String value;
+
+	private final int criticality;
+
+	public boolean comparedTo(HealthStatus healthStatus) {
+		return this.criticality == healthStatus.criticality;
+	}
 }
