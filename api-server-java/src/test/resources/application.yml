@@ -1,35 +1,39 @@
+# Server
+server:
+  port: 8080
 spring:
-  profiles:
-    active: test
   datasource:
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
-    url: jdbc:tc:mysql:8.0:///testdb?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    url: jdbc:tc:postgresql:12:///testdb?reWriteBatchedInserts=true&TC_INITSCRIPT=schema.sql
     username: root
-    password: 1234
-  sql:
-    init:
-      mode: always
+    password: root
+
+  # JPA
   jpa:
-    database-platform: org.hibernate.dialect.MySQL8Dialect
-    hibernate:
-      ddl-auto: validate
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
     properties:
       hibernate:
-        show_sql: true
+        hbm2ddl:
+          auto: validate
         format_sql: true
-        use_sql_comments: false
+        use_sql_comments: true
+        jdbc:
+          batch_size: 1000
+          order_inserts: true
+          order_updates: true
+          batch_versioned_data: true
+
+# Logging
+logging:
+  level:
+    org.hibernate.type.descriptor.sql: debug
+    org.hibernate.orm.jdbc: trace
+
+# Socket.io
 socketio:
   server:
     hostname: localhost
     port: 0
 
-#JPA log
-logging:
-  level:
-    org:
-      hibernate:
-        SQL: DEBUG
-        type:
-          descriptor:
-            sql:
-              BasicBinder: TRACE

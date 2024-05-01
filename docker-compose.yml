@@ -41,18 +41,31 @@ services:
     container_name: innovation-gateway-server
     restart: always
     depends_on:
-      - mysql
+      - postgres
 
-  mysql:
+  postgres:
     network_mode: "host"
-    image: mysql:8.3
-    container_name: innovation-mysql
+    image: postgres:latest
+    container_name: innovation-postgres
     volumes:
-      - ./.mysql:/var/lib/mysql
+      - ./.postgres:/var/lib/postgresql/data
       - ./database:/docker-entrypoint-initdb.d
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      POSTGRES_DB: rmf_db
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+
+  # mysql:
+  #   network_mode: "host"
+  #   image: mysql:8.3
+  #   container_name: innovation-mysql
+  #   volumes:
+  #     - ./.mysql:/var/lib/mysql
+  #     - ./database:/docker-entrypoint-initdb.d
+  #   restart: always
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: root
 
 #  sqlite:
 #    network_mode: "host"

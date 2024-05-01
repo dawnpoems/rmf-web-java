@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
@@ -26,10 +27,15 @@ import lombok.NoArgsConstructor;
 })
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@SequenceGenerator(
+	name = "TASKEVENTLOGLOG_SEQ_GENERATOR",
+	sequenceName = "TASKEVENTLOGLOG_SEQ",
+	allocationSize = 1000
+)
 public class TaskEventLogLog extends LogMixin {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TASKEVENTLOGLOG_SEQ_GENERATOR")
 	@Column(updatable = false, unique = true, columnDefinition = "INTEGER")
 	private int id;
 

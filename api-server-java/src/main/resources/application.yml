@@ -1,22 +1,41 @@
-# database 연동 설정
+# Server
 server:
   port: 8080
 spring:
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/rmf_db
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/rmf_db?reWriteBatchedInserts=true&charSet=UTF-8
+    #      url: jdbc:postgresql://localhost:5432/rmf_db?reWriteBatchedInserts=true&serverTimezone=Asia/Seoul&charEncoding=UTF-8
     username: root
     password: root
 
+# JPA
   jpa:
-    database: mysql
-    database-platform: org.hibernate.dialect.MySQLDialect
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     show-sql: true
     properties:
       hibernate:
+        hbm2ddl:
+          auto: validate
         format_sql: true
-        ddl-auto: validate
+        use_sql_comments: true
+        jdbc:
+          batch_size: 1000
+          order_inserts: true
+          order_updates: true
+          batch_versioned_data: true
+  sql:
+    init:
+      mode: always
 
+# Logging
+logging:
+  level:
+    org.hibernate.type.descriptor.sql: debug
+    org.hibernate.orm.jdbc: trace
+
+# Socket.io
 socketio:
   server:
     hostname: localhost
@@ -32,3 +51,5 @@ springdoc:
     operations-sorter: alpha
   default-produces-media-type: application/json
   default-consumes-media-type: application/json
+
+

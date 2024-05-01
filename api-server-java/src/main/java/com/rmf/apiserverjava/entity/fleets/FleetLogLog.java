@@ -37,9 +37,14 @@ import lombok.NoArgsConstructor;
 		@UniqueConstraint(name = "UIDX_FLEETLOGLOG_FLEET_ID_SEQ_00", columnNames = {"fleet_id", "seq"})
 	}
 )
+@SequenceGenerator(
+	name = "FLEETLOGLOG_SEQ_GENERATOR",
+	sequenceName = "FLEETLOGLOG_SEQ",
+	allocationSize = 1000
+)
 public class FleetLogLog extends LogMixin {
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "FLEETLOGLOG_SEQ_GENERATOR")
 	@Column(name = "id", updatable = false, unique = true, columnDefinition = "INTEGER")
 	private Integer id;
 

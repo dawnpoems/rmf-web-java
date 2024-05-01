@@ -38,7 +38,7 @@ public class ScheduledTask {
 	@Column(name = "id", updatable = false, unique = true, nullable = false, columnDefinition = "INTEGER")
 	private int id;
 
-	@Column(name = "task_request", nullable = false, columnDefinition = "json")
+	@Column(name = "task_request", nullable = false, columnDefinition = "jsonb")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private TaskRequestApi taskRequest;
 
@@ -48,7 +48,7 @@ public class ScheduledTask {
 	@Column(name = "last_ran", columnDefinition = "TIMESTAMP")
 	private Timestamp lastRan;
 
-	@Column(name = "except_dates", columnDefinition = "json")
+	@Column(name = "except_dates", columnDefinition = "jsonb")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private List<String> exceptDates;
 

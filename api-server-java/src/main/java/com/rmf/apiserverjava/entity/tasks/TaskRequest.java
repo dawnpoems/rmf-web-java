@@ -28,7 +28,7 @@ public class TaskRequest {
 	@Column(updatable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String id;
 
-	@Column(nullable = false, columnDefinition = "json")
+	@Column(nullable = false, columnDefinition = "jsonb")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private TaskRequestApi request;
 

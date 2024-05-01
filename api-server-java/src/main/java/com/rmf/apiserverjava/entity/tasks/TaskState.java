@@ -35,7 +35,7 @@ public class TaskState {
 	private String id;
 
 	@JdbcTypeCode(SqlTypes.JSON)
-	@Column(nullable = false, columnDefinition = "json")
+	@Column(nullable = false, columnDefinition = "jsonb")
 	private TaskStateApi data;
 
 	@Column(columnDefinition = "VARCHAR(255)")

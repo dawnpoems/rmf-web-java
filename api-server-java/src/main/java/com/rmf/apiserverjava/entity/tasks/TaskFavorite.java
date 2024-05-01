@@ -42,18 +42,18 @@ public class TaskFavorite {
 	@Column(columnDefinition = "TIMESTAMP")
 	private Timestamp unixMillisEarliestStartTime;
 
-	@Column(nullable = false, columnDefinition = "json")
+	@Column(nullable = false, columnDefinition = "jsonb")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private Map<String, Object> priority;
 
 	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
 	private String category;
 
-	@Column(nullable = false, columnDefinition = "json")
+	@Column(nullable = false, columnDefinition = "jsonb")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private Map<String, Object> description;
 
-	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
+	@Column(nullable = false, columnDefinition = "VARCHAR(255)", name = "username")
 	private String user;
 
 	/**

@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
@@ -32,9 +33,14 @@ import lombok.NoArgsConstructor;
 		@UniqueConstraint(name = "UIDX_FLEETLOGROBOTSLOG_ID_SEQ_00", columnNames = {"id", "seq"})
 	}
 )
+@SequenceGenerator(
+	name = "FLEETLOGROBOTSLOG_SEQ_GENERATOR",
+	sequenceName = "FLEETLOGROBOTSLOG_SEQ",
+	allocationSize = 1000
+)
 public class FleetLogRobotsLog extends LogMixin {
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "FLEETLOGROBOTSLOG_SEQ_GENERATOR")
 	@Column(name = "id", updatable = false, unique = true, columnDefinition = "INTEGER")
 	private Integer id;
 

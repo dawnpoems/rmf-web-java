@@ -3,7 +3,7 @@
 $ docker-compose up
 ```
 
-MySQL, API-Server-Java, RMF-API-Gateway 실행
+PostgrSQL, API-Server-Java, RMF-API-Gateway 실행
 ```
 docker-compose up 명령어를 통해 자동으로 빌드 및 실행
 ```
@@ -11,7 +11,7 @@ docker-compose up 명령어를 통해 자동으로 빌드 및 실행
 RMF-Web 실행
 ```
 $ docker exec -it innovation-rmf-web /bin/bash
-$ pnpm start:mysql
+$ pnpm start:psql
 ```
 
 Mockup Server 실행

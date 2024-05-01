@@ -26,7 +26,7 @@ public class FleetState {
 	@Column(name = "name", updatable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String name;
 
-	@Column(name = "data", nullable = false, columnDefinition = "json")
+	@Column(name = "data", nullable = false, columnDefinition = "jsonb")
 	@JdbcTypeCode(SqlTypes.JSON)
 	private FleetStateApi data;
 
