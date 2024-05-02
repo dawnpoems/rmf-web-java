@@ -14,11 +14,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
-import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
 import com.rmf.apiserverjava.dto.alerts.CreateAlertDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
 import com.rmf.apiserverjava.repository.AlertRepository;
 import com.rmf.apiserverjava.rxjava.eventbus.AlertEvents;
+import com.rmf.apiserverjava.service.TaskService;
 
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
@@ -27,6 +27,8 @@ class AlertServiceImplUnitTest {
 
 	@Mock
 	AlertRepository alertRepository;
+	@Mock
+	TaskService taskService;
 	@Mock
 	AlertEvents alertEvents;
 	@InjectMocks

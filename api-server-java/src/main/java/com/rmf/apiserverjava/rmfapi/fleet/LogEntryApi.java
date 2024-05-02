@@ -9,6 +9,7 @@ import com.rmf.apiserverjava.entity.fleets.FleetLogLog;
 import com.rmf.apiserverjava.rmfapi.Tier;
 
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -28,6 +29,7 @@ public class LogEntryApi {
 	// The text of the log entry
 	private String text;
 
+	@Builder
 	public LogEntryApi(int seq, Tier tier, long unixMillisTime, String text) {
 		this.seq = seq;
 		this.tier = tier;

@@ -15,6 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -43,4 +44,10 @@ public class TaskEventLogPhasesEvents {
 
 	@OneToMany(mappedBy = "event", orphanRemoval = true)
 	private List<TaskEventLogPhasesEventsLog> logs = new ArrayList<>();
+
+	@Builder
+	public TaskEventLogPhasesEvents(String event, TaskEventLogPhases phase) {
+		this.event = event;
+		this.phase = phase;
+	}
 }

@@ -36,4 +36,9 @@ public interface TaskService {
 	public Optional<TaskEventLogApi> getTaskLog(TaskLogRequestDto taskLogRequestDto);
 
 	void postDispatchTask(TaskRequestApi taskRequest);
+
+	/**
+	 * Alerts ack 이벤트 발생시 관련 TaskState, TaskEventLog의 phase를 추가한다.
+	 */
+	void saveLogAcknowledgedTaskCompletion(String taskId, String acknowledgedBy, long ackTimeMills);
 }

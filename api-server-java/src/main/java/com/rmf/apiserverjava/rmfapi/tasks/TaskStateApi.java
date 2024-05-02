@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -42,7 +43,7 @@ public class TaskStateApi {
 	private AssignedTo assignedTo;
 	private Status status;
 	private Dispatch dispatch;
-	private Map<String, Phase> phases;
+	private Map<String, Phase> phases = new ConcurrentHashMap<>();
 	private List<Id> completed;
 	private Id active;
 	private List<Id> pending;
@@ -66,13 +67,15 @@ public class TaskStateApi {
 		this.assignedTo = assignedTo;
 		this.status = status;
 		this.dispatch = dispatch;
-		this.phases = phases;
 		this.completed = completed;
 		this.active = active;
 		this.pending = pending;
 		this.interruptions = interruptions;
 		this.cancellation = cancellation;
 		this.killed = killed;
+		if (phases != null) {
+			this.phases = phases;
+		}
 	}
 
 	@Getter
@@ -317,5 +320,11 @@ public class TaskStateApi {
 		private Map<String, EventState> events;
 		@JsonProperty("skip_requests")
 		private List<SkipPhaseRequest> skipRequests;
+
+		@Builder
+		public Phase(Id id, Category category) {
+			this.id = id;
+			this.category = category;
+		}
 	}
 }

@@ -1,6 +1,7 @@
 package com.rmf.apiserverjava.entity.tasks;
 
 import com.rmf.apiserverjava.baseentity.LogMixin;
+import com.rmf.apiserverjava.rmfapi.Tier;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -15,6 +16,7 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -42,4 +44,13 @@ public class TaskEventLogPhasesEventsLog extends LogMixin {
 	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
 	@JoinColumn(name = "event_id", nullable = false, columnDefinition = "INT")
 	private TaskEventLogPhasesEvents event;
+
+	@Builder
+	public TaskEventLogPhasesEventsLog(int seq, long unixMillisTime, Tier tier, String text,
+		TaskEventLogPhasesEvents event) {
+		this.seq = seq;
+		this.unixMillisTime = unixMillisTime;
+		this.tier = tier;
+		this.text = text;
+	}
 }

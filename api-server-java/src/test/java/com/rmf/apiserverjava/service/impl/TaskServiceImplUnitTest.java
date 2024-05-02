@@ -19,10 +19,13 @@ import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
 import com.rmf.apiserverjava.dto.time.TimeRangeDto;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLogPhases;
+import com.rmf.apiserverjava.entity.tasks.TaskEventLogPhasesEvents;
+import com.rmf.apiserverjava.entity.tasks.TaskEventLogPhasesEventsLog;
 import com.rmf.apiserverjava.entity.tasks.TaskRequest;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
 import com.rmf.apiserverjava.global.parser.LogBetweenParser;
 import com.rmf.apiserverjava.repository.TaskEventLogLogRepository;
+import com.rmf.apiserverjava.repository.TaskEventLogPhasesEventsLogRepository;
 import com.rmf.apiserverjava.repository.TaskEventLogPhasesEventsRepository;
 import com.rmf.apiserverjava.repository.TaskEventLogPhasesLogRepository;
 import com.rmf.apiserverjava.repository.TaskEventLogPhasesRepository;
@@ -33,6 +36,9 @@ import com.rmf.apiserverjava.repository.TaskStateRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
+import com.rmf.apiserverjava.rxjava.eventbus.TaskEvents;
+
+import io.reactivex.rxjava3.subjects.PublishSubject;
 
 @UnitTest
 class TaskServiceImplUnitTest {
@@ -59,10 +65,16 @@ class TaskServiceImplUnitTest {
 	TaskEventLogPhasesEventsRepository logPhasesEventsRepository;
 
 	@Mock
+	TaskEventLogPhasesEventsLogRepository logPhasesEventsLogRepository;
+
+	@Mock
 	TaskStateQueryRepository taskStateQueryRepository;
 
 	@Mock
 	LogBetweenParser logBetweenParser;
+
+	@Mock
+	TaskEvents taskEvents;
 
 	@InjectMocks
 	TaskServiceImpl taskServiceImpl;
@@ -238,6 +250,76 @@ class TaskServiceImplUnitTest {
 
 			//Assert
 			assertThat(result).isEmpty();
+		}
+	}
+
+	@Nested
+	@DisplayName("saveLogAcknowledgedTaskCompletion")
+	class SaveLogAcknowledgedTaskCompletion {
+		@Test
+		@DisplayName("기존 TaskLog 및 TaskState가 존재할 경우, phase 데이터를 추가하여야 한다")
+		void phaseInsert() {
+			//Arrange
+			String taskId = "t1";
+			String acknowledgedBy = "user";
+			long ackTimeMills = System.currentTimeMillis();
+
+			TaskEventLog taskLog = mock(TaskEventLog.class);
+			List<TaskEventLogPhases> phases = new ArrayList<>();
+			when(taskLog.getPhases()).thenReturn(phases);
+			when(logRepository.findByIdFetchPhases(eq(taskId))).thenReturn(Optional.of(taskLog));
+			when(logPhasesRepository.save(any())).thenReturn(mock(TaskEventLogPhases.class));
+			when(logPhasesEventsRepository.save(any())).thenReturn(mock(TaskEventLogPhasesEvents.class));
+			when(logPhasesEventsLogRepository.save(any())).thenReturn(mock(TaskEventLogPhasesEventsLog.class));
+
+			TaskState taskState = mock(TaskState.class);
+			TaskStateApi taskStateApi = TaskStateApi.builder().build();
+			when(taskStateRepository.findById(eq(taskId))).thenReturn(Optional.of(taskState));
+			when(taskState.getData()).thenReturn(taskStateApi);
+
+			PublishSubject taskStateSubject = mock(PublishSubject.class);
+			when(taskEvents.getTaskStatesEvent()).thenReturn(taskStateSubject);
+
+			//Act
+			taskServiceImpl.saveLogAcknowledgedTaskCompletion(taskId, acknowledgedBy, ackTimeMills);
+
+			//Assert
+			verify(logPhasesRepository).save(any());
+			verify(logPhasesEventsRepository).save(any());
+			verify(logPhasesEventsLogRepository).save(any());
+			verify(taskStateSubject).onNext(taskStateApi);
+			assertThat(taskStateApi.getPhases()).size().isEqualTo(1);
+		}
+
+		@Test
+		@DisplayName("Alert id와 일치하는 TaskEventLog가 존재하지 않을 경우, BusinessException을 발생시킨다.")
+		void taskEventLogNotFound() {
+			//Arrange
+			String taskId = "t1";
+			String ackBy = "user";
+			long ackTimeMills = System.currentTimeMillis();
+			when(logRepository.findByIdFetchPhases(eq(taskId))).thenReturn(Optional.empty());
+
+			//Act
+			//Assert
+			assertThatThrownBy(() -> taskServiceImpl.saveLogAcknowledgedTaskCompletion(taskId, ackBy, ackTimeMills))
+				.isInstanceOf(RuntimeException.class);
+		}
+
+		@Test
+		@DisplayName("Alert id와 일치하는 TaskState가 존재하지 않을 경우, BusinessException을 발생시킨다.")
+		void taskStateNotFound() {
+			//Arrange
+			String taskId = "t1";
+			String ackBy = "user";
+			long ackTimeMills = System.currentTimeMillis();
+			when(taskStateRepository.findById(eq(taskId))).thenReturn(Optional.empty());
+			when(logRepository.findByIdFetchPhases(eq(taskId))).thenReturn(Optional.of(mock(TaskEventLog.class)));
+
+			//Act
+			//Assert
+			assertThatThrownBy(() -> taskServiceImpl.saveLogAcknowledgedTaskCompletion(taskId, ackBy, ackTimeMills))
+				.isInstanceOf(RuntimeException.class);
 		}
 	}
 }

@@ -18,6 +18,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
 import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
+import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
+import com.rmf.apiserverjava.entity.tasks.TaskState;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
 import jakarta.persistence.EntityManager;
 
@@ -233,7 +236,7 @@ public class AlertIntegrationTest {
 
 
 		@Test
-		@DisplayName("알림이 존재하고 인지되지 않았을 경우 acknowledge 이벤트를 수행한다.")
+		@DisplayName("ID가 일치하는 알림 및 TaskState, TaskEventLog가 존재하고 인지되지 않았을 경우 acknowledge 이벤트를 수행한다.")
 		void acknowledgeEventSuccess() throws Exception {
 			//Arrange
 			String existId = "existId";
@@ -241,7 +244,11 @@ public class AlertIntegrationTest {
 			long unixMillis = System.currentTimeMillis();
 
 			Alert alert = new Alert(existId, existId, category, unixMillis);
+			TaskEventLog taskEventLog = new TaskEventLog(existId);
+			TaskState taskState = TaskState.builder().id(existId).data(TaskStateApi.builder().build()).build();
 			em.persist(alert);
+			em.persist(taskEventLog);
+			em.persist(taskState);
 			em.flush();
 			em.clear();
 
@@ -255,6 +262,48 @@ public class AlertIntegrationTest {
 			assertThat(response.getOriginalId()).isEqualTo(existId);
 			assertThat(response.getCategory()).isEqualTo(category);
 			assertThat(response.getUnixMillisCreatedTime()).isEqualTo(unixMillis);
+		}
+
+		@Test
+		@DisplayName("ID가 일치하는 TaskState가 존재하지 않을 경우 500에러가 발생한다.")
+		void taskStateNotExist() throws Exception {
+			//Arrange
+			String existId = "existId";
+			Alert.Category category = Alert.Category.FLEET;
+			long unixMillis = System.currentTimeMillis();
+
+			Alert alert = new Alert(existId, existId, category, unixMillis);
+			TaskState taskState = TaskState.builder().id(existId).data(TaskStateApi.builder().build()).build();
+			em.persist(alert);
+			em.persist(taskState);
+			em.flush();
+			em.clear();
+
+			//Act
+			//Assert
+			mockMvc.perform(post("/alerts/" + existId))
+				.andExpect(status().is5xxServerError());
+		}
+
+		@Test
+		@DisplayName("ID가 일치하는 TaskEventLog가 존재하지 않을 경우 500에러가 발생한다.")
+		void taskEventLogNotExist() throws Exception {
+			//Arrange
+			String existId = "existId";
+			Alert.Category category = Alert.Category.FLEET;
+			long unixMillis = System.currentTimeMillis();
+
+			Alert alert = new Alert(existId, existId, category, unixMillis);
+			TaskEventLog taskEventLog = new TaskEventLog(existId);
+			em.persist(alert);
+			em.persist(taskEventLog);
+			em.flush();
+			em.clear();
+
+			//Act
+			//Assert
+			mockMvc.perform(post("/alerts/" + existId))
+				.andExpect(status().is5xxServerError());
 		}
 	}
 }

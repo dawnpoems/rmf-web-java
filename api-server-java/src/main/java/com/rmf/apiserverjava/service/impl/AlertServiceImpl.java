@@ -12,6 +12,7 @@ import com.rmf.apiserverjava.entity.alerts.Alert;
 import com.rmf.apiserverjava.repository.AlertRepository;
 import com.rmf.apiserverjava.rxjava.eventbus.AlertEvents;
 import com.rmf.apiserverjava.service.AlertService;
+import com.rmf.apiserverjava.service.TaskService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AlertServiceImpl implements AlertService {
 	private final AlertRepository alertRepository;
-	private final TaskServiceImpl taskService;
+	private final TaskService taskService;
 	private final AlertEvents alertEvents;
 
 	/**
@@ -92,13 +93,9 @@ public class AlertServiceImpl implements AlertService {
 		return Optional.of(newAlert);
 	}
 
-	// TODO : Task 및 유저 기능 추가 후 개선
+	// TODO : 유저 기능 추가 후 개선
 	private void saveLogAcknowledgedTaskCompletion(String alertId, String username, long ackTimeMills) {
-		try {
-			// taskService.saveLogAcknowledgedTaskCompletion(alertId, "username", ackTimeMills);
-		} catch (Exception e) {
-			throw new RuntimeException("Error in save_log_acknowledged_task_completion " + e);
-		}
+		taskService.saveLogAcknowledgedTaskCompletion(alertId, "username", ackTimeMills);
 	}
 
 	/**
