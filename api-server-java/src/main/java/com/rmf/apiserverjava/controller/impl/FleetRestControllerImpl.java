@@ -13,11 +13,20 @@ import com.rmf.apiserverjava.controller.FleetRestController;
 import com.rmf.apiserverjava.dto.fleets.GetFleetLogsDto;
 import com.rmf.apiserverjava.dto.time.TimeRangeDto;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
+import com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvice;
 import com.rmf.apiserverjava.global.parser.LogBetweenParser;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
 import com.rmf.apiserverjava.service.FleetService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -39,19 +48,24 @@ public class FleetRestControllerImpl implements FleetRestController {
 	private final FleetService fleetService;
 	private final LogBetweenParser logBetweenParser;
 
-	/**
-	 * 모든 FleetState를 조회한다.
-	 */
 	@Override
+	@Operation(summary = "Get FleetStates", description = "FleetState의 모든 내용의 조회를 요청합니다. 존재하지 않을 경우 빈 리스트를 반환합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "FleetState의 조회를 성공합니다."),
+	})
 	@GetMapping
 	public ResponseEntity<List<FleetStateApi>> getFleets() {
 		return ResponseEntity.ok(fleetService.getAllFleets());
 	}
 
-	/**
-	 * PK에 해당하는 FleetState를 조회하며, 존재하지 않으면 NotFoundException을 발생시킨다.
-	 */
 	@Override
+	@Operation(summary = "Get FleetState", description = "PK에 해당하는 FleetState의 조회를 요청합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "PK에 해당하는 FleetState의 조회를 성공합니다."),
+		@ApiResponse(responseCode = "404", description = "PK에 해당하는 FleetState가 존재하지 않습니다.",
+			content = @Content(schema = @Schema(implementation = GlobalExceptionHandlerAdvice.ErrorResponse.class))),
+	})
+	@Parameter(name = "fleetStateName", description = "FleetState의 PK", in = ParameterIn.PATH)
 	@GetMapping("/{fleetStateName}/state")
 	public ResponseEntity<FleetStateApi> getFleetState(@PathVariable String fleetStateName) {
 		FleetStateApi fleetStateApi = fleetService.getFleetState(fleetStateName)
@@ -59,10 +73,18 @@ public class FleetRestControllerImpl implements FleetRestController {
 		return ResponseEntity.ok(fleetStateApi);
 	}
 
-	/**
-	 * FleetLog에 PK에 해당하는 FleetState의 로그를 between 조건에 따라 조회하며, 존재하지 않으면 NotFoundException을 발생시킨다.
-	 */
 	@Override
+	@Operation(summary = "Get FleetLog", description = "PK에 해당하는 FleetLog의 조회를 요청합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "PK에 해당하는 FleetLog의 조회를 성공합니다."),
+		@ApiResponse(responseCode = "404", description = "PK에 해당하는 FleetLog가 존재하지 않습니다.",
+			content = @Content(schema = @Schema(implementation = GlobalExceptionHandlerAdvice.ErrorResponse.class))),
+	})
+	@Parameter(name = "fleetLogName", description = "FleetLog의 PK", in = ParameterIn.PATH)
+	@Parameter(name = "between", description = "조회하려는 로그의 범위를 유닉스 밀리초로 전달합니다", in = ParameterIn.QUERY, examples = {
+		@ExampleObject(name = "rangeTime", summary = "특정 시간 범위", value = "1500000000000,1700000000000"),
+		@ExampleObject(name = "lastTime", summary = "마지막 60초", value = "-60000")
+	})
 	@GetMapping("/{fleetLogName}/log")
 	public ResponseEntity<FleetLogApi> getFleetLog(
 		@PathVariable String fleetLogName,
