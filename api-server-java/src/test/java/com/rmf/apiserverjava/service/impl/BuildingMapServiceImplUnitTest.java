@@ -58,4 +58,24 @@ class BuildingMapServiceImplUnitTest {
 			assertThat(result.isEmpty()).isTrue();
 		}
 	}
+
+	@Nested
+	@DisplayName("PostBuildingMap")
+	class PostBuildingMap {
+		@Test
+		@DisplayName("기존의 건물 맵을 삭제 후 건물 맵을 저장하고 Optional<BuildingMap>를 반환한다.")
+		void updateOrCreate() {
+			// Arrange
+			BuildingMap buildingMap = mock(BuildingMap.class);
+			doNothing().when(buildingMapRepository).deleteAll();
+			when(buildingMapRepository.save(buildingMap)).thenReturn(buildingMap);
+
+			// Act
+			Optional<BuildingMap> result = buildingMapServiceImpl.updateOrCreate(buildingMap);
+
+			// Assert
+			assertThat(result.isPresent()).isTrue();
+			assertThat(result.get()).isEqualTo(buildingMap);
+		}
+	}
 }

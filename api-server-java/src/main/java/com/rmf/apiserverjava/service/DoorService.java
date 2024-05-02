@@ -34,4 +34,9 @@ public interface DoorService {
 	 * DoorHealth를 업데이트하거나 생성한다.
 	 */
 	Optional<DoorHealth> updateOrCreateDoorHealth(DoorHealth doorHealth);
+
+	/**
+	 * DoorState를 업데이트하거나 생성한다.
+	 */
+	Optional<DoorState> updateOrCreateDoorState(DoorState doorState);
 }

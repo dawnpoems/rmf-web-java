@@ -210,4 +210,74 @@ class DoorServiceImplUnitTest {
 			assertThat(result.get().getHealthStatus()).isEqualTo(updateDoorHealth.getHealthStatus());
 		}
 	}
+
+	@Nested
+	@DisplayName("UpdateOrCreateDoorHealth")
+	class UpdateOrCreateDoorState {
+		@Test
+		@DisplayName("기존의 DoorState와 DoorStateMsg가 다르면 DoorState를 업데이트합니다.")
+		void update() {
+			// Arrange
+			TimeMsg timeMsg = TimeMsg.builder()
+				.sec(1713951342)
+				.nanoSec(599118563)
+				.build();
+			DoorStateMsg doorStateMsg = DoorStateMsg.builder()
+				.doorTime(timeMsg)
+				.doorName("test_door")
+				.currentMode(DoorModeMsg.MODE_OPEN)
+				.build();
+			DoorState doorState = new DoorState(doorStateMsg.getDoorName(), doorStateMsg);
+
+			DoorStateMsg updatedDoorStateMsg = DoorStateMsg.builder()
+				.doorTime(timeMsg)
+				.doorName("test_door")
+				.currentMode(DoorModeMsg.MODE_CLOSED)
+				.build();
+			DoorState updateDoorState = new DoorState(doorStateMsg.getDoorName(), updatedDoorStateMsg);
+
+			when(doorStateRepository.findById(eq(doorStateMsg.getDoorName())))
+				.thenReturn(Optional.of(doorState));
+
+			// Act
+			Optional<DoorState> result = doorService.updateOrCreateDoorState(updateDoorState);
+
+			// Assert
+			assertThat(result.isPresent()).isTrue();
+			assertThat(result.get().getData().getCurrentMode()).isEqualTo(DoorModeMsg.MODE_CLOSED);
+		}
+
+		@Test
+		@DisplayName("기존의 DoorState와 DoorStateMsg가 같으면 DoorState를 업데이트하지 않습니다.")
+		void noUpdate() {
+			DoorModeMsg doorModeMsg = DoorModeMsg.MODE_OPEN;
+			TimeMsg timeMsg = TimeMsg.builder()
+				.sec(1713951342)
+				.nanoSec(599118563)
+				.build();
+			DoorStateMsg doorStateMsg = DoorStateMsg.builder()
+				.doorTime(timeMsg)
+				.doorName("test_door")
+				.currentMode(doorModeMsg)
+				.build();
+			DoorState doorState = new DoorState(doorStateMsg.getDoorName(), doorStateMsg);
+
+			DoorStateMsg updateDoorStateMsg = DoorStateMsg.builder()
+				.doorTime(timeMsg)
+				.doorName(doorStateMsg.getDoorName())
+				.currentMode(doorModeMsg)
+				.build();
+			DoorState updateDoorState = new DoorState(doorStateMsg.getDoorName(), updateDoorStateMsg);
+
+			when(doorStateRepository.findById(eq(doorStateMsg.getDoorName())))
+				.thenReturn(Optional.of(doorState));
+
+			// Act
+			Optional<DoorState> result = doorService.updateOrCreateDoorState(updateDoorState);
+
+			// Assert
+			assertThat(result.isPresent()).isTrue();
+			assertThat(result.get().getData().getCurrentMode()).isEqualTo(doorModeMsg);
+		}
+	}
 }

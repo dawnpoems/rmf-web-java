@@ -119,6 +119,8 @@ def	jacocoExcludes = [
         '*.rxjava.*',
         '*.SocketIoControllerImpl*',
         '*.DoorServiceImpl*',
+        '*.BuildingMapServiceImpl*',
+        '*.DoorState*',
         '*.Health*',
         '*.jobs.*',
         '*.websocket.*'

@@ -26,7 +26,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DoorServiceImpl implements DoorService {
 
-	private static final String DOOR_HEALTH_CREATE_FAILED = "DoorHealth 업데이트에 실패했습니다.";
+	private static final String DOOR_HEALTH_CREATE_FAILED = "DoorHealth 업데이트에 실패했습니다: ";
+
+	private static final String DOOR_STATE_CREATE_FAILED = "DoorState 업데이트에 실패했습니다: ";
 
 	private final DoorStateRepository doorStateRepository;
 
@@ -69,7 +71,21 @@ public class DoorServiceImpl implements DoorService {
 			);
 			return Optional.of(doorHealth);
 		} catch (Exception e) {
-			throw new BusinessException(DOOR_HEALTH_CREATE_FAILED);
+			throw new BusinessException(DOOR_HEALTH_CREATE_FAILED + doorHealth.getId());
+		}
+	}
+
+	@Override
+	@Transactional
+	public Optional<DoorState> updateOrCreateDoorState(DoorState doorState) {
+		try {
+			doorStateRepository.findById(doorState.getId()).ifPresentOrElse(
+				(findDoorState) -> findDoorState.updateDoorState(doorState),
+				() -> doorStateRepository.save(doorState)
+			);
+			return Optional.of(doorState);
+		} catch (Exception e) {
+			throw new BusinessException(DOOR_STATE_CREATE_FAILED + doorState.getId());
 		}
 	}
 }

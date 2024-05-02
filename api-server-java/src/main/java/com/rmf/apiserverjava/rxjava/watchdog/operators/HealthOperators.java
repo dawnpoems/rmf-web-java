@@ -21,7 +21,7 @@ public class HealthOperators {
 	private static final int LIVELINESS = 10;
 
 	public static <T> ObservableTransformer<T, Boolean> getHeartBeat() {
-		return upstream -> upstream.buffer(LIVELINESS, TimeUnit.SECONDS)
+		return upstream -> upstream.buffer(LIVELINESS, TimeUnit.SECONDS, 1)
 			.map(buffer -> !buffer.isEmpty())
 			.distinctUntilChanged();
 	}
@@ -35,6 +35,10 @@ public class HealthOperators {
 	public static <T extends Health> T getMostCritical(List<Timed<T>> healths) {
 		return healths.stream()
 			.max((health1, health2) -> {
+				log.info("Health1: {}({}), Health1.Time: {}", health1.value().getId(),
+					health1.value().getHealthStatus(), health1.time());
+				log.info("Health2: {}({}), Health2.Time: {}", health2.value().getId(),
+					health2.value().getHealthStatus(), health2.time());
 				int critical1 = health1.value().getHealthStatus().getCriticality();
 				int critical2 = health2.value().getHealthStatus().getCriticality();
 				if (critical1 != critical2) {

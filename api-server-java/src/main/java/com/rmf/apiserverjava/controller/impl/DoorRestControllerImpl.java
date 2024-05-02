@@ -3,28 +3,20 @@ package com.rmf.apiserverjava.controller.impl;
 import static com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvice.*;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.rmf.apiserverjava.controller.DoorRestController;
 import com.rmf.apiserverjava.dto.health.HealthResponseDto;
 import com.rmf.apiserverjava.entity.doors.DoorHealth;
 import com.rmf.apiserverjava.entity.doors.DoorState;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
-import com.rmf.apiserverjava.global.utils.ObjectMapperUtils;
 import com.rmf.apiserverjava.rosmsgs.door.DoorStateMsg;
-import com.rmf.apiserverjava.rxjava.eventbus.RmfEvents;
 import com.rmf.apiserverjava.service.DoorService;
-import com.rmf.apiserverjava.service.impl.DoorServiceImpl;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -52,8 +44,6 @@ public class DoorRestControllerImpl implements DoorRestController {
 	private static final String DOOR_WITH_ID_NOT_FOUND = "Door with ID %s not found";
 
 	private final DoorService doorService;
-
-	private final RmfEvents rmfEvents;
 
 	@Override
 	@Operation(summary = "Get Doors", description = "전체 Doors의 State를 조회합니다.")

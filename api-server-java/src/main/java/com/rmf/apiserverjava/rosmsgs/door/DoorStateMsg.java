@@ -40,6 +40,16 @@ public class DoorStateMsg {
 		this.currentMode = currentMode;
 	}
 
+	public boolean isEqual(DoorStateMsg doorStateMsg) {
+		if (!this.doorName.equals(doorStateMsg.getDoorName())) {
+			return false;
+		}
+		if (!this.doorTime.isEqual(doorStateMsg.getDoorTime())) {
+			return false;
+		}
+		return this.currentMode.getValue().equals(doorStateMsg.getCurrentMode().getValue());
+	}
+
 	@Mapper
 	public interface Mapstruct {
 

@@ -32,7 +32,7 @@ public abstract class Health {
 	}
 
 	public void updateHealthStatus(Health health) {
-		if (this.healthStatus.comparedTo(health.getHealthStatus())) {
+		if (this.healthStatus.isEqual(health.getHealthStatus())) {
 			return;
 		}
 		this.healthStatus = health.getHealthStatus();

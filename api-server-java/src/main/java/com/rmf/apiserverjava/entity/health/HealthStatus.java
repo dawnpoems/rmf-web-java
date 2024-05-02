@@ -14,7 +14,7 @@ public enum HealthStatus {
 
 	private final int criticality;
 
-	public boolean comparedTo(HealthStatus healthStatus) {
+	public boolean isEqual(HealthStatus healthStatus) {
 		return this.criticality == healthStatus.criticality;
 	}
 }

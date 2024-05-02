@@ -28,4 +28,12 @@ public class TimeMsg {
 		this.sec = sec;
 		this.nanoSec = nanoSec;
 	}
+
+	public boolean isEqual(TimeMsg timeMsg) {
+		if (this.sec != timeMsg.getSec()) {
+			return false;
+		}
+		return this.nanoSec == timeMsg.getNanoSec();
+	}
+
 }

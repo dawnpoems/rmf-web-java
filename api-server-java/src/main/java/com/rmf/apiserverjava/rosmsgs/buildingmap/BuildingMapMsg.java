@@ -2,7 +2,12 @@ package com.rmf.apiserverjava.rosmsgs.buildingmap;
 
 import java.util.List;
 
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.rmf.apiserverjava.entity.buildingmaps.BuildingMap;
 
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -32,5 +37,15 @@ public class BuildingMapMsg {
 		this.name = name;
 		this.levels = levels;
 		this.lifts = lifts;
+	}
+
+	@Mapper
+	public interface MapStruct {
+
+		BuildingMapMsg.MapStruct INSTANCE = Mappers.getMapper(BuildingMapMsg.MapStruct.class);
+
+		@Mapping(target = "id", source = "name")
+		@Mapping(target = "data", source = "buildingMapMsg")
+		BuildingMap toEntity(BuildingMapMsg buildingMapMsg);
 	}
 }

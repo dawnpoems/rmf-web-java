@@ -75,10 +75,7 @@ public class DoorHealthWatchDog {
 			.map((hasHeartBeat) -> heartBeatToDoorHealth(doorName, hasHeartBeat))
 			.timestamp()
 			.compose(HealthOperators.combineMostCritical(doorHealthObservable))
-			.subscribe(doorHealth -> {
-				doorService.updateOrCreateDoorHealth(doorHealth);
-				doorHealthEvent.onNext(doorHealth);
-			});
+			.subscribe(doorHealthEvent::onNext);
 	}
 
 	private DoorHealth heartBeatToDoorHealth(String doorName, boolean hasHeartBeat) {

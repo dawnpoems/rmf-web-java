@@ -33,4 +33,11 @@ public class DoorState {
 		this.id = id;
 		this.data = data;
 	}
+
+	public void updateDoorState(DoorState doorState) {
+		if (this.data.isEqual(doorState.getData())) {
+			return;
+		}
+		this.data = doorState.getData();
+	}
 }
