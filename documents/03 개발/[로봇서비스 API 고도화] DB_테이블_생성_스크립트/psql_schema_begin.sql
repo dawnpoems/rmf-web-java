@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS scheduledtask (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     task_request JSONB NOT NULL,
     created_by VARCHAR(255) NOT NULL,
-    last_ran TIMESTAMP,
+    last_ran TIMESTAMP WITH TIME ZONE,
     except_dates JSONB
     );
 ------------------------------------------------------------------------------------------------------------------------
@@ -172,8 +172,8 @@ CREATE TABLE IF NOT EXISTS scheduledtaskschedule (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     uuid VARCHAR(255) NOT NULL,
     every SMALLINT,
-    start_from TIMESTAMP,
-    until TIMESTAMP,
+    start_from TIMESTAMP WITH TIME ZONE,
+    until TIMESTAMP WITH TIME ZONE,
     period VARCHAR(9) NOT NULL,
     at VARCHAR(255),
     scheduled_task_id INT NOT NULL,
@@ -274,7 +274,7 @@ CREATE INDEX IF NOT EXISTS IDX_TASKEVENTLOGPHASESLOG_UNIX_MILLIS_TIME_00 ON task
 CREATE TABLE IF NOT EXISTS taskfavorite (
     id VARCHAR(255) NOT NULL PRIMARY KEY,
     "name" VARCHAR(255) NOT NULL,
-    unix_millis_earliest_start_time TIMESTAMP,
+    unix_millis_earliest_start_time TIMESTAMP WITH TIME ZONE,
     priority JSONB,
     category VARCHAR(255) NOT NULL,
     description JSONB NOT NULL,
@@ -298,10 +298,10 @@ CREATE TABLE IF NOT EXISTS taskstate (
     data JSONB NOT NULL,
     category VARCHAR(255),
     assigned_to VARCHAR(255),
-    unix_millis_start_time TIMESTAMP,
-    unix_millis_finish_time TIMESTAMP,
+    unix_millis_start_time TIMESTAMP WITH TIME ZONE,
+    unix_millis_finish_time TIMESTAMP WITH TIME ZONE,
     status VARCHAR(255),
-    unix_millis_request_time TIMESTAMP,
+    unix_millis_request_time TIMESTAMP WITH TIME ZONE,
     requester VARCHAR(255)
     );
 
