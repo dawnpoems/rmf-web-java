@@ -129,7 +129,7 @@ class TaskServiceImplUnitTest {
 			TaskState state = mock(TaskState.class);
 			TaskStateApi stateApi = mock(TaskStateApi.class);
 			when(state.getData()).thenReturn(stateApi);
-			when(taskStateQueryRepository.findAllTaskStateByQuery(any())).thenReturn(List.of(state));
+			when(taskStateQueryRepository.findAllTaskStateByQuery(any(), any())).thenReturn(List.of(state));
 
 			//Act
 			List<TaskStateApi> result = taskServiceImpl.getTaskStateList(mock(TaskStatesQueryRequestDto.class));
@@ -153,7 +153,7 @@ class TaskServiceImplUnitTest {
 			when(queryRequestDto.getAssignedTo()).thenReturn("assignedTo");
 			when(queryRequestDto.getStatus()).thenReturn("status");
 			when(state.getData()).thenReturn(stateApi);
-			when(taskStateQueryRepository.findAllTaskStateByQuery(any())).thenReturn(List.of(state));
+			when(taskStateQueryRepository.findAllTaskStateByQuery(any(), any())).thenReturn(List.of(state));
 
 			//Act
 			List<TaskStateApi> result = taskServiceImpl.getTaskStateList(queryRequestDto);
@@ -166,7 +166,7 @@ class TaskServiceImplUnitTest {
 		@DisplayName("조회에 실패할 경우 빈 List를 반환한다.")
 		void queryTaskStateNotFound() {
 			//Arrange
-			when(taskStateQueryRepository.findAllTaskStateByQuery(any())).thenReturn(List.of());
+			when(taskStateQueryRepository.findAllTaskStateByQuery(any(), any())).thenReturn(List.of());
 
 			//Act
 			List<TaskStateApi> result = taskServiceImpl.getTaskStateList(mock(TaskStatesQueryRequestDto.class));
@@ -641,5 +641,3 @@ class TaskServiceImplUnitTest {
 		}
 	}
 }
-
-

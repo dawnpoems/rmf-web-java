@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.rmf.apiserverjava.controller.TaskRestController;
+import com.rmf.apiserverjava.dto.page.PaginationDto;
 import com.rmf.apiserverjava.dto.tasks.TaskLogRequestDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
 import com.rmf.apiserverjava.dto.time.TimeRangeDto;
@@ -66,11 +67,13 @@ public class TaskRestControllerImpl implements TaskRestController {
 		@RequestParam(name = "assigned_to", required = false) String assignedTo,
 		@RequestParam(name = "start_time_between", required = false) String startTimeBetween,
 		@RequestParam(name = "finish_time_between", required = false) String finishTimeBetween,
+		@RequestParam(name = "order_by", required = false) String orderBy,
 		@ModelAttribute TaskStatesQueryRequestDto taskStatesQueryRequestDto) {
 		taskStatesQueryRequestDto.setTaskId(taskId);
 		taskStatesQueryRequestDto.setAssignedTo(assignedTo);
 		taskStatesQueryRequestDto.setStartTimeBetween(startTimeBetween);
 		taskStatesQueryRequestDto.setFinishTimeBetween(finishTimeBetween);
+		taskStatesQueryRequestDto.setOrderBy(orderBy);
 		return taskService.getTaskStateList(taskStatesQueryRequestDto);
 	}
 

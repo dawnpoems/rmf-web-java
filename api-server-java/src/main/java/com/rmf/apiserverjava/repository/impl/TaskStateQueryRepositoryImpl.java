@@ -4,15 +4,21 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.Order;
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import com.rmf.apiserverjava.dto.page.PaginationDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
 import com.rmf.apiserverjava.entity.tasks.QTaskState;
@@ -37,7 +43,7 @@ public class TaskStateQueryRepositoryImpl implements TaskStateQueryRepository {
 	* QueryDSL을 사용하여 taskStatesQueryDto에서 주어진 조건에 따라 TaskState 목록을 조회한다.
 	* */
 	@Override
-	public List<TaskState> findAllTaskStateByQuery(TaskStatesQueryDto taskStatesQueryDto) {
+	public List<TaskState> findAllTaskStateByQuery(TaskStatesQueryDto taskStatesQueryDto, PaginationDto paginationDto) {
 		BooleanBuilder condition = new BooleanBuilder();
 		if (taskStatesQueryDto.getTaskId() != null && !taskStatesQueryDto.getTaskId().isEmpty()) {
 			condition.and(qTaskState.id.in(taskStatesQueryDto.getTaskId()));
@@ -69,9 +75,41 @@ public class TaskStateQueryRepositoryImpl implements TaskStateQueryRepository {
 			condition.and(qTaskState.status.in(taskStatesQueryDto.getStatus()));
 		}
 
-		List<TaskState> taskStateList = qf.selectFrom(qTaskState)
-										.where(condition)
-										.fetch();
+		JPAQuery<TaskState> query = qf.selectFrom(qTaskState).where(condition);
+
+		if (paginationDto.getLimit() != null && paginationDto.getLimit() > 0) {
+			query.limit(paginationDto.getLimit());
+		}
+		if (paginationDto.getLimit() != null && paginationDto.getOffset() >= 0) {
+			query.offset(paginationDto.getOffset());
+		}
+		if (paginationDto.getOrderBy() != null) {
+			List<OrderSpecifier<?>> orderSpecifiers = new ArrayList<>();
+			for (Map.Entry<String, Boolean> entry : paginationDto.getOrderBy().entrySet()) {
+				String key = entry.getKey();
+				boolean asc = entry.getValue();
+				OrderSpecifier<?> orderSpecifier;
+				if (key.equals("unix_millis_start_time")) {
+					orderSpecifier = new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.unixMillisStartTime);
+				} else if (key.equals("unix_millis_finish_time")) {
+					orderSpecifier
+						= new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.unixMillisFinishTime);
+				} else if (key.equals("status")) {
+					orderSpecifier = new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.status);
+				} else if (key.equals("category")) {
+					orderSpecifier = new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.category);
+				} else if (key.equals("assigned_to")) {
+					orderSpecifier = new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.assignedTo);
+				} else if (key.equals("id")) {
+					orderSpecifier = new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.id);
+				} else {
+					continue;
+				}
+				orderSpecifiers.add(orderSpecifier);
+			}
+			query.orderBy(orderSpecifiers.toArray(new OrderSpecifier[0]));
+		}
+		List<TaskState> taskStateList = query.fetch();
 		return taskStateList;
 	}
 }

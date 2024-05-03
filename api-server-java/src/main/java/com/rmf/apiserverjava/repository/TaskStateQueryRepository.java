@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Repository;
 
+import com.rmf.apiserverjava.dto.page.PaginationDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryDto;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
 
@@ -16,5 +17,5 @@ public interface TaskStateQueryRepository {
 	/*
 	* TaskStatesQueryDto를 기준으로 TaskState 목록을 조회한다.
 	* */
-	public List<TaskState> findAllTaskStateByQuery(TaskStatesQueryDto taskStatesQueryDto);
+	public List<TaskState> findAllTaskStateByQuery(TaskStatesQueryDto taskStatesQueryDto, PaginationDto paginationDto);
 }

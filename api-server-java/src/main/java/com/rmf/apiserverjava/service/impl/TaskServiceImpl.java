@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.rmf.apiserverjava.dto.page.PaginationDto;
 import com.rmf.apiserverjava.dto.tasks.TaskLogRequestDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
@@ -101,7 +102,10 @@ public class TaskServiceImpl implements TaskService {
 			builder.status(List.of(taskStatesQueryRequestDto.getStatus().split(",")));
 		}
 		TaskStatesQueryDto statesQueryDto = builder.build();
-		return taskStateQueryRepository.findAllTaskStateByQuery(statesQueryDto)
+		PaginationDto paginationDto = PaginationDto.builder()
+			.taskStatesQueryRequestDto(taskStatesQueryRequestDto)
+			.build();
+		return taskStateQueryRepository.findAllTaskStateByQuery(statesQueryDto, paginationDto)
 			.stream().map(TaskState::getData).toList();
 	}
 

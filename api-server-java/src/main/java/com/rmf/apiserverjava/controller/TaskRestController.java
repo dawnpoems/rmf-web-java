@@ -24,7 +24,7 @@ public interface TaskRestController {
 	 * */
 	List<TaskStateApi> queryTaskState(
 		String taskId, String assignedTo,
-		String startTimeBetween, String finishTimeBetween,
+		String startTimeBetween, String finishTimeBetween, String orderBy,
 		TaskStatesQueryRequestDto taskStatesQueryRequestDto);
 
 	/*

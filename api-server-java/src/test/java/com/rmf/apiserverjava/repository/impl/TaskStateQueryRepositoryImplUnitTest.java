@@ -17,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
+import com.rmf.apiserverjava.dto.page.PaginationDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryDto;
 import com.rmf.apiserverjava.dto.time.TimeRangeDto;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
@@ -76,7 +77,7 @@ class TaskStateQueryRepositoryImplUnitTest {
 			TaskStatesQueryDto taskStatesQueryDto = TaskStatesQueryDto.builder().taskId(Arrays.asList("id")).build();
 			// Act
 			List<TaskState> allTaskStateByQuery
-				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto);
+				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto, mock(PaginationDto.class));
 			// Assert
 			assertThat(allTaskStateByQuery.size()).isEqualTo(1);
 			assertThat(allTaskStateByQuery.get(0).getId()).isEqualTo("id");
@@ -90,7 +91,7 @@ class TaskStateQueryRepositoryImplUnitTest {
 				= TaskStatesQueryDto.builder().category(Arrays.asList("category")).build();
 			// Act
 			List<TaskState> allTaskStateByQuery
-				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto);
+				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto, mock(PaginationDto.class));
 			// Assert
 			assertThat(allTaskStateByQuery.size()).isEqualTo(1);
 			assertThat(allTaskStateByQuery.get(0).getCategory()).isEqualTo("category");
@@ -104,7 +105,7 @@ class TaskStateQueryRepositoryImplUnitTest {
 				= TaskStatesQueryDto.builder().assignedTo(Arrays.asList("assignedTo")).build();
 			// Act
 			List<TaskState> allTaskStateByQuery
-				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto);
+				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto, mock(PaginationDto.class));
 			// Assert
 			assertThat(allTaskStateByQuery.size()).isEqualTo(1);
 			assertThat(allTaskStateByQuery.get(0).getAssignedTo()).isEqualTo("assignedTo");
@@ -119,7 +120,7 @@ class TaskStateQueryRepositoryImplUnitTest {
 				= TaskStatesQueryDto.builder().startTimeBetween(timeRangeDto).build();
 			// Act
 			List<TaskState> allTaskStateByQuery
-				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto);
+				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto, mock(PaginationDto.class));
 			// Assert
 			assertThat(allTaskStateByQuery.size()).isEqualTo(1);
 			assertThat(allTaskStateByQuery.get(0).getUnixMillisStartTime()).isEqualTo(new Timestamp(0L));
@@ -134,7 +135,7 @@ class TaskStateQueryRepositoryImplUnitTest {
 				= TaskStatesQueryDto.builder().finishTimeBetween(timeRangeDto).build();
 			// Act
 			List<TaskState> allTaskStateByQuery
-				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto);
+				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto, mock(PaginationDto.class));
 			// Assert
 			assertThat(allTaskStateByQuery.size()).isEqualTo(1);
 			assertThat(allTaskStateByQuery.get(0).getUnixMillisFinishTime()).isEqualTo(new Timestamp(0L));
@@ -148,7 +149,7 @@ class TaskStateQueryRepositoryImplUnitTest {
 				= TaskStatesQueryDto.builder().status(Arrays.asList("status")).build();
 			// Act
 			List<TaskState> allTaskStateByQuery
-				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto);
+				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto, mock(PaginationDto.class));
 			// Assert
 			assertThat(allTaskStateByQuery.size()).isEqualTo(1);
 			assertThat(allTaskStateByQuery.get(0).getStatus()).isEqualTo("status");

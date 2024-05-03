@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Map;
 
@@ -117,6 +118,9 @@ public class TaskIntegrationTest {
 			TaskState taskState = TaskState.builder()
 				.id(id).data(state)
 				.category(category)
+				.unixMillisStartTime(0L)
+				.unixMillisFinishTime(10000L)
+				.unixMillisRequestTime(10000L)
 				.assignedTo(assignedTo)
 				.status(status)
 				.build();
@@ -130,6 +134,8 @@ public class TaskIntegrationTest {
 					.param("category", category)
 					.param("assigned_to", assignedTo)
 					.param("status", status)
+					.param("start_time_between", "0,0")
+					.param("finish_time_between", "10000,10000")
 				)
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
@@ -140,6 +146,56 @@ public class TaskIntegrationTest {
 			assertThat(content.length).isEqualTo(1);
 		}
 
+		@Test
+		@DisplayName("페이징 조건을 주어서 taskStateApi 목록을 반환한다. 정렬 조건에 따라 순서가 바뀐다.")
+		void getTaskStateListWithPaging() throws Exception {
+			//Arrange
+			TaskStateApi state = TaskStateApi.builder().build();
+			TaskState taskState1 = TaskState.builder()
+				.id("t1")
+				.unixMillisStartTime(1L)
+				.data(state)
+				.build();
+			TaskState taskState2 = TaskState.builder()
+				.id("t2")
+				.unixMillisStartTime(2L)
+				.data(state)
+				.build();
+			em.persist(taskState1);
+			em.persist(taskState2);
+			em.flush();
+			em.clear();
+
+			//Act
+			String rep1 = mockMvc.perform(get("/tasks")
+					.param("limit", "2")
+					.param("offset", "0")
+					.param("order_by",
+						"category,assigned_to,unix_millis_start_time,unix_millis_finish_time,status,id")
+				)
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+			TaskStateApi[] content1 = objectMapper.readValue(rep1, TaskStateApi[].class);
+
+			String rep2 = mockMvc.perform(get("/tasks")
+					.param("limit", "2")
+					.param("offset", "0")
+					.param("order_by",
+						"-category,-assigned_to,-unix_millis_start_time,-unix_millis_finish_time,-status,-id")
+				)
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+			TaskStateApi[] content2 = objectMapper.readValue(rep2, TaskStateApi[].class);
+
+			//Assert
+			assertThat(content1).isNotNull();
+			assertThat(content2).isNotNull();
+			assertThat(content1.length).isEqualTo(2);
+			assertThat(content2.length).isEqualTo(2);
+			assertThat(content1[0].getUnixMillisStartTime()).isEqualTo(content2[1].getUnixMillisStartTime());
+			assertThat(content1[1].getUnixMillisStartTime()).isEqualTo(content2[0].getUnixMillisStartTime());
+
+		}
 	}
 
 	@Nested

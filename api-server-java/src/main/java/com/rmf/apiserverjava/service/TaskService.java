@@ -3,6 +3,7 @@ package com.rmf.apiserverjava.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.rmf.apiserverjava.dto.page.PaginationDto;
 import com.rmf.apiserverjava.dto.tasks.TaskLogRequestDto;
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
