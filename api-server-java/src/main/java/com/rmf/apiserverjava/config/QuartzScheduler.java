@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class QuartzScheduler {
 
-	private static final String QUARTZ_INIT_FAIL = "Quartz Scheduler 실행에 실패했습니다.";
+	private static final String QUARTZ_INIT_FAIL = "Quartz Scheduler 실행에 실패했습니다: ";
 
 	private static final String QUARTZ_START_UP_COUNT = "Quartz Scheduler: {} 개의 Task를 로드했습니다.";
 
@@ -69,13 +69,14 @@ public class QuartzScheduler {
 		int scheduledCount = 0;
 		try {
 			List<ScheduledTask> scheduledTasks = scheduledTaskRepository.findAll();
+			log.info("ScheduledTask: {}", scheduledTasks.size());
 			for (ScheduledTask scheduledTask : scheduledTasks) {
 				// TODO: User 검증 로직 추가
 				quartzService.scheduleTask(scheduledTask);
 				scheduledCount++;
 			}
 		} catch (SchedulerException e) {
-			throw new BusinessException(QUARTZ_INIT_FAIL);
+			throw new BusinessException(QUARTZ_INIT_FAIL + e.getMessage());
 		}
 		log.info(QUARTZ_START_UP_COUNT, scheduledCount);
 	}

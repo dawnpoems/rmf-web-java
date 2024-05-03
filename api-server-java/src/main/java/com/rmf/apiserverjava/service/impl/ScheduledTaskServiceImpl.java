@@ -1,5 +1,7 @@
 package com.rmf.apiserverjava.service.impl;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +24,7 @@ import com.rmf.apiserverjava.repository.ScheduledTaskScheduleRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.service.QuartzService;
 import com.rmf.apiserverjava.service.ScheduledTaskService;
+import com.rmf.apiserverjava.service.TaskService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +41,9 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 
 	private static final String SCHEDULED_TASK_DELETE_FAILED = "Failed to delete ScheduledTask: ";
 
-	private static final String SCHEDULED_TASK_CLEAR_FAILED = "Failed to delete ScheduledTask Event: ";
+	private static final String SCHEDULED_TASK_CLEAR_FAILED = "Failed to clear ScheduledTask Event: ";
+
+	private static final String SCHEDULED_TASK_DISPATCH_FAILED = "Failed to dispatch ScheduledTask Event: ";
 
 	public static final String SCHEDULED_TASK_NOT_FOUND = "ScheduledTask not found";
 
@@ -49,6 +54,8 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 	private final ScheduledTaskScheduleRepository scheduledTaskScheduleRepository;
 
 	private final QuartzService quartzService;
+
+	private final TaskService taskService;
 
 	/**
 	 * getScheduledTasks
@@ -75,9 +82,7 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 	public Optional<ScheduledTask> postScheduledTask(CreateScheduledTaskDto createScheduledTaskDto, User user) {
 		ScheduledTask newScheduledTask = CreateScheduledTaskDto.MapStruct.INSTANCE
 			.toEntity(createScheduledTaskDto, user);
-		for (ScheduledTaskSchedule schedule : newScheduledTask.getSchedules()) {
-			schedule.setScheduledTaskWith(newScheduledTask);
-		}
+		newScheduledTask.getSchedules().forEach(schedule -> schedule.setScheduledTaskWith(newScheduledTask));
 		try {
 			ScheduledTask savedScheduledTask = scheduledTaskRepository.save(newScheduledTask);
 			scheduledTaskScheduleRepository.saveAll(savedScheduledTask.getSchedules());
@@ -171,6 +176,34 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 			quartzService.scheduleTask(scheduledTask);
 		} catch (Exception e) {
 			throw new BusinessException(SCHEDULED_TASK_CLEAR_FAILED + e.getMessage());
+		}
+	}
+
+	/**
+	 * dispatchScheduledTask
+	 *
+	 * <p>
+	 *     TaskService의 postDispatchTask를 호출하여 ScheduledTask를 실행합니다.
+	 *     ScheduledTask의 마지막 실행 시간을 업데이트합니다.
+	 *     예외 날짜에 포함되어 있으면 실행하지 않습니다. (exceptDates는 ISO 8601 형식의 날짜 문자열)
+	 * </p>
+	 */
+	@Override
+	@Transactional
+	public void dispatchScheduledTask(int scheduledTaskId) {
+		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
+			.orElseThrow(() -> new NotFoundException("ScheduledTask not found"));
+		LocalDateTime now = LocalDateTime.now();
+		List<String> exceptDates = scheduledTask.getExceptDates();
+		if (exceptDates != null && exceptDates.contains(now.format(DateTimeFormatter.ISO_DATE))) {
+			log.info("ScheduledTask is in exceptDates");
+			return;
+		}
+		try {
+			taskService.postDispatchTask(scheduledTask.getTaskRequest());
+			scheduledTask.updateLastRun(now);
+		} catch (Exception e) {
+			throw new BusinessException(SCHEDULED_TASK_DISPATCH_FAILED + e.getMessage());
 		}
 	}
 }

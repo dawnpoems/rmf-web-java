@@ -1,6 +1,5 @@
 package com.rmf.apiserverjava.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,4 +26,6 @@ public interface ScheduledTaskService {
 		int scheduledTaskId, String exceptDate, UpdateScheduledTaskDto updateScheduledTaskDto);
 
 	void clearScheduledTaskEvent(int scheduledTaskId, String eventDate);
+
+	void dispatchScheduledTask(int scheduledTaskId);
 }

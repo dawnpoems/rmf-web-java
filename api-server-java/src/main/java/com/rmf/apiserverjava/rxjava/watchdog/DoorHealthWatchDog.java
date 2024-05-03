@@ -33,12 +33,9 @@ public class DoorHealthWatchDog {
 
 	private final BuildingMapService buildingMapService;
 
-	private final DoorService doorService;
-
-	public DoorHealthWatchDog(RmfEvents rmfEvents, BuildingMapService buildingMapService, DoorService doorService) {
+	public DoorHealthWatchDog(RmfEvents rmfEvents, BuildingMapService buildingMapService) {
 		this.doorHealthEvent = rmfEvents.getDoorHealthEvent();
 		this.buildingMapService = buildingMapService;
-		this.doorService = doorService;
 
 		rmfEvents.getDoorStateEvent().subscribe(this::onState);
 		log.info("DoorHealth WatchDog is started");

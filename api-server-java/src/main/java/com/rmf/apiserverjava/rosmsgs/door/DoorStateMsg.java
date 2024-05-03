@@ -1,5 +1,9 @@
 package com.rmf.apiserverjava.rosmsgs.door;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
@@ -38,16 +42,6 @@ public class DoorStateMsg {
 		this.doorTime = doorTime;
 		this.doorName = doorName;
 		this.currentMode = currentMode;
-	}
-
-	public boolean isEqual(DoorStateMsg doorStateMsg) {
-		if (!this.doorName.equals(doorStateMsg.getDoorName())) {
-			return false;
-		}
-		if (!this.doorTime.isEqual(doorStateMsg.getDoorTime())) {
-			return false;
-		}
-		return this.currentMode.getValue().equals(doorStateMsg.getCurrentMode().getValue());
 	}
 
 	@Mapper

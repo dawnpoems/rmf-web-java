@@ -204,7 +204,7 @@ public class SocketIoControllerImpl implements SocketIoController {
 	public void sendBuildingMap() {
 		rmfConsumers.getBuildingMapConsumer().subscribe(data -> {
 			log.info("Building Map Data send start: {}", data);
-			server.getRoomOperations(BUILDING_MAP_ROOM_EVENT).sendEvent(BUILDING_MAP_ROOM_EVENT, data);
+			server.getRoomOperations(BUILDING_MAP_ROOM_EVENT).sendEvent(BUILDING_MAP_ROOM_EVENT, data.getData());
 		}, error -> log.error("Error in BuildingMapStream: {}", error.getMessage()));
 	}
 
@@ -213,7 +213,7 @@ public class SocketIoControllerImpl implements SocketIoController {
 		rmfConsumers.getDoorStateConsumer().subscribe(data -> {
 			String roomName = String.format(DOOR_STATE_ROOM_EVENT, data.getId());
 			log.info("Door State Data send start: {}", data.getId());
-			server.getRoomOperations(roomName).sendEvent(roomName, data);
+			server.getRoomOperations(roomName).sendEvent(roomName, data.getData());
 		}, error -> log.error("Error in DoorStateStream: {}", error.getMessage()));
 	}
 

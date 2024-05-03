@@ -21,84 +21,14 @@ spring:
             allowedMethods: '*'
       routes:
         - id: socket-io-api
-          uri: ws://localhost:8000
+          uri: ws://localhost:8081
           predicates:
             - Path=/ws/**
-        - id: alert-get-all
-          uri: http://localhost:8080
+        - id: sio-api
+          uri: http://localhost:8081
           predicates:
-            - Path=/alerts
-            - Method=GET
-        - id: alert-create
-          uri: http://localhost:8080
-          predicates:
-            - Path=/alerts
-            - Method=POST
-        - id: alert-acknowledge
-          uri: http://localhost:8080
-          predicates:
-            - Path=/alerts/{alertId}
-            - Method=POST
-        - id: alert-single-get
-          uri: http://localhost:8080
-          predicates:
-            - Path=/alerts/{alert_id}
-            - Method=GET
-        - id: task-request-get
-          uri: http://localhost:8080
-          predicates:
-            - Path=/tasks/{task_id}/request
-            - Method=GET
-        - id: fleet-get-all
-          uri: http://localhost:8080
-          predicates:
-            - Path=/fleets
-            - Method=GET
-        - id: fleet-state-get
-          uri: http://localhost:8080
-          predicates:
-            - Path=/fleets/{fleetStateName}/state
-            - Method=GET
-        - id: fleet-log-get
-          uri: http://localhost:8080
-          predicates:
-            - Path=/fleets/{fleetLogName}/log
-            - Method=GET
-        - id: beacons-api
-          uri: http://localhost:8080
-          predicates:
-            - Path=/beacons/**
-            - Method=GET, POST
-        - id: task-request-api
-          uri: http://localhost:8080
-          predicates:
-            - Path=/tasks/{task_id}/request
-            - Method=GET
-        - id: task-state-api
-          uri: http://localhost:8080
-          predicates:
-            - Path=/tasks/{task_id}/state
-            - Method=GET
-        - id: task-log-api
-          uri: http://localhost:8080
-          predicates:
-            - Path=/tasks/{task_id}/log
-        - id: task-favorite-api
-          uri: http://localhost:8080
-          predicates:
-            - Path=/favorite_task
-            - Method=GET,POST
-        - id: task-favorite-delete-api
-          uri: http://localhost:8080
-          predicates:
-            - Path=/favorite_task/{favoriteTaskId}
-            - Method=DELETE
-        - id: query-task-state-api
-          uri: http://localhost:8080
-          predicates:
-            - Path=/tasks
-            - Method=GET
+            - Path=/socket.io**
         - id: rest-api
-          uri: http://localhost:8000
+          uri: http://localhost:8080
           predicates:
             - Path=/**

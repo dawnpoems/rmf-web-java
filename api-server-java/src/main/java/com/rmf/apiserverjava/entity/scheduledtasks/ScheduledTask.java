@@ -4,7 +4,8 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -69,12 +70,11 @@ public class ScheduledTask {
 	/**
 	 * 연관관계 편의 메서드 - 호출
 	 */
-	protected void addScheduledTaskSchedule(ScheduledTaskSchedule scheduledTaskSchedule) {
-		Optional<ScheduledTaskSchedule> result = this.schedules.stream()
-			.filter(s -> s.getUuid().equals(scheduledTaskSchedule.getUuid()))
-			.findAny();
-		result.ifPresent(taskSchedule -> this.schedules.remove(taskSchedule));
-		this.schedules.add(scheduledTaskSchedule);
+	public void addScheduledTaskSchedule(ScheduledTaskSchedule schedule) {
+		this.schedules.stream().filter(s -> s.getUuid().equals(schedule.getUuid()))
+			.findAny()
+			.ifPresent(s -> this.schedules.remove(s));
+		this.schedules.add(schedule);
 	}
 
 	public void updateLastRun(LocalDateTime now) {
@@ -84,8 +84,8 @@ public class ScheduledTask {
 	/**
 	 * Trigger 목록을 반환합니다.
 	 */
-	public List<Trigger> getTriggers() {
-		return this.schedules.stream().map(ScheduledTaskSchedule::toTrigger).toList();
+	public Set<Trigger> getTriggers() {
+		return this.schedules.stream().map(ScheduledTaskSchedule::toTrigger).collect(Collectors.toSet());
 	}
 
 	public void update(TaskRequestApi taskRequest, List<ScheduledTaskSchedule> schedules) {

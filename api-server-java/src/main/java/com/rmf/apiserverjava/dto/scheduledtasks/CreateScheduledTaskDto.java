@@ -1,6 +1,7 @@
 package com.rmf.apiserverjava.dto.scheduledtasks;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 import org.mapstruct.Mapper;
@@ -59,7 +60,7 @@ public class CreateScheduledTaskDto {
 			}
 			return schedules.stream()
 				.map(ScheduledTaskScheduleRequestDto.MapStruct.INSTANCE::toEntity)
-				.collect(Collectors.toList());
+				.collect(Collectors.toCollection(CopyOnWriteArrayList::new));
 		}
 	}
 }

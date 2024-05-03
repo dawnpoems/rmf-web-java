@@ -1,6 +1,5 @@
 package com.rmf.apiserverjava.service.impl;
 
-import java.util.List;
 import java.util.Set;
 
 import org.quartz.JobBuilder;
@@ -55,7 +54,7 @@ public class QuartzServiceImpl implements QuartzService {
 	 */
 	@Override
 	public void scheduleTask(ScheduledTask scheduledTask) throws SchedulerException {
-		List<Trigger> triggers = scheduledTask.getTriggers();
+		Set<Trigger> triggers = scheduledTask.getTriggers();
 		if (triggers.isEmpty()) {
 			throw new InvalidClientArgumentException(SCHEDULE_NEVER_RUN);
 		}
@@ -64,9 +63,7 @@ public class QuartzServiceImpl implements QuartzService {
 			.withIdentity(JobKey.jobKey(String.valueOf(scheduledTask.getId()), ScheduledTaskJob.GROUP))
 			.build();
 		Scheduler scheduler = schedulerFactoryBean.getScheduler();
-		for (Trigger trigger : triggers) {
-			scheduler.scheduleJob(job, trigger);
-		}
+		scheduler.scheduleJob(job, triggers, true);	// replace existing job with new job
 		log.info(JOB_REGISTER, getScheduledTaskJobCount());
 	}
 

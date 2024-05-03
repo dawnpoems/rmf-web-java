@@ -13,7 +13,9 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Entity
 @Getter
 @Table(name = "doorstate")
@@ -34,10 +36,7 @@ public class DoorState {
 		this.data = data;
 	}
 
-	public void updateDoorState(DoorState doorState) {
-		if (this.data.isEqual(doorState.getData())) {
-			return;
-		}
+	public void updateDoorStateMsg(DoorState doorState) {
 		this.data = doorState.getData();
 	}
 }

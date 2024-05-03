@@ -20,7 +20,7 @@ public enum DoorModeMsg {
 
 	private final int value;
 
-	public Integer getValue() {
+	public int getValue() {
 		return this.value;
 	}
 

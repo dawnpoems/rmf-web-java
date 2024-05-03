@@ -80,7 +80,7 @@ public class DoorServiceImpl implements DoorService {
 	public Optional<DoorState> updateOrCreateDoorState(DoorState doorState) {
 		try {
 			doorStateRepository.findById(doorState.getId()).ifPresentOrElse(
-				(findDoorState) -> findDoorState.updateDoorState(doorState),
+				(findDoorState) -> findDoorState.updateDoorStateMsg(doorState),
 				() -> doorStateRepository.save(doorState)
 			);
 			return Optional.of(doorState);

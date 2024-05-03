@@ -5,6 +5,8 @@ import static org.mockito.Mockito.*;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.quartz.SchedulerException;
+import org.testcontainers.shaded.org.apache.commons.lang3.time.DateFormatUtils;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskDto;
@@ -29,12 +32,12 @@ import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule.Period;
 import com.rmf.apiserverjava.entity.users.User;
-import com.rmf.apiserverjava.global.exception.custom.DateTimeParseException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.repository.ScheduledTaskRepository;
 import com.rmf.apiserverjava.repository.ScheduledTaskScheduleRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.service.QuartzService;
+import com.rmf.apiserverjava.service.TaskService;
 
 @UnitTest
 class ScheduledTaskServiceImplUnitTest {
@@ -44,6 +47,9 @@ class ScheduledTaskServiceImplUnitTest {
 
 	@Mock
 	ScheduledTaskScheduleRepository scheduledTaskScheduleRepository;
+
+	@Mock
+	TaskService taskService;
 
 	@Mock
 	QuartzService quartzService;
@@ -267,6 +273,51 @@ class ScheduledTaskServiceImplUnitTest {
 			// Assert
 			assertThat(scheduledTask.getExceptDates()).isNotNull();
 			assertThat(scheduledTask.getExceptDates().size()).isEqualTo(2);
+		}
+	}
+
+	@Nested
+	@DisplayName("DispatchScheduledTask")
+	class DispatchScheduledTask {
+		@Test
+		@DisplayName("스케쥴러에 등록된 ScheduledTask를 실행하면 updateLastRun가 변경됩니다.")
+		void dispatch() {
+			// Arrange
+			ScheduledTaskSchedule schedules = ScheduledTaskSchedule.builder().build();
+			TaskRequestApi taskRequest = TaskRequestApi.builder().build();
+			ScheduledTask scheduledTask = ScheduledTask.builder()
+				.id(1)
+				.taskRequest(taskRequest)
+				.schedules(List.of(schedules))
+				.build();
+			when(scheduledTaskRepository.findById(anyInt())).thenReturn(Optional.of(scheduledTask));
+			doNothing().when(taskService).postDispatchTask(any(TaskRequestApi.class));
+
+			// Act
+			scheduledTaskService.dispatchScheduledTask(1);
+
+			// Assert
+			assertThat(scheduledTask.getLastRan()).isNotNull();
+		}
+
+		@Test
+		@DisplayName("스케쥴러에 등록된 ScheduledTask를 실행해도 exceptDates에 해당하는 경우 updateLastRun이 변경되지 않습니다.")
+		void dispatchExceptDate() {
+			ScheduledTaskSchedule schedules = ScheduledTaskSchedule.builder().build();
+			TaskRequestApi taskRequest = TaskRequestApi.builder().build();
+			ScheduledTask scheduledTask = ScheduledTask.builder()
+				.id(1)
+				.taskRequest(taskRequest)
+				.schedules(List.of(schedules))
+				.exceptDates(List.of(LocalDateTime.now().format(DateTimeFormatter.ISO_DATE)))
+				.build();
+			when(scheduledTaskRepository.findById(anyInt())).thenReturn(Optional.of(scheduledTask));
+
+			// Act
+			scheduledTaskService.dispatchScheduledTask(1);
+
+			// Assert
+			assertThat(scheduledTask.getLastRan()).isNull();
 		}
 	}
 }

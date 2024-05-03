@@ -3,7 +3,7 @@ package com.rmf.apiserverjava.service.impl;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -46,7 +46,7 @@ class QuartzServiceImplUnitTest {
 				.withSchedule(SimpleScheduleBuilder.repeatSecondlyForever(1))
 				.build();
 			when(schedulerFactoryBean.getScheduler()).thenReturn(schedulerFactory.getScheduler());
-			when(scheduledTask.getTriggers()).thenReturn(List.of(trigger));
+			when(scheduledTask.getTriggers()).thenReturn(Set.of(trigger));
 
 			// Act
 			// Assert
@@ -58,7 +58,7 @@ class QuartzServiceImplUnitTest {
 		void addJobWithNoTrigger() {
 			// Arrange
 			ScheduledTask scheduledTask = mock(ScheduledTask.class);
-			when(scheduledTask.getTriggers()).thenReturn(List.of());
+			when(scheduledTask.getTriggers()).thenReturn(Set.of());
 
 			// Act
 			// Assert
@@ -79,7 +79,7 @@ class QuartzServiceImplUnitTest {
 				.withSchedule(SimpleScheduleBuilder.repeatSecondlyForever(1))
 				.build();
 			when(schedulerFactoryBean.getScheduler()).thenReturn(schedulerFactory.getScheduler());
-			when(scheduledTask.getTriggers()).thenReturn(List.of(trigger));
+			when(scheduledTask.getTriggers()).thenReturn(Set.of(trigger));
 			quartzService.scheduleTask(scheduledTask);
 
 			// Act

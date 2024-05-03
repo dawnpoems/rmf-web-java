@@ -81,7 +81,7 @@ public class ScheduledTaskSchedule {
 	}
 
 	/**
-	 * 연관관계 편의 메서드 - 주체
+	 * 연관관계 편의 메서드
 	 */
 	public void setScheduledTaskWith(ScheduledTask scheduledTask) {
 		this.scheduledTask = scheduledTask;

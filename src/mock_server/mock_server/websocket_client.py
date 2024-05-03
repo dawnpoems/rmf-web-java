@@ -2,9 +2,15 @@ import os
 import websockets
 import json
 import asyncio
+import requests
+
+def requestDummyData():
+    url = 'http://localhost:8090/mock/dummy'
+    response = requests.post(url)
+    print(response.text)
 
 async def send_json_from_file(dummy_data):
-    async with websockets.connect("ws://localhost:8000/_internal") as ws:
+    async with websockets.connect("ws://localhost:8090/_internal") as ws:
         while True:
             for data in dummy_data:
                 try:
@@ -16,6 +22,7 @@ async def send_json_from_file(dummy_data):
 
 
 def main(args=None):
+    requestDummyData()
     cur_path = os.path.dirname(os.path.abspath(__file__)) 
     file_path = os.path.join(cur_path, '../dummy/dummy_data.txt')
     with open(file_path, 'r') as file:

@@ -1,5 +1,9 @@
 package com.rmf.apiserverjava.rosmsgs.builtin;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.AccessLevel;
@@ -27,6 +31,13 @@ public class TimeMsg {
 	public TimeMsg(int sec, long nanoSec) {
 		this.sec = sec;
 		this.nanoSec = nanoSec;
+	}
+
+	public static TimeMsg now() {
+		return TimeMsg.builder()
+			.sec((int)System.currentTimeMillis())
+			.nanoSec(System.nanoTime())
+			.build();
 	}
 
 	public boolean isEqual(TimeMsg timeMsg) {
