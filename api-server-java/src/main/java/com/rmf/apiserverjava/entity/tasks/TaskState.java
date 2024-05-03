@@ -1,18 +1,14 @@
 package com.rmf.apiserverjava.entity.tasks;
 
 import java.sql.Timestamp;
-import java.util.Map;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -57,19 +53,38 @@ public class TaskState {
 
 	private String requester;
 
+	private Timestamp timeConverter(Long unixMillis) {
+		if (unixMillis == null) {
+			return null;
+		}
+		return new Timestamp(unixMillis / 1000 * 1000);
+	}
+
+	public void updateTaskState(TaskStateApi taskStateApi) {
+
+		this.data = taskStateApi;
+		this.category = taskStateApi.getCategory().getCategory();
+		this.assignedTo = taskStateApi.getAssignedTo().getName();
+		this.unixMillisStartTime = timeConverter(taskStateApi.getUnixMillisStartTime());
+		this.unixMillisFinishTime = timeConverter(taskStateApi.getUnixMillisFinishTime());
+		this.status = taskStateApi.getStatus().getValue();
+		this.unixMillisRequestTime = timeConverter(taskStateApi.getBooking().getUnixMillisRequestTime());
+		this.requester = taskStateApi.getBooking().getRequester();
+	}
+
 	@Builder
 	public TaskState(String id, TaskStateApi data, String category,
-						String assignedTo, Timestamp unixMillisStartTime,
-						Timestamp unixMillisFinishTime, String status,
-						Timestamp unixMillisRequestTime, String requester) {
+		String assignedTo, Long unixMillisStartTime,
+		Long unixMillisFinishTime, String status,
+		Long unixMillisRequestTime, String requester) {
 		this.id = id;
 		this.data = data;
 		this.category = category;
 		this.assignedTo = assignedTo;
-		this.unixMillisStartTime = unixMillisStartTime;
-		this.unixMillisFinishTime = unixMillisFinishTime;
+		this.unixMillisStartTime = timeConverter(unixMillisStartTime);
+		this.unixMillisFinishTime = timeConverter(unixMillisFinishTime);
 		this.status = status;
-		this.unixMillisRequestTime = unixMillisRequestTime;
+		this.unixMillisRequestTime = timeConverter(unixMillisRequestTime);
 		this.requester = requester;
 	}
 }

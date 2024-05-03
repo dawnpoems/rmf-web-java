@@ -45,6 +45,14 @@ public class TaskEventLogPhasesEventsLog extends LogMixin {
 	@JoinColumn(name = "event_id", nullable = false, columnDefinition = "INT")
 	private TaskEventLogPhasesEvents event;
 
+	/**
+	 * 연관관계 동기화를 하지 않고 phaseEventLog를 설정.
+	 */
+	public TaskEventLogPhasesEventsLog setTaskEventLogPhasesEventsWithoutRelation(TaskEventLogPhasesEvents event) {
+		this.event = event;
+		return this;
+	}
+
 	@Builder
 	public TaskEventLogPhasesEventsLog(int seq, long unixMillisTime, Tier tier, String text,
 		TaskEventLogPhasesEvents event) {
@@ -52,5 +60,6 @@ public class TaskEventLogPhasesEventsLog extends LogMixin {
 		this.unixMillisTime = unixMillisTime;
 		this.tier = tier;
 		this.text = text;
+		this.event = event;
 	}
 }

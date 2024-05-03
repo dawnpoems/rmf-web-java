@@ -21,5 +21,4 @@ public interface TaskEventLogLogRepository extends JpaRepository<TaskEventLogLog
 	@Query("SELECT t FROM TaskEventLogLog t WHERE t.task.taskId = :id AND t.unixMillisTime BETWEEN :start AND :end")
 	List<TaskEventLogLog> findTaskEventLogLogByIdAndTimeRangeFetch(@Param("id") String id,
 		@Param("start") long start, @Param("end") long end);
-
 }

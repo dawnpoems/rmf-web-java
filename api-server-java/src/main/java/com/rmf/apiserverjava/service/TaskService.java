@@ -35,6 +35,17 @@ public interface TaskService {
 
 	public Optional<TaskEventLogApi> getTaskLog(TaskLogRequestDto taskLogRequestDto);
 
+	/**
+	* taskId로 task를 조회하고, taskState를 저장 혹은 업데이트한다.
+	* */
+	void updateOrCreateTaskState(TaskStateApi taskStateApi);
+
+	/**
+	* TaskEventLog를 저장한다. 연관된 데이터들도 한꺼번에 저장한다.
+	* */
+	void saveTaskLog(TaskEventLogApi taskEventLogApi);
+
+
 	void postDispatchTask(TaskRequestApi taskRequest);
 
 	/**

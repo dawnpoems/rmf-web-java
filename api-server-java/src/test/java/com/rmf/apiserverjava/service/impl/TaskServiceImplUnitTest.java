@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
@@ -33,6 +35,8 @@ import com.rmf.apiserverjava.repository.TaskEventLogRepository;
 import com.rmf.apiserverjava.repository.TaskRequestRepository;
 import com.rmf.apiserverjava.repository.TaskStateQueryRepository;
 import com.rmf.apiserverjava.repository.TaskStateRepository;
+import com.rmf.apiserverjava.rmfapi.fleet.LogEntryApi;
+import com.rmf.apiserverjava.rmfapi.tasks.PhasesApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
@@ -254,6 +258,320 @@ class TaskServiceImplUnitTest {
 	}
 
 	@Nested
+	@DisplayName("updateOrCreateTaskState")
+	class UpdateOrCreateTaskState {
+		@Test
+		@DisplayName("booking에 id에 해당하는 taskState가 존재하면 업데이트한다")
+		void updateOrCreateTaskStateFound() {
+			//Arrange
+			TaskStateApi taskStateApi = mock(TaskStateApi.class);
+			when(taskStateApi.getBooking()).thenReturn(mock(TaskStateApi.Booking.class));
+			when(taskStateApi.getBooking().getId()).thenReturn("t1");
+			TaskState taskState = mock(TaskState.class);
+			when(taskStateRepository.findById(eq("t1"))).thenReturn(Optional.of(taskState));
+
+			//Act
+			taskServiceImpl.updateOrCreateTaskState(taskStateApi);
+
+			//Assert
+			verify(taskStateRepository, never()).save(any());
+		}
+
+		@Test
+		@DisplayName("booking에 id에 해당하는 taskState가 존재하지 않으면 저장한다")
+		void updateOrCreateTaskStateNotFound() throws InstantiationException, IllegalAccessException {
+			//Arrange
+			TaskStateApi taskStateApi = mock(TaskStateApi.class);
+			when(taskStateApi.getBooking()).thenReturn(mock(TaskStateApi.Booking.class));
+			when(taskStateApi.getBooking().getId()).thenReturn("t1");
+			when(taskStateApi.getCategory()).thenReturn(mock(TaskStateApi.Category.class));
+			when(taskStateApi.getAssignedTo()).thenReturn(mock(TaskStateApi.AssignedTo.class));
+			when(taskStateApi.getStatus()).thenReturn(mock(TaskStateApi.Status.class));
+			when(taskStateRepository.findById(eq("t1"))).thenReturn(Optional.empty());
+
+			//Act
+			taskServiceImpl.updateOrCreateTaskState(taskStateApi);
+
+			//Assert
+			verify(taskStateRepository).save(any());
+		}
+	}
+
+	@Nested
+	@DisplayName("saveTaskLog")
+	class SaveTaskLog {
+		@Test
+		@DisplayName("taskEventLog를 조회하고 이미 존재하면 저장하지 않는다.")
+		void saveTaskLogFound() {
+			//Arrange
+			TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+			when(taskEventLogApi.getTaskId()).thenReturn("t1");
+			when(logRepository.findById(eq("t1"))).thenReturn(Optional.of(mock(TaskEventLog.class)));
+
+			//Act
+			taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+			//Assert
+			verify(logRepository, never()).save(any());
+		}
+
+		@Test
+		@DisplayName("taskEventLog를 조회하고 존재하지 않으면 생성하여 반환한다")
+		void saveTaskLogNotFound() {
+			//Arrange
+			TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+			when(taskEventLogApi.getTaskId()).thenReturn("t1");
+
+			//Act
+			taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+			//Assert
+			verify(logRepository).save(any());
+		}
+
+		@Test
+		@DisplayName("taskEventApi에 Log가 존재하면 저장한다")
+		void saveTaskLogWithLog() {
+			//Arrange
+			TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+			when(taskEventLogApi.getTaskId()).thenReturn("t1");
+			when(logRepository.findById(eq("t1"))).thenReturn(Optional.empty());
+			when(taskEventLogApi.getLog()).thenReturn(new ArrayList<>());
+
+			//api -> phase 가 존재하지 않음
+			when(taskEventLogApi.getPhases()).thenReturn(null);
+
+			//Act
+			taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+			//Assert
+			verify(logLogRepository).saveAll(any());
+		}
+
+		@Nested
+		@DisplayName("TaskEventLogApi에 TaskEventLogPhases가 존재할 경우")
+		class TaskEventLogApiWithPhases {
+
+			@Test
+			@DisplayName("phaseId로 taskEventLogPhase를 조회하고 이미 존재하면 저장하지 않는다.")
+			void saveTaskLogWithPhasesFound() {
+				//Arrange
+				TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+				when(taskEventLogApi.getTaskId()).thenReturn("t1");
+				when(logRepository.findById(any())).thenReturn(Optional.of(mock(TaskEventLog.class)));
+				when(taskEventLogApi.getLog()).thenReturn(null);
+
+				//api -> phase가 존재함
+				PhasesApi phase = mock(PhasesApi.class);
+				Map<String, PhasesApi> phases = new HashMap<>();
+				phases.put("p1", phase);
+				when(taskEventLogApi.getPhases()).thenReturn(phases);
+
+				//db -> phase가 존재함
+				List<TaskEventLogPhases> list = new ArrayList<>();
+				TaskEventLogPhases taskEventLogPhases = mock(TaskEventLogPhases.class);
+				list.add(taskEventLogPhases);
+				when(logPhasesRepository.findAllByTaskAndPhase(any(), eq("p1"))).thenReturn(list);
+
+				//Act
+				taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+				//Assert
+				verify(logPhasesRepository, never()).save(any());
+			}
+
+			@Test
+			@DisplayName("phaseId로 taskEventLogPhase를 조회하고 존재하지 않으면 생성하여 반환한다")
+			void saveTaskLogWithPhasesNotFound() {
+				//Arrange
+				TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+				when(taskEventLogApi.getTaskId()).thenReturn("t1");
+				when(logRepository.findById(any())).thenReturn(Optional.of(mock(TaskEventLog.class)));
+				when(taskEventLogApi.getLog()).thenReturn(null);
+
+				//api -> phase가 존재함.
+				PhasesApi phase = mock(PhasesApi.class);
+				Map<String, PhasesApi> phases = new HashMap<>();
+				phases.put("p1", phase);
+				when(taskEventLogApi.getPhases()).thenReturn(phases);
+
+				//db -> phase가 존재하지 않음.
+				when(logPhasesRepository.findAllByTaskAndPhase(any(), eq("p1"))).thenReturn(new ArrayList<>());
+
+				//Act
+				taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+				//Assert
+				verify(logPhasesRepository).save(any());
+			}
+
+			@Test
+			@DisplayName("TaskEventLogPhasesLog가 존재하면 저장한다")
+			void saveTaskLogWithPhasesLog() {
+				//Arrange
+				TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+				when(taskEventLogApi.getTaskId()).thenReturn("t1");
+				when(logRepository.findById(any())).thenReturn(Optional.of(mock(TaskEventLog.class)));
+				when(taskEventLogApi.getLog()).thenReturn(null);
+
+				//api -> phase가 존재함.
+				PhasesApi phase = mock(PhasesApi.class);
+				Map<String, PhasesApi> phases = new HashMap<>();
+				phases.put("p1", phase);
+				when(taskEventLogApi.getPhases()).thenReturn(phases);
+
+				//api -> phase -> log가 존재함.
+				List<LogEntryApi> logEntryApis = new ArrayList<>();
+				logEntryApis.add(mock(LogEntryApi.class));
+				when(phase.getLog()).thenReturn(logEntryApis);
+
+				//api -> phase -> event가 존재하지 않음
+				when(phase.getEvents()).thenReturn(null);
+
+				//Act
+				taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+				//Assert
+				verify(logPhasesLogRepository).saveAll(any());
+			}
+
+			@Nested
+			@DisplayName("TaskEventLogPhases에 TaskEventLogPhasesEvents가 존재할 경우")
+			class TaskEventLogPhasesWithEvents {
+
+				@Test
+				@DisplayName("eventId로 TaskEventLogPhasesEvent를 조회하고 이미 존재하면 저장하지 않는다.")
+				void saveTaskLogWithPhasesEventsFound() {
+					//Assert
+					TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+					when(taskEventLogApi.getTaskId()).thenReturn("t1");
+					when(logRepository.findById(any())).thenReturn(Optional.of(mock(TaskEventLog.class)));
+
+					//api -> log가 존재하지 않음.
+					when(taskEventLogApi.getLog()).thenReturn(null);
+
+					//api -> phase가 존재함.
+					PhasesApi phase = mock(PhasesApi.class);
+					Map<String, PhasesApi> phases = new HashMap<>();
+					phases.put("p1", phase);
+					when(taskEventLogApi.getPhases()).thenReturn(phases);
+
+					//api -> phase -> log가 존재하지 않음.
+					when(phase.getLog()).thenReturn(null);
+
+					//db -> phase가 존재함(저장 혹은 생성하므로 무조건 존재함)
+					List<TaskEventLogPhases> list = new ArrayList<>();
+					TaskEventLogPhases taskEventLogPhases = mock(TaskEventLogPhases.class);
+					list.add(taskEventLogPhases);
+					when(logPhasesRepository.findAllByTaskAndPhase(any(), eq("p1"))).thenReturn(list);
+
+					//api -> phase -> event가 존재함.
+					Map<String, List<LogEntryApi>> events = new HashMap<>();
+					List<LogEntryApi> logEntryApis = new ArrayList<>();
+					logEntryApis.add(mock(LogEntryApi.class));
+					events.put("e1", logEntryApis);
+					when(phase.getEvents()).thenReturn(events);
+
+					//db -> event 안에 값이 하나 이상 존재함.
+					when(logPhasesEventsRepository.findAllByPhasesAndEvent(anyInt(), eq("e1")))
+						.thenReturn(List.of(mock(TaskEventLogPhasesEvents.class)));
+
+					//Act
+					taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+					//Assert
+					verify(logPhasesEventsRepository, never()).save(any());
+				}
+
+				@Test
+				@DisplayName("eventId로 TaskEventLogPhasesEvent를 조회하고 존재하지 않으면 생성하여 반환한다")
+				void saveTaskLogWithPhasesEventsNotFound() {
+					//Assert
+					TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+					when(taskEventLogApi.getTaskId()).thenReturn("t1");
+					when(logRepository.findById(any())).thenReturn(Optional.of(mock(TaskEventLog.class)));
+
+					//api -> log가 존재하지 않음.
+					when(taskEventLogApi.getLog()).thenReturn(null);
+
+					//api -> phase가 존재함.
+					PhasesApi phase = mock(PhasesApi.class);
+					Map<String, PhasesApi> phases = new HashMap<>();
+					phases.put("p1", phase);
+					when(taskEventLogApi.getPhases()).thenReturn(phases);
+
+					//db -> phase가 존재함(저장 혹은 생성하므로 무조건 존재함)
+					List<TaskEventLogPhases> list = new ArrayList<>();
+					TaskEventLogPhases taskEventLogPhases = mock(TaskEventLogPhases.class);
+					list.add(taskEventLogPhases);
+					when(logPhasesRepository.findAllByTaskAndPhase(any(), eq("p1"))).thenReturn(list);
+
+					//api -> phase -> log가 존재하지 않음.
+					when(phase.getLog()).thenReturn(null);
+
+					//api -> phase -> event가 존재함.
+					Map<String, List<LogEntryApi>> events = new HashMap<>();
+					List<LogEntryApi> logEntryApis = new ArrayList<>();
+					logEntryApis.add(mock(LogEntryApi.class));
+					events.put("e1", logEntryApis);
+					when(phase.getEvents()).thenReturn(events);
+
+					//db -> event 안에 값이 존재하지 않음.
+					when(logPhasesEventsRepository.findAllByPhasesAndEvent(anyInt(), eq("e1")))
+						.thenReturn(new ArrayList<>());
+
+					//Act
+					taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+					//Assert
+					verify(logPhasesEventsRepository).save(any());
+				}
+
+				@Test
+				@DisplayName("TaskEventLogPhasesEventsLog가 존재하면 저장한다")
+				void saveTaskLogWithPhasesEventsLog() {
+					//Assert
+					TaskEventLogApi taskEventLogApi = mock(TaskEventLogApi.class);
+					when(taskEventLogApi.getTaskId()).thenReturn("t1");
+					when(logRepository.findById(any())).thenReturn(Optional.of(mock(TaskEventLog.class)));
+
+					//api -> log가 존재하지 않음.
+					when(taskEventLogApi.getLog()).thenReturn(null);
+
+					//api -> phase가 존재함.
+					PhasesApi phase = mock(PhasesApi.class);
+					Map<String, PhasesApi> phases = new HashMap<>();
+					phases.put("p1", phase);
+					when(taskEventLogApi.getPhases()).thenReturn(phases);
+
+					//db -> phase가 존재함(저장 혹은 생성하므로 무조건 존재함)
+					List<TaskEventLogPhases> list = new ArrayList<>();
+					TaskEventLogPhases taskEventLogPhases = mock(TaskEventLogPhases.class);
+					list.add(taskEventLogPhases);
+					when(logPhasesRepository.findAllByTaskAndPhase(any(), eq("p1"))).thenReturn(list);
+
+					//api -> phase -> event가 존재함.
+					Map<String, List<LogEntryApi>> events = new HashMap<>();
+					List<LogEntryApi> eventsLogList = new ArrayList<>();
+					LogEntryApi eventLogApi = mock(LogEntryApi.class);
+					eventsLogList.add(eventLogApi);
+					events.put("e1", eventsLogList);
+					when(phase.getEvents()).thenReturn(events);
+
+					//db -> event 안에 값이 존재하지 않음.
+					when(logPhasesEventsRepository.findAllByPhasesAndEvent(anyInt(), eq("e1")))
+						.thenReturn(new ArrayList<>());
+
+					//Act
+					taskServiceImpl.saveTaskLog(taskEventLogApi);
+
+					//Assert
+					verify(logPhasesEventsLogRepository).saveAll(any());
+				}
+			}
+		}
+	}
+
 	@DisplayName("saveLogAcknowledgedTaskCompletion")
 	class SaveLogAcknowledgedTaskCompletion {
 		@Test
@@ -323,4 +641,5 @@ class TaskServiceImplUnitTest {
 		}
 	}
 }
+
 

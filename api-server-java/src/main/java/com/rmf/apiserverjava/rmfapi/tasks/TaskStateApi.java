@@ -84,6 +84,12 @@ public class TaskStateApi {
 	public static class AssignedTo {
 		private String group;
 		private String name;
+
+		@Builder
+		public AssignedTo(String group, String name) {
+			this.group = group;
+			this.name = name;
+		}
 	}
 
 	@Getter

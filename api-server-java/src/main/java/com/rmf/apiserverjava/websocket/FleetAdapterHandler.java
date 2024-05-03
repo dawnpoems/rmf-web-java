@@ -11,7 +11,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rmf.apiserverjava.global.utils.ObjectMapperUtils;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 import com.rmf.apiserverjava.service.FleetAdapterFleetService;
+import com.rmf.apiserverjava.service.FleetAdapterTaskService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,10 +42,14 @@ public class FleetAdapterHandler extends TextWebSocketHandler {
 	private ObjectMapper objectMapper;
 	private final FleetAdapterFleetService fleetAdapterFleetService;
 
-	public FleetAdapterHandler(FleetAdapterFleetService fleetAdapterFleetService) {
+	private final FleetAdapterTaskService fleetAdapterTaskService;
+
+	public FleetAdapterHandler(FleetAdapterFleetService fleetAdapterFleetService,
+		FleetAdapterTaskService fleetAdapterTaskService) {
 		super();
 		this.objectMapper = ObjectMapperUtils.MAPPER;
 		this.fleetAdapterFleetService = fleetAdapterFleetService;
+		this.fleetAdapterTaskService = fleetAdapterTaskService;
 	}
 
 	@Override
@@ -67,7 +74,11 @@ public class FleetAdapterHandler extends TextWebSocketHandler {
 		log.info(RECEIVE_MSG, data);
 		JsonNode dataNode = data.path("data");
 		if (type.equals(TASK_STATE_UPDATE)) {
+			TaskStateApi taskStateApi = objectMapper.treeToValue(dataNode, TaskStateApi.class);
+			fleetAdapterTaskService.saveOrUpdateTaskState(taskStateApi);
 		} else if (type.equals(TASK_LOG_UPDATE)) {
+			TaskEventLogApi taskEventLogApi = objectMapper.treeToValue(dataNode, TaskEventLogApi.class);
+			fleetAdapterTaskService.saveTaskEventLog(taskEventLogApi);
 		} else if (type.equals(FLEET_STATE_UPDATE)) {
 			FleetStateApi fleetStateApi = objectMapper.treeToValue(dataNode, FleetStateApi.class);
 			fleetAdapterFleetService.saveOrUpdateFleetState(fleetStateApi);

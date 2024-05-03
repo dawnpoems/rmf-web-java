@@ -35,6 +35,7 @@ public class TaskEventLog {
 	@OneToMany(mappedBy = "task", orphanRemoval = true)
 	private List<TaskEventLogPhases> phases = new ArrayList<>();
 
+	@Builder
 	public TaskEventLog(String taskId) {
 		this.taskId = taskId;
 	}

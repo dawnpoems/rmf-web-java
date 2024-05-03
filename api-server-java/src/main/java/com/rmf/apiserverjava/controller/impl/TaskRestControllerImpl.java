@@ -22,6 +22,9 @@ import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 import com.rmf.apiserverjava.service.TaskService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -40,6 +43,11 @@ public class TaskRestControllerImpl implements TaskRestController {
 	private static final String DEFAULT_BETWEEN = "-60000";
 
 	@Override
+	@Operation(summary = "Get task request", description = "해당 task에 대한 request를 조회합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "taskReqeust 조회 성공"),
+		@ApiResponse(responseCode = "404", description = "taskReqeust 조회 실패")
+	})
 	@GetMapping("/{taskId}/request")
 	public ResponseEntity<TaskRequestApi> getTaskRequest(@PathVariable String taskId) {
 		TaskRequestApi taskRequestApi = taskService.getTaskRequest(taskId)
@@ -48,6 +56,10 @@ public class TaskRestControllerImpl implements TaskRestController {
 	}
 
 	@Override
+	@Operation(summary = "Get taskState list", description = "taskState 목록을 조회합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "taskState 목록 조회 성공"),
+	})
 	@GetMapping("")
 	public List<TaskStateApi> queryTaskState(
 		@RequestParam(name = "task_id", required = false) String taskId,
@@ -63,6 +75,11 @@ public class TaskRestControllerImpl implements TaskRestController {
 	}
 
 	@Override
+	@Operation(summary = "Get task state", description = "해당 task에 대한 상태를 조회합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "taskState 조회 성공"),
+		@ApiResponse(responseCode = "404", description = "taskState 조회 실패")
+	})
 	@GetMapping("/{taskId}/state")
 	public ResponseEntity<TaskStateApi> getTaskState(@PathVariable String taskId) {
 		TaskStateApi taskStateApi = taskService.getTaskState(taskId)
@@ -71,6 +88,11 @@ public class TaskRestControllerImpl implements TaskRestController {
 	}
 
 	@Override
+	@Operation(summary = "Get task log", description = "해당 task에 대한 이벤트 로그를 조회합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "taskEventLog 조회 성공"),
+		@ApiResponse(responseCode = "404", description = "taskEventLog 조회 실패")
+	})
 	@GetMapping("/{taskId}/log")
 	public ResponseEntity<TaskEventLogApi> getTaskLog(@PathVariable String taskId,
 		@RequestParam(required = false, defaultValue = DEFAULT_BETWEEN) String between) {

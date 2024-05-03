@@ -46,8 +46,9 @@ public class TaskEventLogPhasesEvents {
 	private List<TaskEventLogPhasesEventsLog> logs = new ArrayList<>();
 
 	@Builder
-	public TaskEventLogPhasesEvents(String event, TaskEventLogPhases phase) {
+	public TaskEventLogPhasesEvents(String event, TaskEventLogPhases phase, List<TaskEventLogPhasesEventsLog> logs) {
 		this.event = event;
 		this.phase = phase;
+		this.logs = logs;
 	}
 }

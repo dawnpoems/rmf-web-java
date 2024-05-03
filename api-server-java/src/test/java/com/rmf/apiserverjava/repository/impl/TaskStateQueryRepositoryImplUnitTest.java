@@ -53,9 +53,9 @@ class TaskStateQueryRepositoryImplUnitTest {
 			TaskState taskStateByAssignedTo
 				= TaskState.builder().id("t2").data(stateApi).assignedTo("assignedTo").build();
 			TaskState taskStateByStartTime
-				= TaskState.builder().id("t3").data(stateApi).unixMillisStartTime(new Timestamp(0L)).build();
+				= TaskState.builder().id("t3").data(stateApi).unixMillisStartTime(0L).build();
 			TaskState taskStateByFinishTime
-				= TaskState.builder().id("t4").data(stateApi).unixMillisFinishTime(new Timestamp(0L)).build();
+				= TaskState.builder().id("t4").data(stateApi).unixMillisFinishTime(0L).build();
 			TaskState taskStateByStatus
 				= TaskState.builder().id("t5").data(stateApi).status("status").build();
 
