@@ -2,11 +2,13 @@ package com.rmf.apiserverjava.controller.impl;
 
 import org.springframework.stereotype.Component;
 
+import com.corundumstudio.socketio.SocketIOClient;
 import com.corundumstudio.socketio.SocketIOServer;
 import com.corundumstudio.socketio.listener.ConnectListener;
 import com.corundumstudio.socketio.listener.DataListener;
 import com.corundumstudio.socketio.listener.DisconnectListener;
 import com.rmf.apiserverjava.controller.SocketIoController;
+import com.rmf.apiserverjava.entity.buildingmaps.BuildingMap;
 import com.rmf.apiserverjava.global.annotation.socketio.ListenEvent;
 import com.rmf.apiserverjava.global.annotation.socketio.SendEvent;
 import com.rmf.apiserverjava.rxjava.eventconsumer.AlertConsumers;
@@ -115,7 +117,26 @@ public class SocketIoControllerImpl implements SocketIoController {
 			log.info("subscribe clients: " + senderClient.getSessionId() + " to room: " + data.getRoom());
 			senderClient.joinRoom(data.getRoom());
 			senderClient.sendEvent("subscribe", new Success(true));
+			if (data.getRoom().equals(BUILDING_MAP_ROOM_EVENT)) {
+				sendInitBuildingMap(senderClient);	// 초기 건물 맵 데이터 전송
+			}
 		};
+	}
+
+	/**
+	 * sendInitBuildingMap
+	 *
+	 * <p>
+	 *    클라이언트에게 초기 건물 맵 데이터 전송.
+	 *    건물 맵 데이터가 없을 경우 아무런 데이터도 전송하지 않는다.
+	 * </p>
+	 */
+	private void sendInitBuildingMap(SocketIOClient senderClient) {
+		BuildingMap value = rmfConsumers.getRmfEvents().getBuildingMapEvent().getValue();	// 건물 맵 데이터가 없을 경우 null
+		if (value == null) {
+			return;
+		}
+		senderClient.sendEvent(BUILDING_MAP_ROOM_EVENT, value.getData());
 	}
 
 	/**

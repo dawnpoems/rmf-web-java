@@ -21,7 +21,7 @@ public class HealthOperators {
 	private static final int LIVELINESS = 10;
 
 	public static <T> ObservableTransformer<T, Boolean> getHeartBeat() {
-		return upstream -> upstream.buffer(LIVELINESS, TimeUnit.SECONDS, 1)
+		return upstream -> upstream.buffer(LIVELINESS, TimeUnit.SECONDS)
 			.map(buffer -> !buffer.isEmpty())
 			.distinctUntilChanged();
 	}
