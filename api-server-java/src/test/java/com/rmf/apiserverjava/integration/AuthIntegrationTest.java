@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
 import com.rmf.apiserverjava.entity.jwt.RefreshToken;
+import com.rmf.apiserverjava.entity.users.Email;
 import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.repository.RefreshTokenRepository;
@@ -74,14 +75,16 @@ public class AuthIntegrationTest {
 
 		@Test
 		@DisplayName("유저가 존재할 경우 DB에 저장된 RefreshToken을 삭제한다.")
-		void succesWithDeleteRefreshToken() throws Exception {
+		void successWithDeleteRefreshToken() throws Exception {
 			//Arrange
 			String username = "username";
 			Cookie cookie = jwtUtil.createJwtCookie(username, "ROLE_ADMIN", JwtUtil.TokenType.REFRESH);
 			Cookie accessCookie = jwtUtil.createJwtCookie(username, "ROLE_ADMIN", JwtUtil.TokenType.ACCESS);
 			String ip = "ip";
 
-			User user = User.builder().username(username).password("password").isAdmin(true).build();
+			Email email = Email.builder().email("email").build();
+			User user = User.builder().username(username).password("password").email(email).isAdmin(true).build();
+			em.persist(email);
 			em.persist(user);
 			RefreshToken refreshToken = createRefresh(cookie, user, ip);
 			em.persist(refreshToken);

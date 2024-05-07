@@ -331,10 +331,43 @@ CREATE TABLE IF NOT EXISTS resourcepermission (
 CREATE INDEX IF NOT EXISTS IDX_RESOURCEPERMISSION_AUTHZ_GRP_00 ON resourcepermission (authz_grp);
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
+CREATE SEQUENCE IF NOT EXISTS VALIDATION_CODE_SEQ
+    INCREMENT BY 1000
+    START WITH 1
+    MINVALUE 1
+    MAXVALUE 2147483647
+    CACHE 10000;
+
+CREATE TABLE IF NOT EXISTS validation_code (
+    id INT PRIMARY KEY DEFAULT nextval('VALIDATION_CODE_SEQ'),
+    code VARCHAR(50) NOT NULL,
+    expiration_time TIMESTAMP NOT NULL
+    );
+------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------
+CREATE SEQUENCE IF NOT EXISTS EMAIL_SEQ
+    INCREMENT BY 1000
+    START WITH 1
+    MINVALUE 1
+    MAXVALUE 2147483647
+    CACHE 10000;
+
+CREATE TABLE IF NOT EXISTS email (
+    id INT PRIMARY KEY DEFAULT nextval('EMAIL_SEQ'),
+    email VARCHAR(100) NOT NULL,
+    is_verified BOOLEAN NOT NULL,
+    validation_code_id INT,
+    CONSTRAINT FK_EMAIL_VALIDATION_CODE_ID FOREIGN KEY (validation_code_id) REFERENCES validation_code(id),
+    CONSTRAINT UIDX_EMAIL_EMAIL_00 UNIQUE (email)
+    );
+------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS "user" (
     username VARCHAR(255) NOT NULL PRIMARY KEY,
     password VARCHAR(255) NOT NULL,
-    is_admin BOOLEAN NOT NULL
+    is_admin BOOLEAN NOT NULL,
+    email_id INT NOT NULL,
+    CONSTRAINT FK_USER_EMAIL_ID FOREIGN KEY (email_id) REFERENCES email(id)
     );
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------

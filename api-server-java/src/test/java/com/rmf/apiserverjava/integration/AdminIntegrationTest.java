@@ -1,0 +1,258 @@
+package com.rmf.apiserverjava.integration;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rmf.apiserverjava.config.annotation.IntegrationTest;
+import com.rmf.apiserverjava.dto.users.UserRepDto;
+import com.rmf.apiserverjava.entity.users.Email;
+import com.rmf.apiserverjava.entity.users.User;
+
+import jakarta.persistence.EntityManager;
+
+@IntegrationTest
+@AutoConfigureMockMvc
+@Transactional
+public class AdminIntegrationTest {
+
+	@Autowired
+	EntityManager em;
+
+	@Autowired
+	private ObjectMapper objectMapper;
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@Nested
+	@DisplayName("GET /admin/users")
+	class GetAllUsers {
+
+		@Test
+		@DisplayName("유저가 존재하지 않을 경우 빈 리스트를 반환한다.")
+		public void noUser() throws Exception {
+			// Arrange
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(response).isEqualTo("[]");
+		}
+
+		@Test
+		@DisplayName("유저가 존재할 경우 유저 목록을 반환한다.")
+		public void existUser() throws Exception {
+			// Arrange
+			Email email = Email.builder().email("email").build();
+
+			User user = User.builder().username("test")
+				.password("password")
+				.email(email)
+				.isAdmin(false).build();
+			em.persist(email);
+			em.persist(user);
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			UserRepDto[] userRepDtos = objectMapper.readValue(response, UserRepDto[].class);
+			assertThat(userRepDtos).hasSize(1);
+			assertThat(userRepDtos[0].getUsername()).isEqualTo("test");
+			assertThat(userRepDtos[0].getEmail()).isEqualTo("email");
+		}
+
+		@Test
+		@DisplayName("limit와 offset을 이용하여 유저 목록을 반환한다.")
+		public void limitAndOffset() throws Exception {
+			// Arrange
+			for (int i = 0; i < 10; i++) {
+				Email email = Email.builder().email("email" + i).build();
+
+				User user = User.builder().username("test" + i)
+					.password("password")
+					.email(email)
+					.isAdmin(false).build();
+				em.persist(email);
+				em.persist(user);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users")
+					.param("limit", "5")
+					.param("offset", "5"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			System.out.println("response = " + response);
+			UserRepDto[] userRepDtos = objectMapper.readValue(response, UserRepDto[].class);
+			assertThat(userRepDtos).hasSize(5);
+			assertThat(userRepDtos[0].getUsername()).isEqualTo("test5");
+			assertThat(userRepDtos[0].getEmail()).isEqualTo("email5");
+		}
+
+		@Test
+		@DisplayName("order_by가 존재할 경우 해당하는 컬럼을 기준으로 정렬하여 유저 목록을 반환한다.")
+		public void orderBy() throws Exception {
+			// Arrange
+			for (int i = 0; i < 10; i++) {
+				Email email = Email.builder().email("email" + i).build();
+
+				User user = User.builder().username("test" + i)
+					.password("password")
+					.email(email)
+					.isAdmin(false).build();
+				em.persist(email);
+				em.persist(user);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users")
+					.param("limit", "5")
+					.param("offset", "3")
+					.param("order_by", "-id"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			System.out.println("response = " + response);
+			UserRepDto[] userRepDtos = objectMapper.readValue(response, UserRepDto[].class);
+			assertThat(userRepDtos).hasSize(5);
+			assertThat(userRepDtos[0].getUsername()).isEqualTo("test6");
+			assertThat(userRepDtos[0].getEmail()).isEqualTo("email6");
+		}
+	}
+
+	@Nested
+	@DisplayName("POST /admin/users")
+	class CreateUser {
+
+		@Test
+		@DisplayName("유저 생성에 성공하면 201 Created를 반환하고 유저 생성에 성공한다.")
+		public void success() throws Exception {
+			// Arrange
+
+			// Act and Assert
+			mockMvc.perform(post("/admin/users")
+				.contentType("application/json")
+				.content("{\"id\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
+				.andExpect(status().isCreated());
+
+			//Assert
+			User user = em.find(User.class, "test");
+			assertThat(user).isNotNull();
+		}
+
+		@Test
+		@DisplayName("id가 중복될 경우 400 Bad Request를 반환하고 생성에 실패한다")
+		public void duplicateId() throws Exception {
+			// Arrange
+			Email email = Email.builder().email("email").build();
+
+			User user = User.builder().username("test")
+				.password("password")
+				.email(email)
+				.isAdmin(false).build();
+			em.persist(email);
+			em.persist(user);
+			em.flush();
+			em.clear();
+
+			// Act
+			mockMvc.perform(post("/admin/users")
+				.contentType("application/json")
+				.content("{\"id\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
+				.andExpect(status().isBadRequest());
+
+			//Assert
+			User user1 = em.find(User.class, "test");
+			assertThat(user1.getEmail().getEmail()).isEqualTo("email");
+		}
+
+		@Test
+		@DisplayName("email이 중복될 경우 400 Bad Request를 반환하고 생성에 실패한다.")
+		public void duplicateEmail() throws Exception {
+			// Arrange
+			Email email = Email.builder().email("email").build();
+
+			User user = User.builder().username("test")
+				.password("password")
+				.email(email)
+				.isAdmin(false).build();
+			em.persist(email);
+			em.persist(user);
+			em.flush();
+			em.clear();
+
+			// Act
+			mockMvc.perform(post("/admin/users")
+					.contentType("application/json")
+					.content("{\"id\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
+				.andExpect(status().isBadRequest());
+
+			//Assert
+			User user1 = em.find(User.class, "test1");
+			assertThat(user1).isNull();
+		}
+	}
+
+	@Nested
+	@DisplayName("DELETE /admin/users/{userid}")
+	class DeleteUser {
+
+		@Test
+		@DisplayName("존재하지 않는 id로 요청하면 404 Not Found를 반환한다.")
+		public void notExistId() throws Exception {
+
+			// Act and Assert
+			mockMvc.perform(delete("/admin/users/test1"))
+				.andExpect(status().isNotFound());
+		}
+
+		@Test
+		@DisplayName("존재하는 id로 요청하면 204 No Content를 반환하고, 유저를 삭제한다.")
+		public void existId() throws Exception {
+			// Arrange
+			Email email = Email.builder().email("email").build();
+
+			User user = User.builder().username("test")
+				.password("password")
+				.email(email)
+				.isAdmin(false).build();
+			em.persist(email);
+			em.persist(user);
+			em.flush();
+			em.clear();
+
+			// Act
+			mockMvc.perform(delete("/admin/users/test"))
+				.andExpect(status().isNoContent());
+
+			//Assert
+			User user1 = em.find(User.class, "test");
+			assertThat(user1).isNull();
+		}
+	}
+}

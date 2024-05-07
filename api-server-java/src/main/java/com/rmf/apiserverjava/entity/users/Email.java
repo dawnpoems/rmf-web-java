@@ -3,6 +3,7 @@ package com.rmf.apiserverjava.entity.users;
 import com.rmf.apiserverjava.entity.users.ValidationCode;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -17,8 +19,7 @@ import lombok.NoArgsConstructor;
  * Email entity.
  */
 
-// @Entity
-// 추후 로그인 추가시 주석 해제
+@Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 public class Email {
@@ -37,4 +38,11 @@ public class Email {
 	@OneToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "validation_code_id", nullable = false, columnDefinition = "INTEGER")
 	private ValidationCode validationCode;
+
+	@Builder
+	public Email(String email, boolean isVerified, ValidationCode validationCode) {
+		this.email = email;
+		this.isVerified = isVerified;
+		this.validationCode = validationCode;
+	}
 }

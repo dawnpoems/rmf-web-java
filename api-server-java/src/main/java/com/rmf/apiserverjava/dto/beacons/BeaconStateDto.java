@@ -8,6 +8,8 @@ import org.mapstruct.factory.Mappers;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.rmf.apiserverjava.entity.beacons.BeaconState;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,9 +21,17 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class BeaconStateDto {
 
+	@NotNull
+	@NotEmpty
 	private String id;
+
+	@NotNull
+	@NotEmpty
 	private boolean online;
 	private String category;
+
+	@NotNull
+	@NotEmpty
 	private boolean activated;
 	private String level;
 

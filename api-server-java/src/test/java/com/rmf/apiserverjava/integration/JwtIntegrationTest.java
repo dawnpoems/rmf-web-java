@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
 import com.rmf.apiserverjava.entity.jwt.RefreshToken;
+import com.rmf.apiserverjava.entity.users.Email;
 import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
@@ -82,7 +83,10 @@ public class JwtIntegrationTest {
 			String username = "username";
 			String token = "token";
 			String ip = "ip";
-			User user = User.builder().username(username).password("password").isAdmin(true).build();
+
+			Email email = Email.builder().email("email").build();
+			User user = User.builder().username(username).email(email).password("password").isAdmin(true).build();
+			em.persist(email);
 			em.persist(user);
 			em.flush();
 			em.clear();
@@ -112,7 +116,9 @@ public class JwtIntegrationTest {
 			HttpServletRequest request = mock(HttpServletRequest.class);
 			when(request.getHeader(X_FORWARDED_FOR_HEADER)).thenReturn(newIp + ", helloIp");
 
-			User user = User.builder().username(username).password("password").isAdmin(true).build();
+			Email email = Email.builder().email("email").build();
+			User user = User.builder().username(username).email(email).password("password").isAdmin(true).build();
+			em.persist(email);
 			em.persist(user);
 			RefreshToken existRefresh = RefreshToken.builder().refreshToken(existToken).user(user).ip(existIp).build();
 			em.persist(existRefresh);
@@ -163,7 +169,9 @@ public class JwtIntegrationTest {
 			String username = "username";
 			Cookie cookie = jwtUtil.createJwtCookie(username, "ROLE_ADMIN", JwtUtil.TokenType.REFRESH);
 
-			User user = User.builder().username(username).password("password").isAdmin(true).build();
+			Email email = Email.builder().email("email").build();
+			User user = User.builder().email(email).username(username).password("password").isAdmin(true).build();
+			em.persist(email);
 			em.persist(user);
 			em.flush();
 			em.clear();
@@ -184,7 +192,9 @@ public class JwtIntegrationTest {
 			String existIp = "existIp";
 			String ip = "ip";
 
-			User user = User.builder().username(username).password("password").isAdmin(true).build();
+			Email email = Email.builder().email("email").build();
+			User user = User.builder().username(username).email(email).password("password").isAdmin(true).build();
+			em.persist(email);
 			em.persist(user);
 			RefreshToken refreshToken = createRefresh(cookie, user, existIp);
 			em.persist(refreshToken);
@@ -209,7 +219,9 @@ public class JwtIntegrationTest {
 			Cookie cookie = jwtUtil.createJwtCookie(username, "ROLE_ADMIN", JwtUtil.TokenType.REFRESH);
 			String ip = "ip";
 
-			User user = User.builder().username(username).password("password").isAdmin(true).build();
+			Email email = Email.builder().email("email").build();
+			User user = User.builder().username(username).email(email).password("password").isAdmin(true).build();
+			em.persist(email);
 			em.persist(user);
 			RefreshToken refreshToken = createRefresh(existCookie, user, ip);
 			em.persist(refreshToken);
@@ -232,7 +244,9 @@ public class JwtIntegrationTest {
 			Cookie cookie = jwtUtil.createJwtCookie(username, "ROLE_ADMIN", JwtUtil.TokenType.REFRESH);
 			String ip = "ip";
 
-			User user = User.builder().username(username).password("password").isAdmin(true).build();
+			Email email = Email.builder().email("email").build();
+			User user = User.builder().username(username).email(email).password("password").isAdmin(true).build();
+			em.persist(email);
 			em.persist(user);
 			RefreshToken refreshToken = createRefresh(cookie, user, ip);
 			em.persist(refreshToken);

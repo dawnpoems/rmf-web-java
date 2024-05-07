@@ -19,12 +19,12 @@ public class PaginationDto {
 	private Map<String, Boolean> orderBy;
 
 	@Builder
-	public PaginationDto(TaskStatesQueryRequestDto taskStatesQueryRequestDto) {
-		this.limit = taskStatesQueryRequestDto.getLimit();
-		this.offset = taskStatesQueryRequestDto.getOffset();
-		if (taskStatesQueryRequestDto.getOrderBy() != null) {
+	public PaginationDto(Integer limit, Integer offset, String orderBy) {
+		this.limit = limit;
+		this.offset = offset;
+		if (orderBy != null) {
 			HashMap<String, Boolean> orderByMap = new HashMap<>();
-			String[] split = taskStatesQueryRequestDto.getOrderBy().split(",");
+			String[] split = orderBy.split(",");
 			for (String s : split) {
 				if (s.startsWith("-")) {
 					orderByMap.put(s.substring(1), false);

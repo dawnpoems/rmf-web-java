@@ -103,7 +103,9 @@ public class TaskServiceImpl implements TaskService {
 		}
 		TaskStatesQueryDto statesQueryDto = builder.build();
 		PaginationDto paginationDto = PaginationDto.builder()
-			.taskStatesQueryRequestDto(taskStatesQueryRequestDto)
+			.limit(taskStatesQueryRequestDto.getLimit())
+			.offset(taskStatesQueryRequestDto.getOffset())
+			.orderBy(taskStatesQueryRequestDto.getOrderBy())
 			.build();
 		return taskStateQueryRepository.findAllTaskStateByQuery(statesQueryDto, paginationDto)
 			.stream().map(TaskState::getData).toList();

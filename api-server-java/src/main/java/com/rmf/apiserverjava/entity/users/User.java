@@ -2,7 +2,10 @@ package com.rmf.apiserverjava.entity.users;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -13,7 +16,6 @@ import lombok.NoArgsConstructor;
  * User entity.
  */
 
-//주석은 추후 로그인 관련 기능 추가시 추가
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -24,23 +26,21 @@ public class User {
 	@Column(nullable = false, unique = true, columnDefinition = "VARCHAR(50)")
 	private String username;
 
-	// @Column(nullable = false, columnDefinition = "VARCHAR(255)")
-	// private String password;
+	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
+	private String password;
 
 	@Column(name = "is_admin", nullable = false, columnDefinition = "TINYINT")
 	private Boolean isAdmin;
 
-	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
-	private String password;
-
-	// @OneToOne(fetch = FetchType.LAZY)
-	// @JoinColumn(name = "email_id", nullable = false, columnDefinition = "INTEGER")
-	// private Email email;
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "email_id", nullable = false, columnDefinition = "INTEGER")
+	private Email email;
 
 	@Builder
-	public User(boolean isAdmin, String username, String password) {
-		this.isAdmin = isAdmin;
+	public User(String username, String password, boolean isAdmin, Email email) {
 		this.username = username;
 		this.password = password;
+		this.isAdmin = isAdmin;
+		this.email = email;
 	}
 }
