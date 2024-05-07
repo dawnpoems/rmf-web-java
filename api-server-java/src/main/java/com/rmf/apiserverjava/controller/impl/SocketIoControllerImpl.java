@@ -1,5 +1,13 @@
 package com.rmf.apiserverjava.controller.impl;
 
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+
 import org.springframework.stereotype.Component;
 
 import com.corundumstudio.socketio.SocketIOClient;
@@ -11,6 +19,7 @@ import com.rmf.apiserverjava.controller.SocketIoController;
 import com.rmf.apiserverjava.entity.buildingmaps.BuildingMap;
 import com.rmf.apiserverjava.global.annotation.socketio.ListenEvent;
 import com.rmf.apiserverjava.global.annotation.socketio.SendEvent;
+import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.rxjava.eventconsumer.AlertConsumers;
 import com.rmf.apiserverjava.rxjava.eventconsumer.BeaconConsumers;
 import com.rmf.apiserverjava.rxjava.eventconsumer.FleetConsumers;
@@ -52,13 +61,18 @@ public class SocketIoControllerImpl implements SocketIoController {
 	private final TaskConsumers taskConsumers;
 	private final RmfConsumers rmfConsumers;
 	private final FleetConsumers fleetConsumers;
+	private final JwtUtil jwtUtil;
+
+	private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(10);
+	private Map<String, Boolean> clientStatus = new ConcurrentHashMap<>();
+	private Map<String, ScheduledFuture<?>> scheduledTasks = new ConcurrentHashMap<>();
 
 	/**
 	 * 이벤트 컨슈머 의존성 설정 및 소켓 이벤트 리스너 등록
 	 */
 	public SocketIoControllerImpl(SocketIOServer server, AlertConsumers alertConsumers,
 		BeaconConsumers beaconConsumers, TaskConsumers taskConsumers, RmfConsumers rmfConsumers,
-		FleetConsumers fleetConsumers) {
+		FleetConsumers fleetConsumers, JwtUtil jwtUtil) {
 		this.server = server;
 
 		this.alertConsumers = alertConsumers;
@@ -66,6 +80,7 @@ public class SocketIoControllerImpl implements SocketIoController {
 		this.taskConsumers = taskConsumers;
 		this.rmfConsumers = rmfConsumers;
 		this.fleetConsumers = fleetConsumers;
+		this.jwtUtil = jwtUtil;
 
 		// 소켓 이벤트 리스너 등록
 		server.addConnectListener(listenConnected());
@@ -91,9 +106,40 @@ public class SocketIoControllerImpl implements SocketIoController {
 	@ListenEvent(eventPath = "/connect")
 	public ConnectListener listenConnected() {
 		return (client) -> {
-			var params = client.getHandshakeData().getUrlParams();
-			log.info(params.toString());
+
+			String sessionId = client.getSessionId().toString();
+			if (clientStatus.putIfAbsent(sessionId, true) == null) {
+
+				Map<String, List<String>> params = client.getHandshakeData().getUrlParams();
+				log.info("connect:" + params.toString());
+
+				String cookie = client.getHandshakeData().getHttpHeaders().get("Cookie");
+				String accessToken = jwtUtil.getAccessTokenFromHeader(cookie);
+				long expirationTime = jwtUtil.getTokenExpirationTime(accessToken);
+				expirationTime = Math.max(0, expirationTime - 60000);
+				scheduleDisconnection(client, expirationTime);
+			}
 		};
+	}
+
+	/**
+	 * Access JWT 만료시간에 따라 클라이언트의 연결 해제를 예약
+	 */
+	private void scheduleDisconnection(SocketIOClient client, long delay) {
+		ScheduledFuture<?> existingTask = scheduledTasks.get(client.getSessionId().toString());
+		if (existingTask != null && !existingTask.isDone()) {
+			existingTask.cancel(false);
+		}
+
+		ScheduledFuture<?> newTask = scheduler.schedule(() -> {
+			if (client.isChannelOpen()) {
+				client.disconnect();
+				log.info("send expire event");
+				client.sendEvent("disconnect", new Success(true));
+			}
+		}, delay, TimeUnit.MILLISECONDS);
+
+		scheduledTasks.put(client.getSessionId().toString(), newTask);
 	}
 
 	/**
@@ -102,7 +148,14 @@ public class SocketIoControllerImpl implements SocketIoController {
 	@ListenEvent(eventPath = "/disconnect")
 	public DisconnectListener listenDisconnected() {
 		return client -> {
-			log.info("disconnect clients: " + client.getSessionId());
+
+			String sessionId = client.getSessionId().toString();
+			ScheduledFuture<?> task = scheduledTasks.remove(sessionId);
+			if (task != null) {
+				task.cancel(false);
+			}
+			log.info("disconnect: " + sessionId);
+			clientStatus.remove(sessionId);
 			client.getAllRooms().clear();
 			client.disconnect();
 		};

@@ -179,6 +179,7 @@ export const createRequestFunction = function (
     const axiosRequestArgs = {
       ...axiosArgs.options,
       url: (configuration?.basePath || basePath) + axiosArgs.url,
+      withCredentials: true,
     };
     return axios.request<T, R>(axiosRequestArgs);
   };

@@ -2,6 +2,8 @@
 server:
   port: 8080
 spring:
+  profiles:
+    active: main
   datasource:
     driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://localhost:5432/rmf_db?reWriteBatchedInserts=true&charSet=UTF-8
@@ -25,13 +27,20 @@ spring:
           order_inserts: true
           order_updates: true
           batch_versioned_data: true
-  sql:
-    init:
-      mode: always
+  jwt:
+    secret: sadasmpasddfoimmas2178ey219robotserviceasdioasiodi2210e12j922123213
+    accessExpiredMs: 1800000
+    refreshExpiredMs: 86400000
+    accessTokenName: Authorization
+    refreshTokenName: RefreshToken
+
 
 # Logging
 logging:
   level:
+    org:
+      springframework:
+        security: DEBUG
     org.hibernate.type.descriptor.sql: debug
     org.hibernate.orm.jdbc: trace
 
@@ -40,6 +49,10 @@ socketio:
   server:
     hostname: localhost
     port: 8081
+
+# Cookie
+cookie:
+  secure: false
 
 # Swagger
 springdoc:
@@ -51,5 +64,3 @@ springdoc:
     operations-sorter: alpha
   default-produces-media-type: application/json
   default-consumes-media-type: application/json
-
-

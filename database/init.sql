@@ -333,6 +333,7 @@ CREATE INDEX IF NOT EXISTS IDX_RESOURCEPERMISSION_AUTHZ_GRP_00 ON resourcepermis
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS "user" (
     username VARCHAR(255) NOT NULL PRIMARY KEY,
+    password VARCHAR(255) NOT NULL,
     is_admin BOOLEAN NOT NULL
     );
 ------------------------------------------------------------------------------------------------------------------------
@@ -344,6 +345,17 @@ CREATE TABLE IF NOT EXISTS user_role (
 
     CONSTRAINT FK_USER_ROLE_USER_ID FOREIGN KEY (user_id) REFERENCES "user"(username) ON DELETE CASCADE,
     CONSTRAINT FK_USER_ROLE_ROLE_ID FOREIGN KEY (role_id) REFERENCES role(name) ON DELETE CASCADE
+    );
+------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS refresh_token (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id VARCHAR(255) NOT NULL,
+    refresh_token VARCHAR(255) NOT NULL,
+    ip VARCHAR(255) NOT NULL,
+
+    UNIQUE(user_id),
+    CONSTRAINT FK_REFRESH_TOKEN_USER_ID FOREIGN KEY (user_id) REFERENCES "user"(username) ON DELETE CASCADE
     );
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------

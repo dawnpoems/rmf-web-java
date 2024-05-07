@@ -7,6 +7,7 @@ import java.lang.annotation.Target;
 
 import org.junit.jupiter.api.Tag;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
  * IntegrationTest.
@@ -19,5 +20,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest
 @Tag(TestType.INTEGRATION_TEST)
+@ActiveProfiles("test")
 public @interface IntegrationTest {
 }

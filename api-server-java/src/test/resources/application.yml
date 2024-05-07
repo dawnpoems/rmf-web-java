@@ -2,6 +2,8 @@
 server:
   port: 8080
 spring:
+  profiles:
+    active: test
   datasource:
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
     url: jdbc:tc:postgresql:12:///testdb?reWriteBatchedInserts=true&TC_INITSCRIPT=schema.sql
@@ -24,10 +26,20 @@ spring:
           order_inserts: true
           order_updates: true
           batch_versioned_data: true
+  jwt:
+    secret: sadasmpasddfoimmas2178ey219robotserviceasdioasiodi2210e12j922123213
+    accessExpiredMs: 1800000
+    refreshExpiredMs: 86400000
+    accessTokenName: Authorization
+    refreshTokenName: RefreshToken
+
 
 # Logging
 logging:
   level:
+    org:
+      springframework:
+        security: DEBUG
     org.hibernate.type.descriptor.sql: debug
     org.hibernate.orm.jdbc: trace
 
@@ -37,3 +49,6 @@ socketio:
     hostname: localhost
     port: 0
 
+# Cookie
+cookie:
+  secure: false

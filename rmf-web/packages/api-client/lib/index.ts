@@ -34,8 +34,50 @@ export class SioClient {
   private _subscriptions: Record<string, number> = {};
 
   constructor(...args: Parameters<typeof io>) {
+    if (args.length > 1 && typeof args[1] === "object") {
+      args[1] = { ...args[1], withCredentials: true, reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, reconnectionDelayMax: 5000};
+    } else {
+      args.push({ withCredentials: true });
+    }
     this.sio = io(...args);
+    this.sio.on('disconnect', () => this.onDisconnect());
+
   }
+
+  onDisconnect(): void {
+    console.log('Disconnected from server. try reconnect.');
+    this.reconnect();
+  }
+
+  reconnect(): void {
+    setTimeout(() => {
+      fetch('http://localhost:8090/token/refresh', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+      })
+      .then(data => {
+        console.log('Token refreshed:', data);
+        this.sio.connect();
+
+        Object.keys(this._subscriptions).forEach(room => {
+          this.sio.emit('subscribe', { room });
+          console.log(`Re-subscribed to ${room}`);
+        });
+      })
+      .catch(error => {
+        console.error('Error refreshing token:', error);
+      });
+    }, 5000);
+  }
+
 
   subscribe<T>(room: string, listener: Listener<T>): Subscription {
     const subs = this._subscriptions[room] || 0;

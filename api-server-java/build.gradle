@@ -82,8 +82,18 @@ dependencies {
     implementation "org.testcontainers:postgresql:1.19.3"
     implementation "org.testcontainers:testcontainers:1.19.3"
 
-   // hibernate-validator 추가
+    // hibernate-validator 추가
     implementation 'org.hibernate.validator:hibernate-validator:7.0.2.Final'
+
+    //스프링 시큐리티 추가
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    testImplementation 'org.springframework.security:spring-security-test'
+
+    //JWT 추가
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+    implementation 'io.jsonwebtoken:jjwt-impl:0.12.3'
+    implementation 'io.jsonwebtoken:jjwt-jackson:0.12.3'
+
 
 }
 
@@ -107,7 +117,7 @@ for (qPattern in '**QA'..'**QZ') {
 def enums = ['*.HealthStatus', '*.Period', '*.Category']
 
 // dto 및 외부 연동 서비스는 테스트에서 제외
-def	jacocoExcludes = [
+def jacocoExcludes = [
         '*Application*',
         '*.config.*',
         '*.rmfapi.*',
@@ -125,7 +135,8 @@ def	jacocoExcludes = [
         '*.DoorState*',
         '*.Health*',
         '*.jobs.*',
-        '*.websocket.*'
+        '*.websocket.*',
+        '*security.*'
 ] + QDomains + enums
 
 //커버리지 리포트 생성
@@ -187,7 +198,7 @@ test {
 task unitTest(type: Test) {
     group = 'verification'
     description = 'Runs only unit tests.'
-    useJUnitPlatform{
+    useJUnitPlatform {
         includeTags 'UnitTest'
         excludeTags 'IntegrationTest'
     }
@@ -208,7 +219,7 @@ task unitTest(type: Test) {
 task integrationTest(type: Test) {
     group = 'verification'
     description = 'Runs only integration tests.'
-    useJUnitPlatform{
+    useJUnitPlatform {
         includeTags 'IntegrationTest'
         excludeTags 'UnitTest'
     }
