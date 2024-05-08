@@ -10,6 +10,7 @@ export const superUser: UserProfile = {
     username: 'test',
     is_admin: true,
     roles: [],
+    email: '',
   },
   permissions: [],
 };

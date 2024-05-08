@@ -3039,6 +3039,12 @@ export interface User {
    * @memberof User
    */
   roles: Array<string>;
+  /**
+   *
+   * @type {string}
+   * @memberof User
+   */
+  email: string;
 }
 /**
  *

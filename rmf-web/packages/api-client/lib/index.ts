@@ -74,6 +74,7 @@ export class SioClient {
       })
       .catch(error => {
         console.error('Error refreshing token:', error);
+        window.location.href = '/login';
       });
     }, 5000);
   }

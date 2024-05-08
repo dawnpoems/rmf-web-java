@@ -5,7 +5,7 @@ import '@fontsource/roboto/700.css';
 import React from 'react';
 import 'react-grid-layout/css/styles.css';
 import { Route, Routes, Navigate } from 'react-router-dom';
-import { LoginPage, PrivateRoute } from 'rmf-auth';
+import { JwtAuthenticator, LoginPage, PrivateRoute } from 'rmf-auth';
 import appConfig from '../app-config';
 import ResourceManager from '../managers/resource-manager';
 import {
@@ -16,8 +16,10 @@ import {
   LoginRoute,
   RobotsRoute,
   TasksRoute,
+  ProfileRoute,
 } from '../util/url';
 import { AdminRouter } from './admin';
+import { ProfileRouter } from './profile';
 import { AppBase } from './app-base';
 import { ResourcesContext } from './app-contexts';
 import './app.css';
@@ -131,6 +133,15 @@ export default function App(): JSX.Element | null {
                   </PrivateRoute>
                 }
               />
+
+              <Route
+                path={ProfileRoute}
+                element={
+                  <PrivateRoute unauthorizedComponent={loginRedirect} user={user}>
+                    <ProfileRouter />
+                  </PrivateRoute>
+                }
+              />
             </Routes>
           </AppBase>
         </RmfApp>
@@ -142,6 +153,11 @@ export default function App(): JSX.Element | null {
               <LoginPage
                 title={'Dashboard'}
                 logo="assets/defaultLogo.png"
+                onChangeForm={(...inputs: string[]) => {
+                  const [username, password] = inputs;
+                  if(authenticator instanceof JwtAuthenticator)
+                    authenticator.onChangeUser(username, password);
+                }}
                 onLoginClick={() =>
                   authenticator.login(`${window.location.origin}${DashboardRoute}`)
                 }

@@ -36,6 +36,7 @@ import {
   DefaultTrajectoryManager,
   RobotTrajectoryManager,
 } from '../../managers/robot-trajectory-manager';
+import UpdateUserApi from '../profile/update-user-api';
 
 type Alert = ApiServerModelsTortoiseModelsAlertsAlertLeaf;
 type FleetState = ApiServerModelsRmfApiFleetStateFleetState;
@@ -57,6 +58,7 @@ export class RmfIngress {
   tasksApi: TasksApi;
   alertsApi: AlertsApi;
   adminApi: AdminApi;
+  updateUserApi: UpdateUserApi;
   negotiationStatusManager: NegotiationStatusManager;
   trajectoryManager: RobotTrajectoryManager;
 
@@ -110,6 +112,7 @@ export class RmfIngress {
     this.tasksApi = new TasksApi(apiConfig, undefined, axiosInst);
     this.alertsApi = new AlertsApi(apiConfig, undefined, axiosInst);
     this.adminApi = new AdminApi(apiConfig, undefined, axiosInst);
+    this.updateUserApi = new UpdateUserApi();
 
     const ws = new WebSocket(appConfig.trajServerUrl);
     this.trajectoryManager = new DefaultTrajectoryManager(ws, authenticator);

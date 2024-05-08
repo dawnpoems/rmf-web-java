@@ -1,12 +1,13 @@
-import { TextField } from '@mui/material';
+import { Checkbox, FormControlLabel, TextField } from '@mui/material';
 import React from 'react';
 import { ConfirmationDialog, useAsync } from 'react-components';
 import { AppControllerContext } from '../app-contexts';
+import { User } from 'api-client';
 
 export interface CreateUserDialogProps {
   open: boolean;
   setOpen?: (open: boolean) => void;
-  createUser?: (username: string) => Promise<void> | void;
+  createUser?: (user: User) => Promise<void> | void;
 }
 
 export function CreateUserDialog({
@@ -18,6 +19,9 @@ export function CreateUserDialog({
   const [creating, setCreating] = React.useState(false);
   const [username, setUsername] = React.useState('');
   const [usernameError, setUsernameError] = React.useState(false);
+  const [email, setEmail] = React.useState('');
+  const [emailError, setEmailError] = React.useState(false);
+  const [isAdmin, setIsAdmin] = React.useState(false);
   const { showAlert } = React.useContext(AppControllerContext);
 
   const validateForm = () => {
@@ -28,6 +32,12 @@ export function CreateUserDialog({
     } else {
       setUsernameError(false);
     }
+    if (!email) {
+      setEmailError(true);
+      error = true;
+    } else {
+      setEmailError(false);
+    }
     return !error;
   };
 
@@ -37,7 +47,7 @@ export function CreateUserDialog({
     }
     setCreating(true);
     try {
-      createUser && (await safeAsync(createUser(username)));
+      createUser && (await safeAsync(createUser({ username, email, is_admin: isAdmin } as User)));
       setCreating(false);
       setOpen && setOpen(false);
     } catch (e) {
@@ -66,6 +76,23 @@ export function CreateUserDialog({
         onChange={(ev) => setUsername(ev.target.value)}
         error={usernameError}
         helperText="Required"
+      />
+      <TextField
+        id="email"
+        variant="outlined"
+        fullWidth
+        margin="normal"
+        label="email"
+        type="email"
+        value={email}
+        onChange={(ev) => setEmail(ev.target.value)}
+        error={emailError}
+        helperText="Required"
+      />
+      <FormControlLabel
+        style={{margin: '0px 0px 0px 10px'}}
+        control={<Checkbox onChange={ev => setIsAdmin(ev.target.checked)} />}
+        label="Admin"
       />
     </ConfirmationDialog>
   );

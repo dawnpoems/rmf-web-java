@@ -19,6 +19,7 @@ export const Default: Story<UserProfileCardProps> = (args) => {
   const [user, setUser] = React.useState<User>({
     username: 'example',
     is_admin: false,
+    email: '',
     roles: [],
   });
   return (

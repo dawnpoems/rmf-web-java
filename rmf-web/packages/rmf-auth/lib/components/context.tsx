@@ -62,9 +62,9 @@ export function UserProfileProvider({
     let cancel = false;
     (async () => {
       const user = (await apiClient.getUserUserGet()).data;
-      const perm = (await apiClient.getEffectivePermissionsPermissionsGet()).data;
+      const permissions = (await apiClient.getEffectivePermissionsPermissionsGet()).data;
       if (cancel) return;
-      setUserProfile({ user, permissions: perm });
+      setUserProfile({ user, permissions });
     })();
     return () => {
       cancel = true;

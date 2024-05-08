@@ -1,4 +1,4 @@
-import { Authenticator, KeycloakAuthenticator, StubAuthenticator } from 'rmf-auth';
+import { Authenticator, JwtAuthenticator, KeycloakAuthenticator, StubAuthenticator } from 'rmf-auth';
 import ResourceManager from './managers/resource-manager';
 import { BasePath } from './util/url';
 
@@ -16,7 +16,7 @@ export const appConfig: AppConfig = (() => {
   }
 
   const authenticator = (() => {
-    if (!process.env.REACT_APP_AUTH_PROVIDER) {
+    if (!process.env.REACT_APP_AUTH_PROVIDER) { // TODO: change to use JwtAuthenticator
       return new StubAuthenticator();
     }
     // it is important that we do not do any processing on REACT_APP_AUTH_PROVIDER so that webpack
@@ -34,6 +34,8 @@ export const appConfig: AppConfig = (() => {
         );
       case 'stub':
         return new StubAuthenticator();
+      case 'jwt':
+        return new JwtAuthenticator();
       default:
         throw new Error(`unknown auth provider "${provider}"`);
     }

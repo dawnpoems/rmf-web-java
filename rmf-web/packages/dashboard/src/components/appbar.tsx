@@ -39,7 +39,7 @@ import {
   NavigationBar,
   useAsync,
 } from 'react-components';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { UserProfileContext } from 'rmf-auth';
 import { logoSize } from '../managers/resource-manager';
 import { ThemeMode } from '../settings';
@@ -48,22 +48,17 @@ import {
   CustomRoute1,
   CustomRoute2,
   DashboardRoute,
+  ProfileRoute,
   RobotsRoute,
   TasksRoute,
 } from '../util/url';
-import {
-  AppConfigContext,
-  AppControllerContext,
-  ResourcesContext,
-  SettingsContext,
-} from './app-contexts';
+import { AppConfigContext, AppControllerContext, ResourcesContext, SettingsContext } from './app-contexts';
 import { AppEvents } from './app-events';
 import { RmfAppContext } from './rmf-app';
-import { parseTasksFile } from './tasks/utils';
+import { parseTasksFile, toApiSchedule } from './tasks/utils';
 import { Subscription } from 'rxjs';
 import { formatDistance } from 'date-fns';
 import { useCreateTaskFormData } from '../hooks/useCreateTaskForm';
-import { toApiSchedule } from './tasks/utils';
 import useGetUsername from '../hooks/useFetchUser';
 
 export type TabValue = 'infrastructure' | 'robots' | 'tasks' | 'custom1' | 'custom2' | 'admin';
@@ -513,6 +508,12 @@ export const AppBar = React.memo(({ extraToolbarItems }: AppBarProps): React.Rea
                 open={!!anchorEl}
                 onClose={() => setAnchorEl(null)}
               >
+                <MenuItem id="profile-btn" onClick={() => {
+                  setAnchorEl(null);
+                  navigate(ProfileRoute);
+                }}>
+                  Profile
+                </MenuItem>
                 <MenuItem id="logout-btn" onClick={handleLogout}>
                   Logout
                 </MenuItem>

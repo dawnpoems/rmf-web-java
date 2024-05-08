@@ -29,7 +29,7 @@ export function UserListPage(): JSX.Element | null {
         }}
         createUser={async (user) => {
           try {
-            await adminApi.createUserAdminUsersPost({ username: user });
+            await adminApi.createUserAdminUsersPost(user);
           } catch (e) {
             throw new Error(getApiErrorMessage(e));
           }
