@@ -38,11 +38,11 @@ public class TaskEventLogPhasesEvents {
 	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
 	private String event;
 
-	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "phase_id", nullable = false, columnDefinition = "INT")
 	private TaskEventLogPhases phase;
 
-	@OneToMany(mappedBy = "event", orphanRemoval = true)
+	@OneToMany(mappedBy = "event", orphanRemoval = true, cascade = CascadeType.REMOVE)
 	private List<TaskEventLogPhasesEventsLog> logs = new ArrayList<>();
 
 	@Builder

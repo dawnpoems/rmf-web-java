@@ -49,7 +49,7 @@ public class FleetLogLog extends LogMixin {
 	private Integer id;
 
 	@JoinColumn(name = "fleet_id", nullable = false, columnDefinition = "VARCHAR(255)")
-	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+	@ManyToOne(fetch = FetchType.LAZY)
 	private FleetLog fleet;
 
 	@Builder

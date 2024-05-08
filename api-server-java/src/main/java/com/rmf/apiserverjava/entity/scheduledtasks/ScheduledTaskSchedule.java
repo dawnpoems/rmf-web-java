@@ -64,7 +64,7 @@ public class ScheduledTaskSchedule {
 	@Column(name = "at", columnDefinition = "VARCHAR(255)")
 	private String at;
 
-	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "scheduled_task_id", nullable = false, columnDefinition = "INTEGER")
 	private ScheduledTask scheduledTask;
 

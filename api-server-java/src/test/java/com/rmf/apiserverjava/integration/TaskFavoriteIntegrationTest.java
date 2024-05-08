@@ -46,7 +46,7 @@ public class TaskFavoriteIntegrationTest {
 		void notExist() throws Exception {
 			//Arrange
 			//Act
-			String res = mockMvc.perform(get("/favorite_task"))
+			String res = mockMvc.perform(get("/favorite_tasks"))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			List<TaskFavoriteDto> response = objectMapper.readValue(res,
 				objectMapper.getTypeFactory().constructCollectionType(List.class, TaskFavoriteDto.class));
@@ -91,7 +91,7 @@ public class TaskFavoriteIntegrationTest {
 			em.clear();
 
 			//Act
-			String res = mockMvc.perform(get("/favorite_task"))
+			String res = mockMvc.perform(get("/favorite_tasks"))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			List<TaskFavoriteDto> response = objectMapper.readValue(res,
 				objectMapper.getTypeFactory().constructCollectionType(List.class, TaskFavoriteDto.class));
@@ -117,7 +117,7 @@ public class TaskFavoriteIntegrationTest {
 			String taskFavoriteDtoJson = objectMapper.writeValueAsString(taskFavoriteDto);
 
 			//Act
-			String res = mockMvc.perform(post("/favorite_task?")
+			String res = mockMvc.perform(post("/favorite_tasks?")
 					.contentType("application/json").content(taskFavoriteDtoJson))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			TaskFavoriteDto response = objectMapper.readValue(res, TaskFavoriteDto.class);
@@ -164,7 +164,7 @@ public class TaskFavoriteIntegrationTest {
 
 			//Act
 			//Assert
-			mockMvc.perform(delete("/favorite_task/" + existId))
+			mockMvc.perform(delete("/favorite_tasks/" + existId))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 		}
 	}

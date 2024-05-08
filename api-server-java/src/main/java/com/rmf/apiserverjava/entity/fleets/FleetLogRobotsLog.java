@@ -45,6 +45,6 @@ public class FleetLogRobotsLog extends LogMixin {
 	private Integer id;
 
 	@JoinColumn(name = "robot_id", nullable = false, columnDefinition = "INTEGER")
-	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+	@ManyToOne(fetch = FetchType.LAZY)
 	private FleetLogRobots robot;
 }

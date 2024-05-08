@@ -43,7 +43,7 @@ public class TaskEventLogPhasesLog extends LogMixin {
 	@Column(updatable = false, unique = true, columnDefinition = "INTEGER")
 	private int id;
 
-	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "phase_id", nullable = false, columnDefinition = "INT")
 	private TaskEventLogPhases phase;
 

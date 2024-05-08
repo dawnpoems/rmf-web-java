@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -53,7 +54,7 @@ public class ScheduledTask {
 	@JdbcTypeCode(SqlTypes.JSON)
 	private List<String> exceptDates;
 
-	@OneToMany(mappedBy = "scheduledTask")
+	@OneToMany(mappedBy = "scheduledTask", cascade = CascadeType.REMOVE)
 	private List<ScheduledTaskSchedule> schedules;
 
 	@Builder

@@ -39,9 +39,9 @@ public class FleetLogRobots {
 	private String name;
 
 	@JoinColumn(name = "fleet_id", nullable = false, columnDefinition = "VARCHAR(255)")
-	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+	@ManyToOne(fetch = FetchType.LAZY)
 	private FleetLog fleet;
 
-	@OneToMany(mappedBy = "robot", orphanRemoval = true)
+	@OneToMany(mappedBy = "robot", orphanRemoval = true, cascade = CascadeType.REMOVE)
 	private List<FleetLogRobotsLog> logs = new ArrayList<>();
 }

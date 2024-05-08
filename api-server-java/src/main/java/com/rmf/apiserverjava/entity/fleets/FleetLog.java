@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -28,10 +29,10 @@ public class FleetLog {
 	@Column(name = "name", updatable = false, unique = true, columnDefinition = "VARCHAR(255)")
 	private String name;
 
-	@OneToMany(mappedBy = "fleet", orphanRemoval = true)
+	@OneToMany(mappedBy = "fleet", orphanRemoval = true, cascade = CascadeType.REMOVE)
 	private List<FleetLogLog> logs = new ArrayList<>();
 
-	@OneToMany(mappedBy = "fleet", orphanRemoval = true)
+	@OneToMany(mappedBy = "fleet", orphanRemoval = true, cascade = CascadeType.REMOVE)
 	private List<FleetLogRobots> robots = new ArrayList<>();
 
 	@Builder

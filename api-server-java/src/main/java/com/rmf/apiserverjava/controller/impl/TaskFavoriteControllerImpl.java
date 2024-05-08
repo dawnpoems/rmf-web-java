@@ -37,7 +37,7 @@ import lombok.RequiredArgsConstructor;
 // TODO: User 기능 구현 후 연동 필요
 @Tag(name = "TaskFavorite")
 @RestController
-@RequestMapping("/favorite_task")
+@RequestMapping("/favorite_tasks")
 @RequiredArgsConstructor
 public class TaskFavoriteControllerImpl implements TaskFavoriteController {
 	public static final String USERNAME = "username";
