@@ -39,6 +39,10 @@ public class Email {
 	@JoinColumn(name = "validation_code_id", nullable = false, columnDefinition = "INTEGER")
 	private ValidationCode validationCode;
 
+	// public void setVerified(boolean isVerified) {
+	// 	this.isVerified = isVerified;
+	// }
+
 	@Builder
 	public Email(String email, boolean isVerified, ValidationCode validationCode) {
 		this.email = email;

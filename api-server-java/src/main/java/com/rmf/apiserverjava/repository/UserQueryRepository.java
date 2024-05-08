@@ -7,5 +7,5 @@ import com.rmf.apiserverjava.entity.users.User;
 
 public interface UserQueryRepository {
 
-	List<User> findAllUserByQuery(PaginationDto paginationDto);
+	List<User> findAllUserByQuery(String usernameStart, Boolean isAdmin, PaginationDto paginationDto);
 }

@@ -11,14 +11,22 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserQueryRequestDto {
 
+	String username;
+
+	@JsonProperty("is_admin")
+	Boolean isAdmin;
+
 	Integer limit;
+
 	Integer offset;
 
 	@JsonProperty("order_by")
 	String orderBy;
 
 	@Builder
-	public UserQueryRequestDto(Integer limit, Integer offset, String orderBy) {
+	public UserQueryRequestDto(String username, Boolean isAdmin, Integer limit, Integer offset, String orderBy) {
+		this.username = username;
+		this.isAdmin = isAdmin;
 		this.limit = limit;
 		this.offset = offset;
 		this.orderBy = orderBy;

@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
-import com.rmf.apiserverjava.dto.users.UserRepDto;
+import com.rmf.apiserverjava.dto.users.UserResponseDto;
 import com.rmf.apiserverjava.entity.users.Email;
 import com.rmf.apiserverjava.entity.users.User;
 
@@ -73,10 +73,64 @@ public class AdminIntegrationTest {
 				.andReturn().getResponse().getContentAsString();
 
 			//Assert
-			UserRepDto[] userRepDtos = objectMapper.readValue(response, UserRepDto[].class);
-			assertThat(userRepDtos).hasSize(1);
-			assertThat(userRepDtos[0].getUsername()).isEqualTo("test");
-			assertThat(userRepDtos[0].getEmail()).isEqualTo("email");
+			assertThat(response).contains("test");
+		}
+
+		@Test
+		@DisplayName("username이 존재할 시 name으로 시작하는 유저 목록을 반환한다")
+		public void existName() throws Exception {
+			// Arrange
+			for (int i = 0; i < 10; i++) {
+				Email email = Email.builder().email("email" + i).build();
+
+				User user = User.builder().username(i + "test")
+					.password("password")
+					.email(email)
+					.isAdmin(false).build();
+				em.persist(email);
+				em.persist(user);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users")
+					.param("username", "3"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			System.out.println("response = " + response);
+			assertThat(response).isEqualTo("[\"3test\"]");
+		}
+
+		@Test
+		@DisplayName("isAdmin이 존재할 시 isAdmin값이 같은 유저만을 반환한다")
+		public void existIsAdmin() throws Exception {
+			// Arrange
+			for (int i = 0; i < 10; i++) {
+				Email email = Email.builder().email("email" + i).build();
+
+				User user = User.builder().username("test" + i)
+					.password("password")
+					.email(email)
+					.isAdmin(i % 2 == 0).build();
+				em.persist(email);
+				em.persist(user);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users")
+					.param("is_admin", "true"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			System.out.println("response = " + response);
+			assertThat(response.split(",").length).isEqualTo(5);
+			assertThat(response).contains("test0", "test2", "test4", "test6", "test8");
 		}
 
 		@Test
@@ -105,10 +159,7 @@ public class AdminIntegrationTest {
 
 			//Assert
 			System.out.println("response = " + response);
-			UserRepDto[] userRepDtos = objectMapper.readValue(response, UserRepDto[].class);
-			assertThat(userRepDtos).hasSize(5);
-			assertThat(userRepDtos[0].getUsername()).isEqualTo("test5");
-			assertThat(userRepDtos[0].getEmail()).isEqualTo("email5");
+			assertThat(response).contains("test5", "test6", "test7", "test8", "test9");
 		}
 
 		@Test
@@ -138,10 +189,46 @@ public class AdminIntegrationTest {
 
 			//Assert
 			System.out.println("response = " + response);
-			UserRepDto[] userRepDtos = objectMapper.readValue(response, UserRepDto[].class);
-			assertThat(userRepDtos).hasSize(5);
-			assertThat(userRepDtos[0].getUsername()).isEqualTo("test6");
-			assertThat(userRepDtos[0].getEmail()).isEqualTo("email6");
+			assertThat(response).contains("test6", "test5", "test4", "test3", "test2");
+		}
+	}
+
+	@Nested
+	@DisplayName("GET /admin/users/{userid}")
+	class GetUser {
+
+		@Test
+		@DisplayName("존재하지 않는 id로 요청하면 404 Not Found를 반환한다.")
+		public void notExistId() throws Exception {
+			// Act and Assert
+			mockMvc.perform(get("/admin/users/test"))
+				.andExpect(status().isNotFound());
+		}
+
+		@Test
+		@DisplayName("존재하는 id로 요청하면 유저 정보를 반환한다.")
+		public void existId() throws Exception {
+			// Arrange
+			Email email = Email.builder().email("email").build();
+
+			User user = User.builder().username("test")
+				.password("password")
+				.email(email)
+				.isAdmin(false).build();
+			em.persist(email);
+			em.persist(user);
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users/test"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			UserResponseDto userResponseDto = objectMapper.readValue(response, UserResponseDto.class);
+			assertThat(userResponseDto.getUsername()).isEqualTo("test");
+			assertThat(userResponseDto.getEmail()).isEqualTo("email");
 		}
 	}
 
@@ -156,8 +243,8 @@ public class AdminIntegrationTest {
 
 			// Act and Assert
 			mockMvc.perform(post("/admin/users")
-				.contentType("application/json")
-				.content("{\"id\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
+					.contentType("application/json")
+					.content("{\"username\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
 				.andExpect(status().isCreated());
 
 			//Assert
@@ -182,8 +269,8 @@ public class AdminIntegrationTest {
 
 			// Act
 			mockMvc.perform(post("/admin/users")
-				.contentType("application/json")
-				.content("{\"id\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
+					.contentType("application/json")
+					.content("{\"username\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
 				.andExpect(status().isBadRequest());
 
 			//Assert
@@ -209,7 +296,7 @@ public class AdminIntegrationTest {
 			// Act
 			mockMvc.perform(post("/admin/users")
 					.contentType("application/json")
-					.content("{\"id\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
+					.content("{\"username\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
 				.andExpect(status().isBadRequest());
 
 			//Assert

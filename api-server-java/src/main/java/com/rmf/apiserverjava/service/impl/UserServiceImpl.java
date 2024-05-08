@@ -1,13 +1,14 @@
 package com.rmf.apiserverjava.service.impl;
 
-import java.security.SecureRandom;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rmf.apiserverjava.dto.page.PaginationDto;
+import com.rmf.apiserverjava.dto.users.ChangePwReqDto;
 import com.rmf.apiserverjava.dto.users.CreateUserReqDto;
 import com.rmf.apiserverjava.dto.users.UserQueryRequestDto;
 import com.rmf.apiserverjava.entity.users.Email;
@@ -26,17 +27,17 @@ import lombok.RequiredArgsConstructor;
 public class UserServiceImpl implements UserService {
 
 	private final UserRepository userRepository;
-
 	private final UserQueryRepository userQueryRepository;
-
 	private final EmailRepository emailRepository;
-
 	private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
 	public static final String ID_EXIST_ERROR_MSG = "ID already exists.";
 	public static final String EMAIL_EXIST_ERROR_MSG = "Email already exists.";
+	public static final String ID_NOT_FOUND_MSG = "ID %s not found";
+	public static final String OLD_PASSWORD_ERROR_MSG = "Old password is incorrect.";
+	public static final String CONFIRM_PASSWORD_ERROR_MSG = "New password and confirm password are different.";
 
-	public static final String ID_NOT_FOUND = "ID %s not found";
+	private static final String DEFAULT_PASSWORD = "1234";
 
 	@Override
 	public List<User> getAllUsers(UserQueryRequestDto userQueryRequestDto) {
@@ -45,33 +46,25 @@ public class UserServiceImpl implements UserService {
 			.offset(userQueryRequestDto.getOffset())
 			.orderBy(userQueryRequestDto.getOrderBy())
 			.build();
-		return userQueryRepository.findAllUserByQuery(paginationDto);
+		return userQueryRepository.findAllUserByQuery(
+			userQueryRequestDto.getUsername(),
+			userQueryRequestDto.getIsAdmin(),
+			paginationDto);
+	}
+
+	@Override
+	public Optional<User> getUser(String username) {
+		return userRepository.findById(username);
 	}
 
 	public boolean sendEmail(String email, String password) {
-		//TODO: 테스트코드 작성 후 실제 메일 보내기로 변경.
+		//TODO : 임시비밀번호 발급 후 이메일로 전송
 		return true;
-	}
-
-	private String generatePassword() {
-		int length = 10;
-
-		String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-			+ "abcdefghijklmnopqrstuvwxyz"
-			+ "0123456789!@#$%";
-		SecureRandom random = new SecureRandom();
-		StringBuilder password = new StringBuilder(length);
-
-		for (int i = 0; i < length; i++) {
-			int index = random.nextInt(characters.length());
-			password.append(characters.charAt(index));
-		}
-		return password.toString();
 	}
 
 	@Override
 	public User createUser(CreateUserReqDto createUserReqDto) {
-		if (userRepository.existsById(createUserReqDto.getId())) {
+		if (userRepository.existsById(createUserReqDto.getUsername())) {
 			throw new InvalidClientArgumentException(ID_EXIST_ERROR_MSG);
 		}
 		if (emailRepository.existsByEmail(createUserReqDto.getEmail())) {
@@ -81,25 +74,48 @@ public class UserServiceImpl implements UserService {
 			.email(createUserReqDto.getEmail())
 			.isVerified(true)
 			.build();
-		String password = generatePassword();
 		User user = User.builder()
-			.username(createUserReqDto.getId())
+			.username(createUserReqDto.getUsername())
 			.isAdmin(createUserReqDto.isAdmin())
-			.password(bCryptPasswordEncoder.encode(password))
+			.password(bCryptPasswordEncoder.encode(DEFAULT_PASSWORD))
 			.email(email)
 			.build();
 		emailRepository.save(email);
 		User saved = userRepository.save(user);
-		//TODO: 다른 스레드로 실행
-		sendEmail(createUserReqDto.getEmail(), password);
+		sendEmail(createUserReqDto.getEmail(), DEFAULT_PASSWORD);
 		return saved;
 	}
 
 	@Override
-	public void deleteUser(String userId) {
-		User user = userRepository.findById(userId).orElseThrow(()
-			-> new NotFoundException(String.format(ID_NOT_FOUND, userId)));
+	public void deleteUser(String username) {
+		User user = userRepository.findById(username).orElseThrow(()
+			-> new NotFoundException(String.format(ID_NOT_FOUND_MSG, username)));
 		userRepository.delete(user);
+	}
+
+	@Override
+	public void changePassword(String username, ChangePwReqDto changePwReqDto) {
+		User user = userRepository.findById(username).orElseThrow(()
+			-> new NotFoundException(String.format(ID_NOT_FOUND_MSG, username)));
+		System.out.println("changePwReqDto = " + changePwReqDto.getOldPassword());
+		System.out.println("user = " + user.getPassword());
+		if (!bCryptPasswordEncoder.matches(changePwReqDto.getOldPassword(), user.getPassword())) {
+			throw new InvalidClientArgumentException(OLD_PASSWORD_ERROR_MSG);
+		}
+		if (!changePwReqDto.getNewPassword().equals(changePwReqDto.getConfirmPassword())) {
+			throw new InvalidClientArgumentException(CONFIRM_PASSWORD_ERROR_MSG);
+		}
+		user.setPassword(bCryptPasswordEncoder.encode(changePwReqDto.getNewPassword()));
+	}
+
+	@Override
+	public void changeEmail(String before, String newEmail) {
+		//TODO: 이메일 변경 로직 구현
+	}
+
+	@Override
+	public void emailVerification(User user, String code) {
+		//TODO: 이메일 인증 로직 구현
 	}
 
 	@Override

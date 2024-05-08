@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -17,6 +16,7 @@ import org.mockito.Mock;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
+import com.rmf.apiserverjava.dto.users.ChangePwReqDto;
 import com.rmf.apiserverjava.dto.users.CreateUserReqDto;
 import com.rmf.apiserverjava.dto.users.UserQueryRequestDto;
 import com.rmf.apiserverjava.entity.users.User;
@@ -52,7 +52,7 @@ class UserServiceImplUnitTest {
 		void success() {
 			// Arrange
 			User user = User.builder().build();
-			when(userQueryRepository.findAllUserByQuery(any()))
+			when(userQueryRepository.findAllUserByQuery(any(), any(), any()))
 				.thenReturn(List.of(user));
 
 			UserQueryRequestDto userQueryRequestDto
@@ -69,7 +69,7 @@ class UserServiceImplUnitTest {
 		@DisplayName("유저가 존재하지 않을 경우 빈 리스트를 반환한다.")
 		void noUser() {
 			// Arrange
-			when(userQueryRepository.findAllUserByQuery(any()))
+			when(userQueryRepository.findAllUserByQuery(any(), any(), any()))
 				.thenReturn(new ArrayList<>());
 
 			UserQueryRequestDto userQueryRequestDto
@@ -84,6 +84,42 @@ class UserServiceImplUnitTest {
 	}
 
 	@Nested
+	@DisplayName("getUser")
+	class GetUser {
+
+		@Test
+		@DisplayName("존재하는 유저일 경우 유저를 반환한다.")
+		void success() {
+			// Arrange
+			String userId = "test";
+			User user = User.builder().build();
+			when(userRepository.findById(eq(userId)))
+				.thenReturn(Optional.of(user));
+
+			// Act
+			Optional<User> optionalUser = userServiceImpl.getUser(userId);
+
+			// Assert
+			assertThat(optionalUser).isPresent();
+		}
+
+		@Test
+		@DisplayName("존재하지 않는 유저일 경우 빈 Optional을 반환한다.")
+		void noUser() {
+			// Arrange
+			String userId = "test";
+			when(userRepository.findById(eq(userId)))
+				.thenReturn(Optional.empty());
+
+			// Act
+			Optional<User> optionalUser = userServiceImpl.getUser(userId);
+
+			// Assert
+			assertThat(optionalUser).isEmpty();
+		}
+	}
+
+	@Nested
 	@DisplayName("createUser")
 	class CreateUser {
 
@@ -92,7 +128,7 @@ class UserServiceImplUnitTest {
 		void success() {
 			// Arrange
 			CreateUserReqDto createUserReqDto = CreateUserReqDto.builder()
-				.id("test")
+				.username("test")
 				.email("email")
 				.build();
 			when(bCryptPasswordEncoder.encode(any()))
@@ -103,7 +139,7 @@ class UserServiceImplUnitTest {
 				.thenReturn(false);
 			when(userRepository.save(any()))
 				.thenReturn(User.builder()
-					.username(createUserReqDto.getId())
+					.username(createUserReqDto.getUsername())
 					.password("password")
 					.build());
 			// Act
@@ -119,7 +155,7 @@ class UserServiceImplUnitTest {
 		void alreadyExistsId() {
 			// Arrange
 			CreateUserReqDto createUserReqDto = CreateUserReqDto.builder()
-				.id("test")
+				.username("test")
 				.email("email")
 				.build();
 			when(userRepository.existsById(any()))
@@ -136,7 +172,7 @@ class UserServiceImplUnitTest {
 		void alreadyExistsEmail() {
 			// Arrange
 			CreateUserReqDto createUserReqDto = CreateUserReqDto.builder()
-				.id("test")
+				.username("test")
 				.email("email")
 				.build();
 			when(userRepository.existsById(any()))
@@ -179,6 +215,95 @@ class UserServiceImplUnitTest {
 			// Act & Assert
 			assertThrows(NotFoundException.class, () -> {
 				userServiceImpl.deleteUser(userId);
+			});
+		}
+	}
+
+	@Nested
+	@DisplayName("changePassword")
+	class ChangePassword {
+
+		@Test
+		@DisplayName("비밀번호 변경에 성공한다.")
+		void success() {
+			// Arrange
+			String username = "test";
+			String oldPassword = "old";
+			String newPassword = "new";
+			String confirmPassword = "new";
+			ChangePwReqDto changePwReqDto = mock(ChangePwReqDto.class);
+			when(changePwReqDto.getOldPassword()).thenReturn(oldPassword);
+			when(changePwReqDto.getNewPassword()).thenReturn(newPassword);
+			when(changePwReqDto.getConfirmPassword()).thenReturn(confirmPassword);
+			User userReturn = mock(User.class);
+			when(bCryptPasswordEncoder.matches(any(), any())).thenReturn(true);
+			when(bCryptPasswordEncoder.encode(any())).thenReturn("encoded");
+			when(userReturn.getPassword()).thenReturn("old");
+			when(userReturn.getPassword()).thenReturn("encoded");
+			when(userRepository.findById(eq(username)))
+				.thenReturn(Optional.of(userReturn));
+			// Act & Assert
+			userServiceImpl.changePassword(username, changePwReqDto);
+
+		}
+
+		@Test
+		@DisplayName("존재하지 않는 유저일 경우 예외를 던진다.")
+		void noUser() {
+			// Arrange
+			String userId = "test";
+			ChangePwReqDto changePwReqDto = ChangePwReqDto.builder()
+				.oldPassword("old")
+				.newPassword("new")
+				.confirmPassword("new")
+				.build();
+			when(userRepository.findById(eq(userId)))
+				.thenReturn(Optional.empty());
+			// Act & Assert
+			assertThrows(NotFoundException.class, () -> {
+				userServiceImpl.changePassword(userId, changePwReqDto);
+			});
+		}
+
+		@Test
+		@DisplayName("기존 비밀번호가 일치하지 않을 경우 예외를 던진다.")
+		void notMatchOldPassword() {
+			// Arrange
+			String userId = "test";
+			ChangePwReqDto changePwReqDto = ChangePwReqDto.builder()
+				.oldPassword("old")
+				.newPassword("new")
+				.confirmPassword("new")
+				.build();
+			User user = User.builder()
+				.password("notMatch")
+				.build();
+			when(userRepository.findById(eq(userId)))
+				.thenReturn(Optional.of(user));
+			// Act & Assert
+			assertThrows(IllegalArgumentException.class, () -> {
+				userServiceImpl.changePassword(userId, changePwReqDto);
+			});
+		}
+
+		@Test
+		@DisplayName("새로운 비밀번호와 확인 비밀번호가 일치하지 않을 경우 예외를 던진다.")
+		void notMatchConfirmPassword() {
+			// Arrange
+			String userId = "test";
+			ChangePwReqDto changePwReqDto = ChangePwReqDto.builder()
+				.oldPassword("old")
+				.newPassword("new")
+				.confirmPassword("notMatch")
+				.build();
+			User user = User.builder()
+				.password("old")
+				.build();
+			when(userRepository.findById(eq(userId)))
+				.thenReturn(Optional.of(user));
+			// Act & Assert
+			assertThrows(IllegalArgumentException.class, () -> {
+				userServiceImpl.changePassword(userId, changePwReqDto);
 			});
 		}
 	}

@@ -1,5 +1,6 @@
 package com.rmf.apiserverjava.controller.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,8 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.rmf.apiserverjava.controller.AdminController;
 import com.rmf.apiserverjava.dto.users.CreateUserReqDto;
 import com.rmf.apiserverjava.dto.users.UserQueryRequestDto;
-import com.rmf.apiserverjava.dto.users.UserRepDto;
+import com.rmf.apiserverjava.dto.users.UserResponseDto;
 import com.rmf.apiserverjava.entity.users.User;
+import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvice;
 import com.rmf.apiserverjava.service.UserService;
 
@@ -27,8 +29,10 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Admin")
 @Controller
 @RestController
 @RequestMapping("/admin")
@@ -36,21 +40,39 @@ import lombok.RequiredArgsConstructor;
 public class AdminControllerImpl implements AdminController {
 
 	private final UserService userService;
+	private static final String USER_NOT_FOUND_MSG = "User %s not found";
 
 	@Override
-	@Operation(summary = "Get User list", description = "유저 목록을 조회합니다.")
+	@Operation(summary = "Get User list", description = "유저 이름의 목록을 조회합니다.")
 	@ApiResponses({
-		@ApiResponse(responseCode = "200", description = "유저 목록 조회 성공"),
+		@ApiResponse(responseCode = "200", description = "유저 이름 목록 조회 성공"),
 	})
 	@GetMapping("/users")
-	public List<UserRepDto> getAllUsers(UserQueryRequestDto userQueryRequestDto,
-		@RequestParam(name = "order_by", required = false) String orderBy) {
+	public List<String> getAllUsers(UserQueryRequestDto userQueryRequestDto,
+		@RequestParam(name = "is_admin", required = false) Boolean isAdmin,
+		@RequestParam(name = "order_by", required = false) String orderBy
+	) {
+		userQueryRequestDto.setIsAdmin(isAdmin);
 		userQueryRequestDto.setOrderBy(orderBy);
 		List<User> allUsers = userService.getAllUsers(userQueryRequestDto);
-		List<UserRepDto> userRepDtoList = allUsers.stream()
-			.map(UserRepDto.MapStruct.INSTANCE::toDto)
+		List<String> usernameList = allUsers.stream()
+			.map(User::getUsername)
 			.collect(Collectors.toList());
-		return userRepDtoList;
+		return usernameList;
+	}
+
+	@Override
+	@Operation(summary = "Get User", description = "유저 아이디로 유저 데이터를 조회합니다.")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "유저 조회 성공"),
+		@ApiResponse(responseCode = "404", description = "존재하지 않는 유저",
+			content = @Content(schema = @Schema(implementation = GlobalExceptionHandlerAdvice.ErrorResponse.class)))
+	})
+	@GetMapping("/users/{username}")
+	public UserResponseDto getUser(@PathVariable String username) {
+		User user = userService.getUser(username)
+			.orElseThrow(() -> new NotFoundException(String.format(USER_NOT_FOUND_MSG, username)));
+		return UserResponseDto.MapStruct.INSTANCE.toDto(user);
 	}
 
 	@Override
@@ -61,8 +83,9 @@ public class AdminControllerImpl implements AdminController {
 			content = @Content(schema = @Schema(implementation = GlobalExceptionHandlerAdvice.ErrorResponse.class)))
 	})
 	@PostMapping("/users")
-	public ResponseEntity<User> createUser(@RequestBody CreateUserReqDto createUserReqDto) {
-		return ResponseEntity.created(null).body(userService.createUser(createUserReqDto));
+	public ResponseEntity<UserResponseDto> createUser(@RequestBody CreateUserReqDto createUserReqDto) {
+		User created = userService.createUser(createUserReqDto);
+		return ResponseEntity.created(null).body(UserResponseDto.MapStruct.INSTANCE.toDto(created));
 	}
 
 	@Override
@@ -72,9 +95,14 @@ public class AdminControllerImpl implements AdminController {
 		@ApiResponse(responseCode = "404", description = "존재하지 않는 유저",
 			content = @Content(schema = @Schema(implementation = GlobalExceptionHandlerAdvice.ErrorResponse.class)))
 	})
-	@DeleteMapping("/users/{userId}")
-	public ResponseEntity<Void> deleteUser(@PathVariable String userId) {
-		userService.deleteUser(userId);
+	@DeleteMapping("/users/{username}")
+	public ResponseEntity<Void> deleteUser(@PathVariable String username) {
+		userService.deleteUser(username);
 		return ResponseEntity.noContent().build();
+	}
+
+	@GetMapping("/roles")
+	public List<String> getUserRoles() {
+		return new ArrayList<>();
 	}
 }

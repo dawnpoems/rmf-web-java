@@ -12,7 +12,7 @@ public class CreateUserReqDto {
 
 	@NotNull
 	@NotEmpty
-	private String id;
+	private String username;
 
 	@NotNull
 	@NotEmpty
@@ -23,8 +23,8 @@ public class CreateUserReqDto {
 	private boolean isAdmin;
 
 	@Builder
-	public CreateUserReqDto(String id, String email, boolean isAdmin) {
-		this.id = id;
+	public CreateUserReqDto(String username, String email, boolean isAdmin) {
+		this.username = username;
 		this.email = email;
 		this.isAdmin = isAdmin;
 	}

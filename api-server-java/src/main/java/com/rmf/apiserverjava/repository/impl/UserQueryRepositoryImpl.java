@@ -7,7 +7,6 @@ import java.util.Map;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.querydsl.core.types.Order;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -31,9 +30,19 @@ public class UserQueryRepositoryImpl implements UserQueryRepository {
 	QUser qUser = QUser.user;
 
 	@Override
-	public List<User> findAllUserByQuery(PaginationDto paginationDto) {
+	public List<User> findAllUserByQuery(String usernameStart, Boolean isAdmin, PaginationDto paginationDto) {
 		JPAQuery<User> query = qf.selectFrom(qUser);
 
+		if (usernameStart != null) {
+			query.where(qUser.username.startsWith(usernameStart));
+		}
+		if (isAdmin != null) {
+			if (isAdmin == true) {
+				query.where(qUser.isAdmin.eq(true));
+			} else {
+				query.where(qUser.isAdmin.eq(false));
+			}
+		}
 		if (paginationDto.getLimit() != null && paginationDto.getLimit() > 0) {
 			query.limit(paginationDto.getLimit());
 		}

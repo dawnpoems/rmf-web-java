@@ -6,14 +6,17 @@ import org.springframework.http.ResponseEntity;
 
 import com.rmf.apiserverjava.dto.users.CreateUserReqDto;
 import com.rmf.apiserverjava.dto.users.UserQueryRequestDto;
-import com.rmf.apiserverjava.dto.users.UserRepDto;
-import com.rmf.apiserverjava.entity.users.User;
+import com.rmf.apiserverjava.dto.users.UserResponseDto;
 
 public interface AdminController {
 
-	public List<UserRepDto> getAllUsers(UserQueryRequestDto userQueryRequestDto, String orderBy);
+	List<String> getAllUsers(UserQueryRequestDto userQueryRequestDto, Boolean isAdmin, String orderBy);
 
-	public ResponseEntity<User> createUser(CreateUserReqDto createUserReqDto);
+	UserResponseDto getUser(String username);
 
-	public ResponseEntity<Void> deleteUser(String userId);
+	ResponseEntity<UserResponseDto> createUser(CreateUserReqDto createUserReqDto);
+
+	ResponseEntity<Void> deleteUser(String username);
+
+	List<String> getUserRoles();
 }

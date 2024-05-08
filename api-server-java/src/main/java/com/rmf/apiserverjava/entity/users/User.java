@@ -36,6 +36,10 @@ public class User {
 	@JoinColumn(name = "email_id", nullable = false, columnDefinition = "INTEGER")
 	private Email email;
 
+	public void setPassword(String password) {
+		this.password = password;
+	}
+
 	@Builder
 	public User(String username, String password, boolean isAdmin, Email email) {
 		this.username = username;
