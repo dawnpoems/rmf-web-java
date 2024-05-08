@@ -1,5 +1,7 @@
 package com.rmf.apiserverjava.config;
 
+import static com.rmf.apiserverjava.global.constant.ProfileConstant.*;
+
 import java.util.List;
 
 import org.springframework.context.annotation.Configuration;
@@ -19,7 +21,7 @@ import lombok.RequiredArgsConstructor;
  *	자체 정의한 Resolver를 등록하는 Config 클래스
  * </p>
  */
-@Profile("main")
+@Profile({MAIN, TEST_WITH_SECURITY})
 @Configuration
 @RequiredArgsConstructor
 public class ResolverConfig implements WebMvcConfigurer {

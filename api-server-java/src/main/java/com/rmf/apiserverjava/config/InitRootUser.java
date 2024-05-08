@@ -1,5 +1,7 @@
 package com.rmf.apiserverjava.config;
 
+import static com.rmf.apiserverjava.global.constant.ProfileConstant.*;
+
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -13,7 +15,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 
-@Profile("main")
+@Profile(MAIN)
 @Component
 @RequiredArgsConstructor
 public class InitRootUser {

@@ -8,6 +8,8 @@ package com.rmf.apiserverjava.config;
  * </p>
  */
 
+import static com.rmf.apiserverjava.global.constant.ProfileConstant.*;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -16,7 +18,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
-@Profile("test")
+@Profile(TEST_WITHOUT_SECURITY)
 @EnableWebSecurity
 @Configuration
 public class SecurityDisabledTestConfig {

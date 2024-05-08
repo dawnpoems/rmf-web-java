@@ -1,5 +1,6 @@
 package com.rmf.apiserverjava.repository.impl;
 
+import static com.rmf.apiserverjava.global.constant.ProfileConstant.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
@@ -29,6 +31,7 @@ import jakarta.persistence.EntityManager;
 @UnitTest
 @Transactional
 @SpringBootTest
+@ActiveProfiles(TEST_WITHOUT_SECURITY)
 class TaskStateQueryRepositoryImplUnitTest {
 
 	@Autowired

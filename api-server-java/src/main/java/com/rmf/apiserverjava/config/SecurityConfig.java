@@ -1,5 +1,7 @@
 package com.rmf.apiserverjava.config;
 
+import static com.rmf.apiserverjava.global.constant.ProfileConstant.*;
+
 import java.util.Arrays;
 
 import org.springframework.context.annotation.Bean;
@@ -16,6 +18,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.rmf.apiserverjava.global.constant.ProfileConstant;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.security.JwtFilter;
 import com.rmf.apiserverjava.security.LoginFilter;
@@ -34,7 +37,7 @@ import lombok.RequiredArgsConstructor;
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
-@Profile(value = {"main"})
+@Profile(value = {MAIN, TEST_WITH_SECURITY})
 public class SecurityConfig {
 
 	private final AuthenticationConfiguration authenticationConfiguration;

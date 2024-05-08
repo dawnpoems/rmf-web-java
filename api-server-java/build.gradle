@@ -138,6 +138,7 @@ def jacocoExcludes = [
         '*.websocket.*',
         '*security.*',
         '*.annotation.*',
+        '*.constant.*'
 ] + QDomains + enums
 
 //커버리지 리포트 생성

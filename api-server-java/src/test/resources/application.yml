@@ -1,9 +1,9 @@
 # Server
+spring.config.activate.on-profile: testWithoutSecurity, testWithSecurity
+
 server:
   port: 8080
 spring:
-  profiles:
-    active: test
   datasource:
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
     url: jdbc:tc:postgresql:12:///testdb?reWriteBatchedInserts=true&TC_INITSCRIPT=schema.sql
