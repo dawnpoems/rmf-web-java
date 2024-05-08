@@ -21,7 +21,6 @@ import com.rmf.apiserverjava.entity.tasks.TaskEventLogPhasesEventsLog;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLogPhasesLog;
 import com.rmf.apiserverjava.entity.tasks.TaskRequest;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
-import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.global.parser.LogBetweenParser;
 import com.rmf.apiserverjava.repository.TaskEventLogLogRepository;
 import com.rmf.apiserverjava.repository.TaskEventLogPhasesEventsLogRepository;
@@ -42,7 +41,6 @@ import com.rmf.apiserverjava.rxjava.eventbus.TaskEvents;
 import com.rmf.apiserverjava.service.TaskService;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * TaskService 인터페이스를 구현한다.
@@ -53,8 +51,6 @@ public class TaskServiceImpl implements TaskService {
 	public static final String ACK_TASK = "Task completion acknowledged by %s";
 	public static final String NEW_PHASE_SEQ = "0";
 	public static final String TASK_COMPLETE_LOG_MSG = "Task complete";
-	public static final String TASK_STATE_NOT_FOUND = "Task state not found";
-	public static final String TASK_EVENT_LOG_NOT_FOUND = "Task event log not found";
 
 	private final TaskRequestRepository taskRequestRepository;
 	private final TaskStateRepository taskStateRepository;
@@ -326,18 +322,28 @@ public class TaskServiceImpl implements TaskService {
 	@Override
 	@Transactional
 	public void saveLogAcknowledgedTaskCompletion(String taskId, String acknowledgedBy, long ackTimeMills) {
-		TaskEventLog taskLog = logRepository.findByIdFetchPhases(taskId)
-			.orElseThrow(() -> new BusinessException(TASK_EVENT_LOG_NOT_FOUND));
-		TaskState taskState = taskStateRepository.findById(taskId)
-			.orElseThrow(() -> new BusinessException(TASK_STATE_NOT_FOUND));
+		Optional<TaskEventLog> taskLog = logRepository.findByIdFetchPhases(taskId);
+		Optional<TaskState> taskState = taskStateRepository.findById(taskId);
 
-		String nextPhaseId = String.valueOf(taskLog.getPhases().size());
-		TaskEventLogPhases newPhase = createLogPhasesWithoutRelationMapping(taskLog, nextPhaseId);
-		TaskEventLogPhasesEvents newPhaseEvent = createLogPhasesEventsWithoutRelationMapping(newPhase);
-		createLogPhasesEventsLogWithoutRelationMapping(newPhaseEvent, ackTimeMills, acknowledgedBy);
+		String nextPhaseId;
+		if (taskLog.isPresent()) {
+			nextPhaseId = String.valueOf(taskLog.get().getPhases().size());
+		} else if (taskState.isPresent()) {
+			nextPhaseId = String.valueOf(taskState.get().getData().getPhases().size());
+		} else {
+			return;
+		}
 
-		insertNewPhaseInTaskState(taskState, nextPhaseId);
-		taskEvents.getTaskStatesEvent().onNext(taskState.getData());
+		if (taskLog.isPresent()) {
+			TaskEventLogPhases newPhase = createLogPhasesWithoutRelationMapping(taskLog.get(), nextPhaseId);
+			TaskEventLogPhasesEvents newPhaseEvent = createLogPhasesEventsWithoutRelationMapping(newPhase);
+			createLogPhasesEventsLogWithoutRelationMapping(newPhaseEvent, ackTimeMills, acknowledgedBy);
+		}
+
+		if (taskState.isPresent()) {
+			insertNewPhaseInTaskState(taskState.get(), nextPhaseId);
+			taskEvents.getTaskStatesEvent().onNext(taskState.get().getData());
+		}
 	}
 
 	/**

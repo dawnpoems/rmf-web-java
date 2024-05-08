@@ -20,6 +20,7 @@ import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
+import com.rmf.apiserverjava.repository.TaskEventLogRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
 import jakarta.persistence.EntityManager;
@@ -36,6 +37,9 @@ public class AlertIntegrationTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Autowired
+	private TaskEventLogRepository taskEventLogRepository;
 
 	@Nested
 	@DisplayName("GET /alerts")
@@ -234,7 +238,6 @@ public class AlertIntegrationTest {
 			assertThat(response.getAcknowledgedBy()).isEqualTo(username);
 		}
 
-
 		@Test
 		@DisplayName("ID가 일치하는 알림 및 TaskState, TaskEventLog가 존재하고 인지되지 않았을 경우 acknowledge 이벤트를 수행한다.")
 		void acknowledgeEventSuccess() throws Exception {
@@ -265,7 +268,7 @@ public class AlertIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("ID가 일치하는 TaskState가 존재하지 않을 경우 500에러가 발생한다.")
+		@DisplayName("ID가 일치하는 TaskState가 존재하고 TaskLog가 존재하지 않을 경우 TaskState만 변경된다.")
 		void taskStateNotExist() throws Exception {
 			//Arrange
 			String existId = "existId";
@@ -277,16 +280,18 @@ public class AlertIntegrationTest {
 			em.persist(alert);
 			em.persist(taskState);
 			em.flush();
-			em.clear();
+			// em.clear();
 
 			//Act
-			//Assert
 			mockMvc.perform(post("/alerts/" + existId))
-				.andExpect(status().is5xxServerError());
+				.andExpect(status().isOk());
+
+			//Assert
+			assertThat(taskState.getData().getPhases().size()).isEqualTo(1);
 		}
 
 		@Test
-		@DisplayName("ID가 일치하는 TaskEventLog가 존재하지 않을 경우 500에러가 발생한다.")
+		@DisplayName("ID가 일치하는 TaskLog가 존재하고 TaskState가 존재하지 않을 경우 TaskLog만 변경된다.")
 		void taskEventLogNotExist() throws Exception {
 			//Arrange
 			String existId = "existId";
@@ -301,9 +306,14 @@ public class AlertIntegrationTest {
 			em.clear();
 
 			//Act
-			//Assert
 			mockMvc.perform(post("/alerts/" + existId))
-				.andExpect(status().is5xxServerError());
+				.andExpect(status().isOk());
+			em.flush();
+			em.clear();
+
+			//Assert
+			taskEventLog = taskEventLogRepository.findById(existId).get();
+			assertThat(taskEventLog.getPhases().size()).isEqualTo(1);
 		}
 	}
 }

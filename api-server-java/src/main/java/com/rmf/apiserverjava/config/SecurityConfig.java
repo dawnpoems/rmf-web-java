@@ -52,7 +52,7 @@ public class SecurityConfig {
 	@Bean
 	public CorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration configuration = new CorsConfiguration();
-		configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000"));
+		configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000", "http://localhost:8090"));
 		configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 		configuration.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
 		configuration.setAllowCredentials(true);
@@ -91,6 +91,10 @@ public class SecurityConfig {
 				.requestMatchers("_internal").permitAll() // TODO: 통합 이후 Admin 권한으로 변경
 				.requestMatchers("/swagger-ui/**", "/swagger-ui**", "/v3/api-docs/**", "/v3/api-docs**",
 					"/api-docs", "/api-docs/swagger-config").permitAll()
+				.requestMatchers("/mock/dummy").permitAll() // TODO: 통합 이후 Admin 권한으로 변경
+				.requestMatchers("/error**").permitAll()
+				.requestMatchers("/error/**").permitAll()
+				.requestMatchers("/mock/image/**").permitAll()
 				.anyRequest().authenticated());
 
 		return http.build();
