@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.rmf.apiserverjava.controller.ScheduledTaskController;
+import com.rmf.apiserverjava.dto.jwt.JwtUserInfoDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskRequestDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.ScheduledTaskPaginationDto;
@@ -28,17 +29,21 @@ import com.rmf.apiserverjava.dto.scheduledtasks.UpdateScheduledTaskDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.UpdateScheduledTaskRequestDto;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
 import com.rmf.apiserverjava.entity.users.User;
+import com.rmf.apiserverjava.global.annotation.jwt.JwtUserInfo;
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.global.exception.custom.DateTimeParseException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.service.ScheduledTaskService;
+import com.rmf.apiserverjava.service.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -63,6 +68,8 @@ public class ScheduledTaskControllerImpl implements ScheduledTaskController {
 	public static final String INVALID_ISO_FORMAT = "올바른 ISO-8601 날짜 형식이 아닙니다: ";
 
 	private final ScheduledTaskService scheduledTaskService;
+
+	private final UserService userService;
 
 	@Override
 	@Operation(summary = "Get ScheduledTasks", description = "ScheduledTasks 전체 조회를 요청합니다.")
@@ -89,10 +96,12 @@ public class ScheduledTaskControllerImpl implements ScheduledTaskController {
 	})
 	@PostMapping
 	public ResponseEntity<ScheduledTaskResponseDto> postScheduledTask(
+		@Parameter(hidden = true) @JwtUserInfo JwtUserInfoDto jwtUserInfoDto,
 		@RequestBody CreateScheduledTaskRequestDto createScheduledTaskRequestDto) {
 		CreateScheduledTaskDto createScheduledTaskDto = CreateScheduledTaskDto.MapStruct.INSTANCE
 			.toDto(createScheduledTaskRequestDto);
-		User user = User.builder().username("stub").isAdmin(true).build();    // TODO: 쿠키에서 사용자 정보 추출
+		User user = userService.getUser(jwtUserInfoDto.getUsername())
+			.orElseThrow(() -> new NotFoundException("User not found"));
 		ScheduledTask scheduledTask = scheduledTaskService.postScheduledTask(createScheduledTaskDto, user)
 			.orElseThrow(() -> new BusinessException(CREATE_SCHEDULED_FAILED));
 		return ResponseEntity.ok(ScheduledTaskResponseDto.MapStruct.INSTANCE.toDto(scheduledTask));
@@ -135,8 +144,9 @@ public class ScheduledTaskControllerImpl implements ScheduledTaskController {
 			content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
 	})
 	@PostMapping("/{task_id}/update")
-	public ResponseEntity<ScheduledTaskResponseDto> updateScheduledTask(@PathVariable("task_id") int scheduledTaskId,
-		@RequestParam("except_date") String exceptDate,
+	public ResponseEntity<ScheduledTaskResponseDto> updateScheduledTask(
+		@PathVariable("task_id") int scheduledTaskId,
+		@RequestParam("except_date") @Nullable String exceptDate,
 		@RequestBody UpdateScheduledTaskRequestDto updateScheduledTaskRequestDto) {
 		if (isNotIsoFormat(exceptDate)) {
 			throw new DateTimeParseException(INVALID_ISO_FORMAT + exceptDate);

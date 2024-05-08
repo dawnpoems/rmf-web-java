@@ -94,8 +94,8 @@ public class ScheduledTask {
 		this.schedules = schedules;
 	}
 
-	public void addExceptDate(String exceptDate) {
-		if (this.exceptDates == null) {
+	public void addOrResetExceptDates(String exceptDate) {
+		if (this.exceptDates == null || exceptDate == null) {
 			this.exceptDates = new ArrayList<>();
 		}
 		exceptDates.add(exceptDate);

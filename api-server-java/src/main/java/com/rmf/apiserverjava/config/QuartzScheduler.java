@@ -1,15 +1,18 @@
 package com.rmf.apiserverjava.config;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.quartz.SchedulerException;
 import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.stereotype.Component;
 
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
+import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.repository.ScheduledTaskRepository;
 import com.rmf.apiserverjava.service.QuartzService;
+import com.rmf.apiserverjava.service.UserService;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -38,6 +41,8 @@ public class QuartzScheduler {
 
 	private final QuartzService quartzService;
 
+	private final UserService userService;
+
 	/**
 	 * QuartzScheduler Constructor
 	 *
@@ -46,10 +51,11 @@ public class QuartzScheduler {
 	 * </p>
 	 */
 	public QuartzScheduler(ScheduledTaskRepository scheduledTaskRepository, QuartzService quartzService,
-		SchedulerFactoryBean schedulerFactoryBean) {
+		SchedulerFactoryBean schedulerFactoryBean, UserService userService) {
 		this.scheduledTaskRepository = scheduledTaskRepository;
 		this.quartzService = quartzService;
 		this.schedulerFactoryBean = schedulerFactoryBean;
+		this.userService = userService;
 		try {
 			schedulerFactoryBean.getScheduler().start();
 		} catch (Exception e) {
@@ -71,7 +77,11 @@ public class QuartzScheduler {
 			List<ScheduledTask> scheduledTasks = scheduledTaskRepository.findAll();
 			log.info("ScheduledTask: {}", scheduledTasks.size());
 			for (ScheduledTask scheduledTask : scheduledTasks) {
-				// TODO: User 검증 로직 추가
+				Optional<User> user = userService.getUser(scheduledTask.getCreatedBy());
+				if (user.isEmpty()) {
+					log.error("User Not Found: ScheduledTask Id: {}", scheduledTask.getId());
+					continue;
+				}
 				quartzService.scheduleTask(scheduledTask);
 				scheduledCount++;
 			}

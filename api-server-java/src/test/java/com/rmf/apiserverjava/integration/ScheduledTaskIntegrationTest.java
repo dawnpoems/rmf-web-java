@@ -12,9 +12,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -27,10 +30,12 @@ import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.scheduling.quartz.SchedulerFactoryBean;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
+import com.rmf.apiserverjava.config.annotation.IntegrationTestWithSecurity;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskRequestDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.ScheduledTaskResponseDto;
@@ -39,14 +44,17 @@ import com.rmf.apiserverjava.dto.scheduledtasks.UpdateScheduledTaskRequestDto;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule.Period;
+import com.rmf.apiserverjava.entity.users.Email;
+import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.utils.ObjectMapperUtils;
 import com.rmf.apiserverjava.jobs.ScheduledTaskJob;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.service.QuartzService;
 
 import jakarta.persistence.EntityManager;
+import jakarta.servlet.http.Cookie;
 
-@IntegrationTest
+@IntegrationTestWithSecurity
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Transactional
@@ -61,11 +69,46 @@ public class ScheduledTaskIntegrationTest {
 	QuartzService quartzService;
 
 	@Autowired
+	BCryptPasswordEncoder bCryptPasswordEncoder;
+
+	@Autowired
 	private MockMvc mockMvc;
 
+	private List<Cookie> cookies;
+
+	private static final String TEST_USERNAME = "user1";
+
+	private static final String TEST_PASSWORD = "1234";
+
 	@BeforeAll
-	void setUp() throws SchedulerException {
+	void setUp() throws Exception {
 		schedulerFactoryBean.getScheduler().start();
+	}
+
+	@BeforeEach
+	void setUpEach() throws Exception {
+		Email email = Email.builder().email("email").isVerified(true).build();
+		User user = com.rmf.apiserverjava.entity.users.User.builder()
+			.username(TEST_USERNAME)
+			.email(email)
+			.password(bCryptPasswordEncoder.encode(TEST_PASSWORD))
+			.build();
+		em.persist(email);
+		em.persist(user);
+		em.flush();
+		em.clear();
+
+		List<String> cookieHeaders = mockMvc.perform(post("/login")
+				.contentType("application/x-www-form-urlencoded")
+				.content("username=" + TEST_USERNAME + "&password=" + TEST_PASSWORD))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse().getHeaders("Set-Cookie");
+		cookies = cookieHeaders.stream().map(header -> {
+			String[] cookieParts = header.split(";");
+			String[] nameAndValue = cookieParts[0].split("=");
+			return nameAndValue.length < 2 ? null : new Cookie(nameAndValue[0], nameAndValue[1]);
+		}).filter(Objects::nonNull).toList();
 	}
 
 	@AfterAll
@@ -110,6 +153,7 @@ public class ScheduledTaskIntegrationTest {
 			String untilAfter = "2024-04-21T14:59:59.999Z";
 			String res = mockMvc.perform(
 					get("/scheduled_tasks").queryParam("start_before", startBefore)
+						.cookie(cookies.toArray(new Cookie[0]))
 						.queryParam("until_after", untilAfter))
 				.andExpect(status().isOk())
 				.andReturn()
@@ -132,6 +176,7 @@ public class ScheduledTaskIntegrationTest {
 			String untilAfter = "2024-04-21T14:59:59.999Z";
 			String res = mockMvc.perform(
 					get("/scheduled_tasks").queryParam("start_before", startBefore)
+						.cookie(cookies.toArray(new Cookie[0]))
 						.queryParam("until_after", untilAfter))
 				.andExpect(status().isOk())
 				.andReturn()
@@ -179,6 +224,7 @@ public class ScheduledTaskIntegrationTest {
 			String untilAfter = "2024-04-21T14:59:59.999Z";
 			int limit = 3;
 			String res = mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("start_before", startBefore)
 					.queryParam("until_after", untilAfter)
 					.queryParam("limit", String.valueOf(limit)))
@@ -230,6 +276,7 @@ public class ScheduledTaskIntegrationTest {
 			String untilAfter = "2024-04-21T14:59:59.999Z";
 			int limit = 3;
 			String res = mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("start_before", startBefore)
 					.queryParam("until_after", untilAfter)
 					.queryParam("limit", String.valueOf(limit))
@@ -282,6 +329,7 @@ public class ScheduledTaskIntegrationTest {
 			int limit = 3;
 			String orderBy = "id";
 			String res = mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("start_before", startBefore)
 					.queryParam("until_after", untilAfter)
 					.queryParam("limit", String.valueOf(limit))
@@ -337,6 +385,7 @@ public class ScheduledTaskIntegrationTest {
 			int limit = 3;
 			String orderBy = "-id";
 			String res = mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("start_before", startBefore)
 					.queryParam("until_after", untilAfter)
 					.queryParam("limit", String.valueOf(limit))
@@ -393,6 +442,7 @@ public class ScheduledTaskIntegrationTest {
 			int offset = 3;
 			String orderBy = "id";
 			String res = mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("start_before", startBefore)
 					.queryParam("until_after", untilAfter)
 					.queryParam("limit", String.valueOf(limit))
@@ -444,10 +494,13 @@ public class ScheduledTaskIntegrationTest {
 				.taskRequest(taskRequest)
 				.build();
 			String content = ObjectMapperUtils.MAPPER.writeValueAsString(createScheduledTaskDto);
+
 			// Act
 			String res = mockMvc.perform(post("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.content(content)
-					.contentType("application/json"))
+					.contentType("application/json")
+					.cookie(cookies.toArray(new Cookie[0])))
 				.andExpect(status().isOk())
 				.andReturn()
 				.getResponse()
@@ -500,7 +553,8 @@ public class ScheduledTaskIntegrationTest {
 			em.clear();
 
 			// Act
-			String res = mockMvc.perform(get("/scheduled_tasks/" + scheduledTask.getId()))
+			String res = mockMvc.perform(get("/scheduled_tasks/" + scheduledTask.getId())
+					.cookie(cookies.toArray(new Cookie[0])))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			ScheduledTaskResponseDto response = ObjectMapperUtils.MAPPER.readValue(
 				res, ScheduledTaskResponseDto.class);
@@ -521,7 +575,9 @@ public class ScheduledTaskIntegrationTest {
 			// Arrange
 			// Act
 			// Assert
-			mockMvc.perform(get("/scheduled_tasks/" + 1)).andExpect(status().isNotFound());
+			mockMvc.perform(get("/scheduled_tasks/" + 1)
+					.cookie(cookies.toArray(new Cookie[0])))
+				.andExpect(status().isNotFound());
 		}
 	}
 
@@ -559,7 +615,8 @@ public class ScheduledTaskIntegrationTest {
 			em.clear();
 
 			// Act
-			String res = mockMvc.perform(delete("/scheduled_tasks/" + scheduledTask.getId()))
+			String res = mockMvc.perform(delete("/scheduled_tasks/" + scheduledTask.getId())
+					.cookie(cookies.toArray(new Cookie[0])))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 
 			// Assert
@@ -572,7 +629,9 @@ public class ScheduledTaskIntegrationTest {
 			// Arrange
 			// Act
 			// Assert
-			mockMvc.perform(delete("/scheduled_tasks/" + 42)).andExpect(status().isNotFound());
+			mockMvc.perform(delete("/scheduled_tasks/" + 42)
+					.cookie(cookies.toArray(new Cookie[0])))
+				.andExpect(status().isNotFound());
 		}
 	}
 
@@ -634,6 +693,7 @@ public class ScheduledTaskIntegrationTest {
 			String res = mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", scheduledTask.getId()))
 					.content(content)
 					.contentType("application/json")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("except_date", date))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			ScheduledTaskResponseDto result = ObjectMapperUtils.MAPPER.readValue(
@@ -702,6 +762,7 @@ public class ScheduledTaskIntegrationTest {
 			String res = mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", scheduledTask.getId()))
 					.content(content)
 					.contentType("application/json")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("except_date", date))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			ScheduledTaskResponseDto result = ObjectMapperUtils.MAPPER.readValue(
@@ -746,6 +807,7 @@ public class ScheduledTaskIntegrationTest {
 			mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", 1))
 					.content(content)
 					.contentType("application/json")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("except_date", date))
 				.andExpect(status().isNotFound());
 		}
@@ -779,6 +841,7 @@ public class ScheduledTaskIntegrationTest {
 			mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", 1))
 					.queryParam("except_date", "invalid format")
 					.contentType("application/json")
+					.cookie(cookies.toArray(new Cookie[0]))
 					.content(content))
 				.andExpect(status().isBadRequest());
 		}
@@ -822,6 +885,7 @@ public class ScheduledTaskIntegrationTest {
 
 			// Act
 			String res = mockMvc.perform(put(String.format("/scheduled_tasks/%s/clear", scheduledTask.getId()))
+					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("event_date", date))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			Scheduler scheduler = schedulerFactoryBean.getScheduler();

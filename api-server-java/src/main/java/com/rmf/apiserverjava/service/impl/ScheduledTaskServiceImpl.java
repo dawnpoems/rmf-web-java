@@ -147,7 +147,7 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 		try {
 			quartzService.unScheduleTask(scheduledTask);
 			scheduledTask.update(newTaskRequest, newSchedules);
-			scheduledTask.addExceptDate(exceptDate);
+			scheduledTask.addOrResetExceptDates(exceptDate);
 			quartzService.scheduleTask(scheduledTask);
 			return Optional.of(scheduledTask);
 		} catch (SchedulerException e) {
@@ -172,7 +172,7 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
 		try {
 			quartzService.unScheduleTask(scheduledTask);
-			scheduledTask.addExceptDate(eventDate);
+			scheduledTask.addOrResetExceptDates(eventDate);
 			quartzService.scheduleTask(scheduledTask);
 		} catch (Exception e) {
 			throw new BusinessException(SCHEDULED_TASK_CLEAR_FAILED + e.getMessage());

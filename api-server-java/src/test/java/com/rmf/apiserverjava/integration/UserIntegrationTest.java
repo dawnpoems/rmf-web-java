@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.rmf.apiserverjava.config.annotation.IntegrationTest;
+import com.rmf.apiserverjava.config.annotation.IntegrationTestWithSecurity;
 import com.rmf.apiserverjava.dto.users.ChangePwReqDto;
 import com.rmf.apiserverjava.dto.users.UserResponseDto;
 import com.rmf.apiserverjava.entity.users.Email;
@@ -30,10 +30,9 @@ import com.rmf.apiserverjava.entity.users.User;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 
-@IntegrationTest
+@IntegrationTestWithSecurity
 @AutoConfigureMockMvc
 @Transactional
-@ActiveProfiles("main")
 public class UserIntegrationTest {
 
 	@Autowired

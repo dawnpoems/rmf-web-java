@@ -6,7 +6,6 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -41,9 +40,9 @@ public class ScheduledTaskUnitTest {
 
 			// Act
 			String exceptDate = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE);
-			scheduledTask.addExceptDate(exceptDate);
-			scheduledTask.addExceptDate(exceptDate);
-			scheduledTask.addExceptDate(exceptDate);
+			scheduledTask.addOrResetExceptDates(exceptDate);
+			scheduledTask.addOrResetExceptDates(exceptDate);
+			scheduledTask.addOrResetExceptDates(exceptDate);
 
 			// Assert
 			assertThat(scheduledTask.getExceptDates()).isNotNull();
