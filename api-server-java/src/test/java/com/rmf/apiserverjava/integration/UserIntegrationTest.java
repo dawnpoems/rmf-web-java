@@ -138,7 +138,7 @@ public class UserIntegrationTest {
 					.contentType("application/json")
 					.content(objectMapper.writeValueAsString(
 						ChangePwReqDto.builder()
-							.oldPassword(TEST_PASSWORD)
+							.currentPassword(TEST_PASSWORD)
 							.newPassword(newPassword)
 							.confirmPassword(confirmPassword).build())
 					))
@@ -177,7 +177,7 @@ public class UserIntegrationTest {
 					.contentType("application/json")
 					.content(objectMapper.writeValueAsString(
 						ChangePwReqDto.builder()
-							.oldPassword("wrongPassword")
+							.currentPassword("wrongPassword")
 							.newPassword(newPassword)
 							.confirmPassword(confirmPassword).build())
 					))
@@ -216,7 +216,7 @@ public class UserIntegrationTest {
 					.contentType("application/json")
 					.content(objectMapper.writeValueAsString(
 						ChangePwReqDto.builder()
-							.oldPassword(TEST_PASSWORD)
+							.currentPassword(TEST_PASSWORD)
 							.newPassword(newPassword)
 							.confirmPassword(confirmPassword).build())
 					))

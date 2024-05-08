@@ -131,6 +131,7 @@ def jacocoExcludes = [
         '*.SocketIoControllerImpl*',
         '*.ScheduledTaskServiceImpl*',
         '*.BuildingMapServiceImpl*',
+        '*.PermissionControllerImpl*',
         '*.DoorServiceImpl*',
         '*.DoorState*',
         '*.Health*',

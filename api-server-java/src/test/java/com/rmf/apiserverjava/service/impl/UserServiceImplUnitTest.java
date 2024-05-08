@@ -232,7 +232,7 @@ class UserServiceImplUnitTest {
 			String newPassword = "new";
 			String confirmPassword = "new";
 			ChangePwReqDto changePwReqDto = mock(ChangePwReqDto.class);
-			when(changePwReqDto.getOldPassword()).thenReturn(oldPassword);
+			when(changePwReqDto.getCurrentPassword()).thenReturn(oldPassword);
 			when(changePwReqDto.getNewPassword()).thenReturn(newPassword);
 			when(changePwReqDto.getConfirmPassword()).thenReturn(confirmPassword);
 			User userReturn = mock(User.class);
@@ -253,7 +253,7 @@ class UserServiceImplUnitTest {
 			// Arrange
 			String userId = "test";
 			ChangePwReqDto changePwReqDto = ChangePwReqDto.builder()
-				.oldPassword("old")
+				.currentPassword("old")
 				.newPassword("new")
 				.confirmPassword("new")
 				.build();
@@ -271,7 +271,7 @@ class UserServiceImplUnitTest {
 			// Arrange
 			String userId = "test";
 			ChangePwReqDto changePwReqDto = ChangePwReqDto.builder()
-				.oldPassword("old")
+				.currentPassword("old")
 				.newPassword("new")
 				.confirmPassword("new")
 				.build();
@@ -292,7 +292,7 @@ class UserServiceImplUnitTest {
 			// Arrange
 			String userId = "test";
 			ChangePwReqDto changePwReqDto = ChangePwReqDto.builder()
-				.oldPassword("old")
+				.currentPassword("old")
 				.newPassword("new")
 				.confirmPassword("notMatch")
 				.build();

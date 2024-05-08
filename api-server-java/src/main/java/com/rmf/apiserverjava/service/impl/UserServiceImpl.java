@@ -13,6 +13,7 @@ import com.rmf.apiserverjava.dto.users.CreateUserReqDto;
 import com.rmf.apiserverjava.dto.users.UserQueryRequestDto;
 import com.rmf.apiserverjava.entity.users.Email;
 import com.rmf.apiserverjava.entity.users.User;
+import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.repository.EmailRepository;
@@ -36,6 +37,8 @@ public class UserServiceImpl implements UserService {
 	public static final String ID_NOT_FOUND_MSG = "ID %s not found";
 	public static final String OLD_PASSWORD_ERROR_MSG = "Old password is incorrect.";
 	public static final String CONFIRM_PASSWORD_ERROR_MSG = "New password and confirm password are different.";
+	public static final String PASSWORD_CHANGE_ERROR_MSG = "Password change failed: ";
+	public static final String USER_CREATE_ERROR_MSG = "User create failed: ";
 
 	private static final String DEFAULT_PASSWORD = "1234";
 
@@ -63,6 +66,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+	@Transactional
 	public User createUser(CreateUserReqDto createUserReqDto) {
 		if (userRepository.existsById(createUserReqDto.getUsername())) {
 			throw new InvalidClientArgumentException(ID_EXIST_ERROR_MSG);
@@ -80,10 +84,14 @@ public class UserServiceImpl implements UserService {
 			.password(bCryptPasswordEncoder.encode(DEFAULT_PASSWORD))
 			.email(email)
 			.build();
-		emailRepository.save(email);
-		User saved = userRepository.save(user);
-		sendEmail(createUserReqDto.getEmail(), DEFAULT_PASSWORD);
-		return saved;
+		try {
+			emailRepository.save(email);
+			User saved = userRepository.save(user);
+			sendEmail(createUserReqDto.getEmail(), DEFAULT_PASSWORD);
+			return saved;
+		} catch (Exception e) {
+			throw new BusinessException(USER_CREATE_ERROR_MSG + e.getMessage());
+		}
 	}
 
 	@Override
@@ -94,18 +102,21 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+	@Transactional
 	public void changePassword(String username, ChangePwReqDto changePwReqDto) {
 		User user = userRepository.findById(username).orElseThrow(()
 			-> new NotFoundException(String.format(ID_NOT_FOUND_MSG, username)));
-		System.out.println("changePwReqDto = " + changePwReqDto.getOldPassword());
-		System.out.println("user = " + user.getPassword());
-		if (!bCryptPasswordEncoder.matches(changePwReqDto.getOldPassword(), user.getPassword())) {
+		if (!bCryptPasswordEncoder.matches(changePwReqDto.getCurrentPassword(), user.getPassword())) {
 			throw new InvalidClientArgumentException(OLD_PASSWORD_ERROR_MSG);
 		}
 		if (!changePwReqDto.getNewPassword().equals(changePwReqDto.getConfirmPassword())) {
 			throw new InvalidClientArgumentException(CONFIRM_PASSWORD_ERROR_MSG);
 		}
-		user.setPassword(bCryptPasswordEncoder.encode(changePwReqDto.getNewPassword()));
+		try {
+			user.setPassword(bCryptPasswordEncoder.encode(changePwReqDto.getNewPassword()));
+		} catch (Exception e) {
+			throw new BusinessException(PASSWORD_CHANGE_ERROR_MSG + e.getMessage());
+		}
 	}
 
 	@Override

@@ -2,7 +2,6 @@ package com.rmf.apiserverjava.dto.users;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -23,16 +22,17 @@ import lombok.NoArgsConstructor;
 public class UserResponseDto {
 
 	private String username;
+
 	private String email;
 
 	@JsonProperty("is_admin")
-	private boolean isAdmin;
-	private List<Role> role = new ArrayList<>();
+	private Boolean isAdmin;
+
+	private List<Role> roles = new ArrayList<>();
 
 	@Mapper
 	public interface MapStruct {
 		UserResponseDto.MapStruct INSTANCE = Mappers.getMapper(UserResponseDto.MapStruct.class);
-
 
 		@Mapping(source = "email", target = "email", qualifiedByName = "emailToEmailName")
 		UserResponseDto toDto(User user);

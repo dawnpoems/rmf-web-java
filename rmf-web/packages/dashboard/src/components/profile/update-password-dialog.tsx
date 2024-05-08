@@ -99,6 +99,7 @@ export function UpdatePasswordDialog(
       updatePassword && await safeAsync((updatePassword(updatePasswordDto)));
       setUpdating(false);
       setOpen && setOpen(false);
+      showAlert('success', 'Password updated successfully');
     } catch (err) {
       setCurrentPasswordError(true);
       setUpdating(false);

@@ -13,7 +13,7 @@ public class ChangePwReqDto {
 
 	@NotNull
 	@NotEmpty
-	private String oldPassword;
+	private String currentPassword;
 
 	@NotNull
 	@NotEmpty
@@ -24,8 +24,8 @@ public class ChangePwReqDto {
 	private String confirmPassword;
 
 	@Builder
-	public ChangePwReqDto(String oldPassword, String newPassword, String confirmPassword) {
-		this.oldPassword = oldPassword;
+	public ChangePwReqDto(String currentPassword, String newPassword, String confirmPassword) {
+		this.currentPassword = currentPassword;
 		this.newPassword = newPassword;
 		this.confirmPassword = confirmPassword;
 	}
