@@ -13,7 +13,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -34,7 +33,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.rmf.apiserverjava.config.annotation.IntegrationTest;
 import com.rmf.apiserverjava.config.annotation.IntegrationTestWithSecurity;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskDto;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskRequestDto;
@@ -188,6 +186,82 @@ public class ScheduledTaskIntegrationTest {
 
 			// Assert
 			assertThat(response).isEmpty();
+		}
+
+		@Test
+		@DisplayName("start_before가 없는 경우 Bad Request 400 을 반환한다.")
+		void noRequiredPropertyStartBefore() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.startFrom(timestamp)
+				.until(timestamp)
+				.build();
+			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			List<ScheduledTask> scheduledTasks = new ArrayList<>();
+			for (int i = 0; i < 10; i++) {
+				ScheduledTask scheduledTask = ScheduledTask.builder()
+					.taskRequest(taskRequestApi)
+					.createdBy("user")
+					.schedules(List.of(scheduledTaskSchedule))
+					.build();
+				scheduledTasks.add(scheduledTask);
+				em.persist(scheduledTask);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			// Assert
+			String untilAfter = "2024-04-21T14:59:59.999Z";
+			mockMvc.perform(get("/scheduled_tasks")
+						.cookie(cookies.toArray(new Cookie[0]))
+						.queryParam("until_after", untilAfter))
+				.andExpect(status().isBadRequest());
+		}
+
+		@Test
+		@DisplayName("until_after가 없는 경우 Bad Request 400 을 반환한다.")
+		void noRequiredPropertyUntilAfter() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.startFrom(timestamp)
+				.until(timestamp)
+				.build();
+			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			List<ScheduledTask> scheduledTasks = new ArrayList<>();
+			for (int i = 0; i < 10; i++) {
+				ScheduledTask scheduledTask = ScheduledTask.builder()
+					.taskRequest(taskRequestApi)
+					.createdBy("user")
+					.schedules(List.of(scheduledTaskSchedule))
+					.build();
+				scheduledTasks.add(scheduledTask);
+				em.persist(scheduledTask);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			// Assert
+			String startBefore = "2024-04-28T14:59:59.999Z";
+			mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
+					.queryParam("start_before", startBefore))
+				.andExpect(status().isBadRequest());
 		}
 
 		@Test
@@ -516,6 +590,32 @@ public class ScheduledTaskIntegrationTest {
 			assertThat(response.getSchedules().get(0).getPeriod()).isEqualTo(schedule.getPeriod());
 			assertThat(response.getSchedules().get(0).getAt()).isEqualTo(schedule.getAt());
 		}
+
+		@Test
+		@DisplayName("ScheduledTask를 등록한다. - task_request가 없는 경우")
+		void createScheduledTaskWithNoBody() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
+			ScheduledTaskScheduleRequestDto schedule = ScheduledTaskScheduleRequestDto.builder()
+				.startFrom(timestamp)
+				.period(Period.valueOf("monday"))
+				.at("18:44")
+				.build();
+			List<ScheduledTaskScheduleRequestDto> schedules = new ArrayList<>();
+			schedules.add(schedule);
+			CreateScheduledTaskDto createScheduledTaskDto = CreateScheduledTaskDto.builder()
+				.schedules(schedules)
+				.build();
+			String content = ObjectMapperUtils.MAPPER.writeValueAsString(createScheduledTaskDto);
+
+			// Act
+			// Assert
+			mockMvc.perform(post("/scheduled_tasks")
+					.content(content)
+					.contentType("application/json")
+					.cookie(cookies.toArray(new Cookie[0])))
+				.andExpect(status().isBadRequest());
+		}
 	}
 
 	@Nested
@@ -639,8 +739,8 @@ public class ScheduledTaskIntegrationTest {
 	@DisplayName("POST /scheduled_tasks/{task_id}/update")
 	class UpdateScheduledTask {
 		@Test
-		@DisplayName("task_id에 해당하는 ScheduledTask를 수정한다.")
-		void exist() throws Exception {
+		@DisplayName("except_date가 있는 경우 해당 날짜를 ScheduledTask의 exceptDates에 추가한다.")
+		void existWithExceptDate() throws Exception {
 			// Arrange
 			Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
 			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
@@ -706,6 +806,76 @@ public class ScheduledTaskIntegrationTest {
 			assertThat(result.getTaskRequest().getRequester()).isEqualTo(updatedTaskRequest.getRequester());
 			assertThat(result.getSchedules()).isNotNull();
 			assertThat(result.getSchedules().get(0).getAt()).isEqualTo("12:42");
+			assertThat(result.getExceptDates().size()).isEqualTo(scheduledTask.getExceptDates().size() + 1);
+		}
+
+		@Test
+		@DisplayName("except_date가 없는 경우 모든 스케쥴에 대해 ScheduledTask를 업데이트한다.")
+		void existWithNoExceptDate() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
+			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.startFrom(timestamp)
+				.at("18:44")
+				.period(Period.monday)
+				.build();
+			List<ScheduledTaskSchedule> schedules = new ArrayList<>();
+			schedules.add(scheduledTaskSchedule);
+			ScheduledTask scheduledTask = ScheduledTask.builder()
+				.taskRequest(taskRequestApi)
+				.createdBy("user")
+				.schedules(schedules)
+				.exceptDates(new ArrayList<>())
+				.build();
+			scheduledTaskSchedule.setScheduledTaskWith(scheduledTask);
+			em.persist(scheduledTask);
+			em.persist(scheduledTaskSchedule);
+			em.flush();
+			em.clear();
+			quartzService.scheduleTask(scheduledTask);
+
+			ScheduledTaskScheduleRequestDto scheduledTaskScheduleRequestDto = ScheduledTaskScheduleRequestDto.builder()
+				.startFrom(timestamp)
+				.period(Period.monday)
+				.at("12:42")
+				.build();
+			TaskRequestApi updatedTaskRequest = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester2")
+				.build();
+			UpdateScheduledTaskRequestDto createScheduledTaskRequestDto = UpdateScheduledTaskRequestDto.builder()
+				.task_request(updatedTaskRequest)
+				.schedules(List.of(scheduledTaskScheduleRequestDto))
+				.build();
+			String content = ObjectMapperUtils.MAPPER.writeValueAsString(createScheduledTaskRequestDto);
+
+			// Act
+			String res = mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", scheduledTask.getId()))
+					.content(content)
+					.contentType("application/json")
+					.cookie(cookies.toArray(new Cookie[0])))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			ScheduledTaskResponseDto result = ObjectMapperUtils.MAPPER.readValue(
+				res, ScheduledTaskResponseDto.class);
+
+			// Assert
+			assertThat(result).isNotNull();
+			assertThat(result.getId()).isEqualTo(scheduledTask.getId());
+			assertThat(result.getTaskRequest()).isNotNull();
+			assertThat(result.getTaskRequest().getRequester()).isEqualTo(updatedTaskRequest.getRequester());
+			assertThat(result.getSchedules()).isNotNull();
+			assertThat(result.getSchedules().get(0).getAt()).isEqualTo("12:42");
+			assertThat(result.getExceptDates().size()).isEqualTo(0);
 		}
 
 		@Test
@@ -895,6 +1065,45 @@ public class ScheduledTaskIntegrationTest {
 			// Assert
 			assertThat(res).isEqualTo("success");
 			assertThat(scheduler.checkExists(jobKey)).isTrue();
+		}
+
+		@Test
+		@DisplayName("event_date가 없는 경우 Bad Request 400 을 반환한다.")
+		void clearWithNoEventDate() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
+			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.startFrom(timestamp)
+				.at("18:44")
+				.period(Period.monday)
+				.build();
+			List<ScheduledTaskSchedule> schedules = new ArrayList<>();
+			schedules.add(scheduledTaskSchedule);
+			ScheduledTask scheduledTask = ScheduledTask.builder()
+				.taskRequest(taskRequestApi)
+				.createdBy("user")
+				.schedules(schedules)
+				.exceptDates(new ArrayList<>())
+				.build();
+			scheduledTaskSchedule.setScheduledTaskWith(scheduledTask);
+			em.persist(scheduledTask);
+			em.persist(scheduledTaskSchedule);
+			em.flush();
+			em.clear();
+			quartzService.scheduleTask(scheduledTask);
+
+			// Act
+			// Assert
+			mockMvc.perform(put(String.format("/scheduled_tasks/%s/clear", scheduledTask.getId()))
+					.cookie(cookies.toArray(new Cookie[0])))
+				.andExpect(status().isBadRequest());
 		}
 	}
 }

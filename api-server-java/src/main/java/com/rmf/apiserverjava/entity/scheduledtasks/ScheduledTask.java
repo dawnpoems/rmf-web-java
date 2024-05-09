@@ -95,7 +95,11 @@ public class ScheduledTask {
 	}
 
 	public void addOrResetExceptDates(String exceptDate) {
-		if (this.exceptDates == null || exceptDate == null) {
+		if (exceptDate == null) {
+			this.exceptDates.clear();
+			return;
+		}
+		if (this.exceptDates == null) {
 			this.exceptDates = new ArrayList<>();
 		}
 		exceptDates.add(exceptDate);

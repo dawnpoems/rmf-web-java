@@ -7,6 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -43,7 +44,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -146,9 +150,9 @@ public class ScheduledTaskControllerImpl implements ScheduledTaskController {
 	@PostMapping("/{task_id}/update")
 	public ResponseEntity<ScheduledTaskResponseDto> updateScheduledTask(
 		@PathVariable("task_id") int scheduledTaskId,
-		@RequestParam("except_date") @Nullable String exceptDate,
+		@RequestParam(value = "except_date", required = false) String exceptDate,
 		@RequestBody UpdateScheduledTaskRequestDto updateScheduledTaskRequestDto) {
-		if (isNotIsoFormat(exceptDate)) {
+		if (exceptDate != null && isNotIsoFormat(exceptDate)) {
 			throw new DateTimeParseException(INVALID_ISO_FORMAT + exceptDate);
 		}
 		UpdateScheduledTaskDto updateScheduledTaskDto = UpdateScheduledTaskDto.MapStruct.INSTANCE

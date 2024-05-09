@@ -5,7 +5,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
-import org.quartz.SchedulerException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,8 +16,8 @@ import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule;
 import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
+import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
-import com.rmf.apiserverjava.global.exception.custom.SchedulerParseException;
 import com.rmf.apiserverjava.repository.ScheduledTaskRepository;
 import com.rmf.apiserverjava.repository.ScheduledTaskScheduleRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
@@ -37,7 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 
-	private static final String SCHEDULED_TASK_POST_FAILED = "Failed to save ScheduledTask: {}";
+	private static final String SCHEDULED_TASK_POST_FAILED = "Failed to save ScheduledTask: ";
 
 	private static final String SCHEDULED_TASK_DELETE_FAILED = "Failed to delete ScheduledTask: ";
 
@@ -47,7 +46,7 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 
 	public static final String SCHEDULED_TASK_NOT_FOUND = "ScheduledTask not found";
 
-	public static final String INVALID_SCHEDULE = "Invalid Schedule Request: ";
+	public static final String SCHEDULED_TASK_UPDATE_FAILED = "Failed to update ScheduledTask: ";
 
 	private final ScheduledTaskRepository scheduledTaskRepository;
 
@@ -82,15 +81,16 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 	public Optional<ScheduledTask> postScheduledTask(CreateScheduledTaskDto createScheduledTaskDto, User user) {
 		ScheduledTask newScheduledTask = CreateScheduledTaskDto.MapStruct.INSTANCE
 			.toEntity(createScheduledTaskDto, user);
-		newScheduledTask.getSchedules().forEach(schedule -> schedule.setScheduledTaskWith(newScheduledTask));
+		for (ScheduledTaskSchedule schedule : newScheduledTask.getSchedules()) {
+			schedule.setScheduledTaskWith(newScheduledTask);
+		}
 		try {
 			ScheduledTask savedScheduledTask = scheduledTaskRepository.save(newScheduledTask);
 			scheduledTaskScheduleRepository.saveAll(savedScheduledTask.getSchedules());
 			quartzService.scheduleTask(savedScheduledTask);
 			return Optional.of(savedScheduledTask);
 		} catch (Exception e) {
-			log.error(SCHEDULED_TASK_POST_FAILED, newScheduledTask);
-			return Optional.empty();
+			throw new InvalidClientArgumentException(SCHEDULED_TASK_POST_FAILED + e.getMessage());
 		}
 	}
 
@@ -139,21 +139,17 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 		UpdateScheduledTaskDto updateScheduledTaskDto) {
 		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
 			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
-
 		TaskRequestApi newTaskRequest = updateScheduledTaskDto.getTaskRequest();
 		List<ScheduledTaskSchedule> newSchedules = updateScheduledTaskDto.getSchedules().stream()
 			.map(ScheduledTaskScheduleRequestDto.MapStruct.INSTANCE::toEntity).toList();
-
 		try {
 			quartzService.unScheduleTask(scheduledTask);
 			scheduledTask.update(newTaskRequest, newSchedules);
 			scheduledTask.addOrResetExceptDates(exceptDate);
 			quartzService.scheduleTask(scheduledTask);
 			return Optional.of(scheduledTask);
-		} catch (SchedulerException e) {
-			throw new SchedulerParseException(INVALID_SCHEDULE + e.getMessage());
 		} catch (Exception e) {
-			return Optional.empty();
+			throw new BusinessException(SCHEDULED_TASK_UPDATE_FAILED + e.getMessage());
 		}
 	}
 
