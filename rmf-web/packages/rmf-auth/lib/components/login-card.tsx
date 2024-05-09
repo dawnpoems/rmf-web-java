@@ -1,5 +1,7 @@
-import { Button, TextField, Typography, styled } from '@mui/material';
+import { Button, styled, TextField, Typography } from '@mui/material';
 import React, { useEffect } from 'react';
+import Authenticator from '../authenticator';
+import { JwtAuthenticator } from '../jwt';
 
 const prefix = 'login-card';
 const classes = {
@@ -40,21 +42,40 @@ const StyledDiv = styled('div')(({ theme }) => ({
 
 export const LoginCard = React.forwardRef(
   (
-    { title, logo, onLoginClick, onChangeForm, children }: LoginCardProps,
+    { title, logo, authenticator, onLoginClick, children }: LoginCardProps,
     ref: React.Ref<HTMLDivElement>,
   ): JSX.Element => {
     const [username, setUsername] = React.useState('');
     const [password, setPassword] = React.useState('');
+    const [error, setError] = React.useState(false);
+    const [errorMessage, setErrorMessage] = React.useState('');
 
-    useEffect(()=>{
-      onChangeForm && onChangeForm(username, password);
-    }, [onChangeForm, username, password]);
+    useEffect(() => {
+      if (authenticator && authenticator instanceof JwtAuthenticator) {
+        authenticator.onChangeUser(username, password);
+      }
+    }, [authenticator, username, password]);
 
     const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (e.target.id === 'username') {
         setUsername(e.target.value);
       } else if (e.target.id === 'password') {
         setPassword(e.target.value);
+      }
+    };
+
+    const onClickLogin = async (e: React.MouseEvent) => {
+      if (!(authenticator instanceof JwtAuthenticator)) {
+        onLoginClick && onLoginClick(e);
+        return;
+      }
+      try {
+        authenticator && await authenticator.loginWithPassword();
+        setError(false);
+        setErrorMessage('');
+      } catch (err) {
+        setError(true);
+        setErrorMessage('Invalid username or password');
       }
     };
 
@@ -74,6 +95,7 @@ export const LoginCard = React.forwardRef(
           onChange={onChange}
           autoComplete="current-user"
           className={classes.input}
+          error={error}
         />
         <TextField
           variant="outlined"
@@ -86,8 +108,12 @@ export const LoginCard = React.forwardRef(
           onChange={onChange}
           autoComplete="current-password"
           className={classes.input}
+          error={error}
         />
-        <Button variant="contained" aria-label="Login" onClick={onLoginClick} className={classes.button}>
+        <Typography>
+          {errorMessage}
+        </Typography>
+        <Button variant="contained" aria-label="Login" onClick={onClickLogin} className={classes.button}>
           Login
         </Button>
         {children}
@@ -99,8 +125,8 @@ export const LoginCard = React.forwardRef(
 export interface LoginCardProps extends React.PropsWithChildren<{}> {
   title: string,
   logo: string,
+  authenticator?: Authenticator,
   onLoginClick?: React.MouseEventHandler,
-  onChangeForm?: (...inputs: string[]) => void
 }
 
 export default LoginCard;

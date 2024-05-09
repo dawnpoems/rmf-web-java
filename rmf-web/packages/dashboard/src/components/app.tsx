@@ -5,7 +5,7 @@ import '@fontsource/roboto/700.css';
 import React from 'react';
 import 'react-grid-layout/css/styles.css';
 import { Route, Routes, Navigate } from 'react-router-dom';
-import { JwtAuthenticator, LoginPage, PrivateRoute } from 'rmf-auth';
+import { LoginPage, PrivateRoute } from 'rmf-auth';
 import appConfig from '../app-config';
 import ResourceManager from '../managers/resource-manager';
 import {
@@ -153,12 +153,8 @@ export default function App(): JSX.Element | null {
               <LoginPage
                 title={'Dashboard'}
                 logo="assets/defaultLogo.png"
-                onChangeForm={(...inputs: string[]) => {
-                  const [username, password] = inputs;
-                  if(authenticator instanceof JwtAuthenticator)
-                    authenticator.onChangeUser(username, password);
-                }}
-                onLoginClick={() =>
+                authenticator={authenticator}
+                onLoginClick={async () =>
                   authenticator.login(`${window.location.origin}${DashboardRoute}`)
                 }
               />

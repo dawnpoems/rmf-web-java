@@ -40,8 +40,20 @@ export class JwtAuthenticator extends EventEmitter<AuthenticatorEventType> imple
 
   async login(successRedirectUri: string): Promise<never> {
     const formData = this.toFormData(this._unAuthorizedUser);
-    await this.axios.post('/login', formData);
-    window.location.href = successRedirectUri;
+    const status = (await this.axios.post('/login', formData)).status;
+    if (status === 200) {
+      window.location.href = successRedirectUri;
+    }
+    throw new Error('login failed');
+  }
+
+  async loginWithPassword(): Promise<void> {
+    const formData = this.toFormData(this._unAuthorizedUser);
+    const status = (await this.axios.post('/login', formData)).status;
+    if (status === 200) {
+      window.location.href = '/';
+      return;
+    }
     throw new Error('login failed');
   }
 
