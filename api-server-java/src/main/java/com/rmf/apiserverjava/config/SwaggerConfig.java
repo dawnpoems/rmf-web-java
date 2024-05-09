@@ -53,6 +53,6 @@ public class SwaggerConfig {
 					.required(true))
 				.responses(new io.swagger.v3.oas.models.responses.ApiResponses()
 					.addApiResponse("200", new ApiResponse().description("로그인에 성공하였습니다.."))
-					.addApiResponse("403", new ApiResponse().description("로그인에 실패하였습니다.")))));
+					.addApiResponse("401", new ApiResponse().description("로그인에 실패하였습니다.")))));
 	}
 }

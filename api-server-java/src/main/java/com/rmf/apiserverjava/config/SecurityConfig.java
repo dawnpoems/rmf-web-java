@@ -18,10 +18,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.rmf.apiserverjava.global.constant.ProfileConstant;
+import com.rmf.apiserverjava.global.exception.custom.ForbiddenException;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.security.JwtFilter;
 import com.rmf.apiserverjava.security.LoginFilter;
+import com.rmf.apiserverjava.security.SecurityExceptionHandlingFilter;
 import com.rmf.apiserverjava.security.SecurityRole;
 import com.rmf.apiserverjava.service.JwtService;
 
@@ -39,7 +40,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Profile(value = {MAIN, TEST_WITH_SECURITY})
 public class SecurityConfig {
-
+	public static final String FORBIDDEN_MESSAGE = "Forbidden Access";
 	private final AuthenticationConfiguration authenticationConfiguration;
 	private final JwtUtil jwtUtil;
 	private final JwtService jwtService;
@@ -84,6 +85,14 @@ public class SecurityConfig {
 				UsernamePasswordAuthenticationFilter.class)
 			.addFilterBefore(new JwtFilter(jwtUtil), LoginFilter.class);
 
+		// 예외처리 관련 필터 등록
+		http
+			.addFilterBefore(new SecurityExceptionHandlingFilter(), JwtFilter.class)
+			.exceptionHandling((exception) -> exception
+				.authenticationEntryPoint((request, response, authException) -> {
+					throw new ForbiddenException(FORBIDDEN_MESSAGE);
+				}));
+
 		// 경로별 인가 작업을 수행
 		http
 			.cors((cors) -> cors.configurationSource(corsConfigurationSource()))
@@ -102,5 +111,5 @@ public class SecurityConfig {
 
 		return http.build();
 	}
-}
 
+}
