@@ -3,13 +3,13 @@ package com.rmf.apiserverjava.entity.tasks;
 import com.rmf.apiserverjava.baseentity.LogMixin;
 import com.rmf.apiserverjava.rmfapi.Tier;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
@@ -24,8 +24,10 @@ import lombok.NoArgsConstructor;
  * TaskEventLogLog entity.
  */
 @Entity
-@Table(name = "taskeventloglog", uniqueConstraints = {
-	@UniqueConstraint(columnNames = {"task_id", "seq"})
+@Table(name = "taskeventloglog", indexes = {
+	@Index(name = "FK_TASKEVENTLOGLOG_TASK_ID", columnList = "task_id"),
+	@Index(name = "IDX_TASKEVENTLOGLOG_UNIX_MILLIS_TIME_00", columnList = "unix_millis_time")}, uniqueConstraints = {
+	@UniqueConstraint(name = "UIDX_TASKEVENTLOGLOG_TASK_ID_SEQ_00", columnNames = {"task_id", "seq"})
 })
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
@@ -38,7 +40,7 @@ public class TaskEventLogLog extends LogMixin {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TASKEVENTLOGLOG_SEQ_GENERATOR")
-	@Column(updatable = false, unique = true, columnDefinition = "INTEGER")
+	@Column(updatable = false, unique = true, columnDefinition = "INT")
 	private int id;
 
 	@ManyToOne(fetch = FetchType.LAZY)

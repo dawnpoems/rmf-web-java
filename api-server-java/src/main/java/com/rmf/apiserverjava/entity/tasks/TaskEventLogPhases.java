@@ -10,10 +10,12 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,7 +26,9 @@ import lombok.Setter;
  * TaskEventLogPhases entity.
  */
 @Entity
-@Table(name = "taskeventlogphases")
+@Table(name = "taskeventlogphases", indexes = {
+	@Index(name = "FK_TASKEVENTLOGPHASES_TASK_ID", columnList = "task_id"),
+})
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 @Setter
@@ -32,7 +36,7 @@ public class TaskEventLogPhases {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(updatable = false, unique = true, columnDefinition = "INTEGER")
+	@Column(updatable = false, unique = true, columnDefinition = "INT")
 	private int id;
 
 	@ManyToOne(fetch = FetchType.LAZY)

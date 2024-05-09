@@ -331,34 +331,21 @@ CREATE TABLE IF NOT EXISTS resourcepermission (
 CREATE INDEX IF NOT EXISTS IDX_RESOURCEPERMISSION_AUTHZ_GRP_00 ON resourcepermission (authz_grp);
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
-CREATE SEQUENCE IF NOT EXISTS VALIDATION_CODE_SEQ
-    INCREMENT BY 1000
-    START WITH 1
-    MINVALUE 1
-    MAXVALUE 2147483647
-    CACHE 10000;
-
 CREATE TABLE IF NOT EXISTS validation_code (
-    id INT PRIMARY KEY DEFAULT nextval('VALIDATION_CODE_SEQ'),
-    code VARCHAR(50) NOT NULL,
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    code VARCHAR(255) NOT NULL,
     expiration_time TIMESTAMP NOT NULL
     );
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
-CREATE SEQUENCE IF NOT EXISTS EMAIL_SEQ
-    INCREMENT BY 1000
-    START WITH 1
-    MINVALUE 1
-    MAXVALUE 2147483647
-    CACHE 10000;
-
 CREATE TABLE IF NOT EXISTS email (
-    id INT PRIMARY KEY DEFAULT nextval('EMAIL_SEQ'),
-    email VARCHAR(100) NOT NULL,
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
     is_verified BOOLEAN NOT NULL,
     validation_code_id INT,
     CONSTRAINT FK_EMAIL_VALIDATION_CODE_ID FOREIGN KEY (validation_code_id) REFERENCES validation_code(id),
-    CONSTRAINT UIDX_EMAIL_EMAIL_00 UNIQUE (email)
+    CONSTRAINT UIDX_EMAIL_EMAIL_00 UNIQUE (email),
+    CONSTRAINT UIDX_EMAIL_VALIDATION_CODE_ID_00 UNIQUE (validation_code_id)
     );
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
@@ -367,11 +354,13 @@ CREATE TABLE IF NOT EXISTS "user" (
     password VARCHAR(255) NOT NULL,
     is_admin BOOLEAN NOT NULL,
     email_id INT NOT NULL,
-    CONSTRAINT FK_USER_EMAIL_ID FOREIGN KEY (email_id) REFERENCES email(id)
+    CONSTRAINT FK_USER_EMAIL_ID FOREIGN KEY (email_id) REFERENCES email(id),
+    CONSTRAINT UIDX_USER_EMAIL_ID_00 UNIQUE (email_id)
     );
 ------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS user_role (
+    -- id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id VARCHAR(255) NOT NULL,
     role_id VARCHAR(255) NOT NULL,
     PRIMARY KEY (user_id, role_id),
@@ -387,7 +376,7 @@ CREATE TABLE IF NOT EXISTS refresh_token (
     refresh_token VARCHAR(255) NOT NULL,
     ip VARCHAR(255) NOT NULL,
 
-    UNIQUE(user_id),
+    CONSTRAINT UIDX_REFRESH_TOKEN_USER_ID_00 UNIQUE (user_id),
     CONSTRAINT FK_REFRESH_TOKEN_USER_ID FOREIGN KEY (user_id) REFERENCES "user"(username) ON DELETE CASCADE
     );
 ------------------------------------------------------------------------------------------------------------------------

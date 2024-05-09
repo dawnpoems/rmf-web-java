@@ -15,6 +15,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -27,7 +28,8 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "refresh_token", indexes = {
-	@Index(name = "FK_REFRESH_TOKEN_USER_ID", columnList = "user_id"),
+	@Index(name = "FK_REFRESH_TOKEN_USER_ID", columnList = "user_id")}, uniqueConstraints = {
+	@UniqueConstraint(name = "UIDX_REFRESH_TOKEN_USER_ID_00", columnNames = "user_id"),
 })
 public class RefreshToken {
 	@Id
@@ -36,14 +38,14 @@ public class RefreshToken {
 	private Integer id;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "user_id", unique = true, nullable = false, columnDefinition = "VARCHAR(50)")
+	@JoinColumn(name = "user_id", unique = true, nullable = false, columnDefinition = "VARCHAR(255)")
 	@OnDelete(action = OnDeleteAction.CASCADE)
 	private User user;
 
-	@Column(name = "refresh_token", nullable = false, columnDefinition = "VARCHAR(100)")
+	@Column(name = "refresh_token", nullable = false, columnDefinition = "VARCHAR(255)")
 	private String refreshToken;
 
-	@Column(nullable = false, columnDefinition = "VARCHAR(100)")
+	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
 	private String ip;
 
 	@Builder

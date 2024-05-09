@@ -51,10 +51,10 @@ public class ScheduledTaskSchedule {
 	@Column(name = "every", columnDefinition = "SMALLINT")
 	private Short every;
 
-	@Column(name = "start_from", columnDefinition = "TIMESTAMP")
+	@Column(name = "start_from", columnDefinition = "TIMESTAMP WITH TIME ZONE")
 	private Timestamp startFrom;
 
-	@Column(name = "until", columnDefinition = "TIMESTAMP")
+	@Column(name = "until", columnDefinition = "TIMESTAMP WITH TIME ZONE")
 	private Timestamp until;
 
 	@Enumerated(EnumType.STRING)

@@ -45,7 +45,7 @@ import lombok.NoArgsConstructor;
 public class FleetLogLog extends LogMixin {
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "FLEETLOGLOG_SEQ_GENERATOR")
-	@Column(name = "id", updatable = false, unique = true, columnDefinition = "INTEGER")
+	@Column(name = "id", updatable = false, unique = true, columnDefinition = "INT")
 	private Integer id;
 
 	@JoinColumn(name = "fleet_id", nullable = false, columnDefinition = "VARCHAR(255)")

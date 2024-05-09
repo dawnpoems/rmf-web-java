@@ -32,7 +32,7 @@ import lombok.NoArgsConstructor;
 public class FleetLogRobots {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "id", updatable = false, unique = true, columnDefinition = "INTEGER")
+	@Column(name = "id", updatable = false, unique = true, columnDefinition = "INT")
 	private Integer id;
 
 	@Column(name = "name", nullable = false, columnDefinition = "VARCHAR(255)")

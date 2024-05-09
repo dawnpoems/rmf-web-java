@@ -23,10 +23,11 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "taskfavorite", indexes = {
-	@Index(columnList = "name"),
-	@Index(columnList = "unix_millis_earliest_start_time"),
-	@Index(columnList = "category"),
-	@Index(columnList = "user")
+	@Index(name = "IDX_TASKFAVORITE_NAME_00", columnList = "name"),
+	@Index(name = "IDX_TASKFAVORITE_UNIX_MILLIS_EARLIEST_START_TIME_00",
+		columnList = "unix_millis_earliest_start_time"),
+	@Index(name = "IDX_TASKFAVORITE_CATEGORY_00", columnList = "category"),
+	@Index(name = "IDX_TASKFAVORITE_USER", columnList = "user"),
 })
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
@@ -39,7 +40,7 @@ public class TaskFavorite {
 	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
 	private String name;
 
-	@Column(columnDefinition = "TIMESTAMP")
+	@Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
 	private Timestamp unixMillisEarliestStartTime;
 
 	@Column(nullable = false, columnDefinition = "jsonb")

@@ -47,7 +47,7 @@ public class ScheduledTask {
 	@Column(name = "created_by", nullable = false, columnDefinition = "VARCHAR(255)")
 	private String createdBy;
 
-	@Column(name = "last_ran", columnDefinition = "TIMESTAMP")
+	@Column(name = "last_ran", columnDefinition = "TIMESTAMP WITH TIME ZONE")
 	private Timestamp lastRan;
 
 	@Column(name = "except_dates", columnDefinition = "jsonb")

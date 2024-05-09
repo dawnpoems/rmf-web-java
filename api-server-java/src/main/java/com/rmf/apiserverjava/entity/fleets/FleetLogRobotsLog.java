@@ -41,10 +41,10 @@ import lombok.NoArgsConstructor;
 public class FleetLogRobotsLog extends LogMixin {
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "FLEETLOGROBOTSLOG_SEQ_GENERATOR")
-	@Column(name = "id", updatable = false, unique = true, columnDefinition = "INTEGER")
+	@Column(name = "id", updatable = false, unique = true, columnDefinition = "INT")
 	private Integer id;
 
-	@JoinColumn(name = "robot_id", nullable = false, columnDefinition = "INTEGER")
+	@JoinColumn(name = "robot_id", nullable = false, columnDefinition = "INT")
 	@ManyToOne(fetch = FetchType.LAZY)
 	private FleetLogRobots robot;
 }

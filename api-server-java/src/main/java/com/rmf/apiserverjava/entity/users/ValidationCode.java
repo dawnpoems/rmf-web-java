@@ -23,12 +23,12 @@ public class ValidationCode {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(updatable = false, unique = true, columnDefinition = "INTEGER")
+	@Column(updatable = false, unique = true, columnDefinition = "INT")
 	private int id;
 
-	@Column(nullable = false, columnDefinition = "VARCHAR(50)")
+	@Column(nullable = false, columnDefinition = "VARCHAR(255)")
 	private String code;
 
-	@Column(name = "expiration_time", nullable = false, columnDefinition = "DATETIME")
+	@Column(name = "expiration_time", nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
 	private LocalDateTime expirationTime;
 }

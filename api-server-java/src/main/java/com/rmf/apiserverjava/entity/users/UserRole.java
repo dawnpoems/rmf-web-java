@@ -1,11 +1,9 @@
 package com.rmf.apiserverjava.entity.users;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -18,8 +16,11 @@ import lombok.NoArgsConstructor;
  */
 
 @Entity
-@Table(uniqueConstraints = {
-	@UniqueConstraint(columnNames = {"userId", "roleId"})
+@Table(name = "user_role", indexes = {
+	@Index(name = "FK_USER_ROLE_USER_ID", columnList = "user_id"),
+	@Index(name = "FK_USER_ROLE_ROLE_ID", columnList = "role_id")},
+	uniqueConstraints = {
+	@UniqueConstraint(name = "UIDX_USER_ROLE_USER_ID_ROLE_ID_00", columnNames = {"userId", "roleId"})
 })
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserRole {
@@ -33,12 +34,12 @@ public class UserRole {
 	//추후 로그인 관련 기능 추가시 @Id삭제
 	@Id
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "user_id", nullable = false, columnDefinition = "INTEGER")
+	@JoinColumn(name = "user_id", nullable = false, columnDefinition = "VARCHAR(255)")
 	private User user;
 
 	//추후 로그인 관련 기능 추가시 @Id삭제
 	@Id
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "role_id", nullable = false, columnDefinition = "INTEGER")
+	@JoinColumn(name = "role_id", nullable = false, columnDefinition = "INT")
 	private Role role;
 }
