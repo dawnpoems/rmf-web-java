@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 
 import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
 import com.rmf.apiserverjava.dto.alerts.CreateAlertRequestDto;
+import com.rmf.apiserverjava.dto.jwt.JwtUserInfoDto;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 
 /**
@@ -38,5 +39,5 @@ public interface AlertRestController {
 	 * alertId를 기준으로 Alert의 acknowledge 이벤트를 처리한다.
 	 * @throws NotFoundException
 	 * */
-	ResponseEntity<AlertResponseDto> acknowledgeAlert(String alertId);
+	ResponseEntity<AlertResponseDto> acknowledgeAlert(String alertId, JwtUserInfoDto jwtUserInfoDto);
 }

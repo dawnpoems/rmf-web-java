@@ -76,10 +76,9 @@ public class AlertServiceImpl implements AlertService {
 	 */
 	@Override
 	@Transactional
-	public Optional<Alert> acknowledgeAlert(String alertId) {
+	public Optional<Alert> acknowledgeAlert(String alertId, String username) {
 		Optional<Alert> alert = alertRepository.findById(alertId);
 		long ackTimeMills = System.currentTimeMillis();
-		String username = "username"; //TODO : 유저 기능 추가 후 "username" 필드 개선
 
 		if (!alert.isPresent()) {
 			return getAlertByOriginalId(alertId);
@@ -93,9 +92,8 @@ public class AlertServiceImpl implements AlertService {
 		return Optional.of(newAlert);
 	}
 
-	// TODO : 유저 기능 추가 후 개선
 	private void saveLogAcknowledgedTaskCompletion(String alertId, String username, long ackTimeMills) {
-		taskService.saveLogAcknowledgedTaskCompletion(alertId, "username", ackTimeMills);
+		taskService.saveLogAcknowledgedTaskCompletion(alertId, username, ackTimeMills);
 	}
 
 	/**

@@ -164,7 +164,7 @@ class AlertServiceImplUnitTest {
 			when(alertRepository.findFirstByOriginalId(eq(id))).thenReturn(Optional.of(alert));
 
 			//Act
-			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id);
+			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id, "username");
 
 			//Assert
 			assertThat(result.get()).isEqualTo(alert);
@@ -179,7 +179,7 @@ class AlertServiceImplUnitTest {
 			when(alertRepository.findFirstByOriginalId(eq(id))).thenReturn(Optional.empty());
 
 			//Act
-			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id);
+			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id, "username");
 
 			//Assert
 			assertThat(result.isEmpty());
@@ -198,7 +198,7 @@ class AlertServiceImplUnitTest {
 			when(alert.clone()).thenReturn(newAlert);
 
 			//Act
-			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id);
+			Optional<Alert> result = alertServiceImpl.acknowledgeAlert(id, "username");
 
 			//Assert
 			assertThat(result.get()).isEqualTo(newAlert);

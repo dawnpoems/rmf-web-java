@@ -32,5 +32,5 @@ public interface AlertService {
 	/**
 	 * Alert의 acknowledge 이벤트를 처리한다.
 	 */
-	Optional<Alert> acknowledgeAlert(String alertId);
+	Optional<Alert> acknowledgeAlert(String alertId, String username);
 }

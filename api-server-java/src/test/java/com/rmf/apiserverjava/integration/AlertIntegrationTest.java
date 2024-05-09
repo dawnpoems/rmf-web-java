@@ -15,17 +15,19 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.rmf.apiserverjava.config.annotation.IntegrationTest;
+import com.rmf.apiserverjava.config.annotation.IntegrationTestWithSecurity;
 import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
+import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.repository.TaskEventLogRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
 import jakarta.persistence.EntityManager;
+import jakarta.servlet.http.Cookie;
 
-@IntegrationTest
+@IntegrationTestWithSecurity
 @AutoConfigureMockMvc
 @Transactional
 public class AlertIntegrationTest {
@@ -41,6 +43,9 @@ public class AlertIntegrationTest {
 	@Autowired
 	private TaskEventLogRepository taskEventLogRepository;
 
+	@Autowired
+	private JwtUtil jwtUtil;
+
 	@Nested
 	@DisplayName("GET /alerts")
 	class GetAlerts {
@@ -48,8 +53,10 @@ public class AlertIntegrationTest {
 		@DisplayName("DB에 alert가 존재하지 않을 경우 빈 리스트를 반환한다.")
 		void notExist() throws Exception {
 			//Arrange
+			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
+
 			//Act
-			String res = mockMvc.perform(get("/alerts"))
+			String res = mockMvc.perform(get("/alerts").cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			List<AlertResponseDto> response = objectMapper.readValue(res,
 				objectMapper.getTypeFactory().constructCollectionType(List.class, AlertResponseDto.class));
@@ -63,6 +70,7 @@ public class AlertIntegrationTest {
 		@DisplayName("DB에 alert가 존재할 경우 전체 alert를 반환한다")
 		void exist() throws Exception {
 			//Arrange
+			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			int size = 10;
 			for (int i = 0; i < size; i++) {
 				String id = String.valueOf(i);
@@ -73,7 +81,7 @@ public class AlertIntegrationTest {
 			em.clear();
 
 			//Act
-			String res = mockMvc.perform(get("/alerts"))
+			String res = mockMvc.perform(get("/alerts").cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			List<AlertResponseDto> response = objectMapper.readValue(res,
 				objectMapper.getTypeFactory().constructCollectionType(List.class, AlertResponseDto.class));
@@ -91,22 +99,24 @@ public class AlertIntegrationTest {
 		@DisplayName("존재하지 않는 alertId로 요청하면 404 NOT_FOUND를 반환한다.")
 		void notExist() throws Exception {
 			//Arrange
+			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			//Act
 			//Assert
-			mockMvc.perform(get("/alerts/" + "notExistId")).andExpect(status().isNotFound());
+			mockMvc.perform(get("/alerts/" + "notExistId").cookie(access)).andExpect(status().isNotFound());
 		}
 
 		@Test
 		@DisplayName("존재하는 alertId로 요청하면 해당 Alert를 반환한다.")
 		void exist() throws Exception {
 			//Arrange
+			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			Alert alert = new Alert("11", "11", Alert.Category.FLEET, System.currentTimeMillis());
 			em.persist(alert);
 			em.flush();
 			em.clear();
 
 			//Act
-			String res = mockMvc.perform(get("/alerts/" + alert.getId()))
+			String res = mockMvc.perform(get("/alerts/" + alert.getId()).cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
 
@@ -127,13 +137,14 @@ public class AlertIntegrationTest {
 		@DisplayName("기존에 존재하지 않는 alertId로 요청하면 새로운 Alert를 생성한다.")
 		void notExist() throws Exception {
 			//Arrange
+			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String queryFormat = "alert_id=%s&category=%s";
 			String notExistId = "notExistId";
 			String validCategory = "fleet";
 			String query = String.format(queryFormat, notExistId, validCategory);
 
 			//Act
-			String res = mockMvc.perform(post("/alerts?" + query))
+			String res = mockMvc.perform(post("/alerts?" + query).cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
 
@@ -151,6 +162,7 @@ public class AlertIntegrationTest {
 		@DisplayName("존재하는 alertId로 요청하면 해당 Alert 업데이트한다.")
 		void exist() throws Exception {
 			//Arrange
+			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String queryFormat = "alert_id=%s&category=%s";
 			String existId = "existId";
 			String previousCategoryValue = "fleet";
@@ -165,7 +177,7 @@ public class AlertIntegrationTest {
 			em.clear();
 
 			//Act
-			String res = mockMvc.perform(post("/alerts?" + query))
+			String res = mockMvc.perform(post("/alerts?" + query).cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
 
@@ -183,6 +195,7 @@ public class AlertIntegrationTest {
 		@DisplayName("유효하지 않은 category value로 요청하면 500에러를 반환한다")
 		void invalidCategory() throws Exception {
 			//Arrange
+			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String queryFormat = "alert_id=%s&category=%s";
 			String notExistId = "notExistId";
 			String invalidCategory = "notExistCategory";
@@ -190,7 +203,7 @@ public class AlertIntegrationTest {
 
 			//Act
 			//Assert
-			mockMvc.perform(post("/alerts?" + query)).andExpect(status().is5xxServerError());
+			mockMvc.perform(post("/alerts?" + query).cookie(access)).andExpect(status().is5xxServerError());
 		}
 	}
 
@@ -202,30 +215,33 @@ public class AlertIntegrationTest {
 		void notExistID() throws Exception {
 
 			//Arrange
+			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String notExistId = "notExistId";
 
 			//Act
 			//Assert
-			mockMvc.perform(post("/alerts/" + notExistId)).andExpect(status().isNotFound());
+			mockMvc.perform(post("/alerts/" + notExistId).cookie(access)).andExpect(status().isNotFound());
 		}
 
 		@Test
 		@DisplayName("이미 인지된 알림일 경우 기존 알림을 전달한다.")
 		void alreadyAcknowledge() throws Exception {
 			//Arrange
+			String tokenUsername = "tokenUser";
+			String existUsername = "username";
+			Cookie access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String existId = "existId";
 			Alert.Category category = Alert.Category.FLEET;
 			long unixMillis = System.currentTimeMillis();
-			String username = "username";
 
 			Alert alert = new Alert(existId, existId, category, unixMillis);
-			alert.acknowledge(unixMillis, username);
+			alert.acknowledge(unixMillis, existUsername);
 			em.persist(alert);
 			em.flush();
 			em.clear();
 
 			//Act
-			String res = mockMvc.perform(post("/alerts/" + existId))
+			String res = mockMvc.perform(post("/alerts/" + existId).cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
 
@@ -235,13 +251,15 @@ public class AlertIntegrationTest {
 			assertThat(response.getCategory()).isEqualTo(category);
 			assertThat(response.getUnixMillisCreatedTime()).isEqualTo(unixMillis);
 			assertThat(response.getUnixMillisAcknowledgedTime()).isEqualTo(unixMillis);
-			assertThat(response.getAcknowledgedBy()).isEqualTo(username);
+			assertThat(response.getAcknowledgedBy()).isEqualTo(existUsername);
 		}
 
 		@Test
 		@DisplayName("ID가 일치하는 알림 및 TaskState, TaskEventLog가 존재하고 인지되지 않았을 경우 acknowledge 이벤트를 수행한다.")
 		void acknowledgeEventSuccess() throws Exception {
 			//Arrange
+			String tokenUsername = "tokenUser";
+			Cookie access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String existId = "existId";
 			Alert.Category category = Alert.Category.FLEET;
 			long unixMillis = System.currentTimeMillis();
@@ -256,7 +274,7 @@ public class AlertIntegrationTest {
 			em.clear();
 
 			//Act
-			String res = mockMvc.perform(post("/alerts/" + existId))
+			String res = mockMvc.perform(post("/alerts/" + existId).cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
 
@@ -265,12 +283,15 @@ public class AlertIntegrationTest {
 			assertThat(response.getOriginalId()).isEqualTo(existId);
 			assertThat(response.getCategory()).isEqualTo(category);
 			assertThat(response.getUnixMillisCreatedTime()).isEqualTo(unixMillis);
+			assertThat(response.getAcknowledgedBy()).isEqualTo(tokenUsername);
 		}
 
 		@Test
 		@DisplayName("ID가 일치하는 TaskState가 존재하고 TaskLog가 존재하지 않을 경우 TaskState만 변경된다.")
 		void taskStateNotExist() throws Exception {
 			//Arrange
+			String tokenUsername = "tokenUser";
+			Cookie access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String existId = "existId";
 			Alert.Category category = Alert.Category.FLEET;
 			long unixMillis = System.currentTimeMillis();
@@ -283,8 +304,7 @@ public class AlertIntegrationTest {
 			// em.clear();
 
 			//Act
-			mockMvc.perform(post("/alerts/" + existId))
-				.andExpect(status().isOk());
+			mockMvc.perform(post("/alerts/" + existId).cookie(access)).andExpect(status().isOk());
 
 			//Assert
 			assertThat(taskState.getData().getPhases().size()).isEqualTo(1);
@@ -294,6 +314,8 @@ public class AlertIntegrationTest {
 		@DisplayName("ID가 일치하는 TaskLog가 존재하고 TaskState가 존재하지 않을 경우 TaskLog만 변경된다.")
 		void taskEventLogNotExist() throws Exception {
 			//Arrange
+			String tokenUsername = "tokenUser";
+			Cookie access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String existId = "existId";
 			Alert.Category category = Alert.Category.FLEET;
 			long unixMillis = System.currentTimeMillis();
@@ -306,8 +328,7 @@ public class AlertIntegrationTest {
 			em.clear();
 
 			//Act
-			mockMvc.perform(post("/alerts/" + existId))
-				.andExpect(status().isOk());
+			mockMvc.perform(post("/alerts/" + existId).cookie(access)).andExpect(status().isOk());
 			em.flush();
 			em.clear();
 

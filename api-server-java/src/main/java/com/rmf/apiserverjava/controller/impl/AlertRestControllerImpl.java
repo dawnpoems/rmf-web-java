@@ -15,7 +15,9 @@ import com.rmf.apiserverjava.controller.AlertRestController;
 import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
 import com.rmf.apiserverjava.dto.alerts.CreateAlertDto;
 import com.rmf.apiserverjava.dto.alerts.CreateAlertRequestDto;
+import com.rmf.apiserverjava.dto.jwt.JwtUserInfoDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
+import com.rmf.apiserverjava.global.annotation.jwt.JwtUserInfo;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvice.ErrorResponse;
 import com.rmf.apiserverjava.service.AlertService;
@@ -98,8 +100,10 @@ public class AlertRestControllerImpl implements AlertRestController {
 			content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
 	})
 	@PostMapping("/{alertId}")
-	public ResponseEntity<AlertResponseDto> acknowledgeAlert(@PathVariable String alertId) {
-		Alert alert = alertService.acknowledgeAlert(alertId)
+	public ResponseEntity<AlertResponseDto> acknowledgeAlert(
+		@PathVariable String alertId,
+		@JwtUserInfo JwtUserInfoDto jwtUserInfoDto) {
+		Alert alert = alertService.acknowledgeAlert(alertId, jwtUserInfoDto.getUsername())
 			.orElseThrow(() -> new NotFoundException(ACKNOWLEDGE_ALERT_FAILED + alertId));
 		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));
 	}
