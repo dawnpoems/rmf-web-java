@@ -10,6 +10,7 @@ const classes = {
   logo: `${prefix}-logo`,
   input: `${prefix}-input`,
   button: `${prefix}-button`,
+  errorMessage: `${prefix}-errorMessage`,
 };
 const StyledDiv = styled('div')(({ theme }) => ({
   [`&.${classes.container}`]: {
@@ -37,6 +38,9 @@ const StyledDiv = styled('div')(({ theme }) => ({
   },
   [`& .${classes.button}`]: {
     margin: '40px 0px 0px 0px',
+  },
+  [`& .${classes.errorMessage}`]: {
+    color: '#B91C1C',
   },
 }));
 
@@ -110,7 +114,7 @@ export const LoginCard = React.forwardRef(
           className={classes.input}
           error={error}
         />
-        <Typography>
+        <Typography variant="caption" className={classes.errorMessage}>
           {errorMessage}
         </Typography>
         <Button variant="contained" aria-label="Login" onClick={onClickLogin} className={classes.button}>

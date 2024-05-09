@@ -23,6 +23,14 @@ import com.rmf.apiserverjava.service.UserService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * UserServiceImpl
+ *
+ * <p>
+ *	UserService의 구현체
+ * </p>
+ */
+
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -42,6 +50,9 @@ public class UserServiceImpl implements UserService {
 
 	private static final String DEFAULT_PASSWORD = "1234";
 
+	/**
+	* 쿼리파라미터를 기준으로 User의 목록을 조회한다.
+	* */
 	@Override
 	public List<User> getAllUsers(UserQueryRequestDto userQueryRequestDto) {
 		PaginationDto paginationDto = PaginationDto.builder()
@@ -55,16 +66,26 @@ public class UserServiceImpl implements UserService {
 			paginationDto);
 	}
 
+	/**
+	* username을 기준으로 User를 조회한다.
+	* */
 	@Override
 	public Optional<User> getUser(String username) {
 		return userRepository.findById(username);
 	}
 
+	/**
+	 * 이메일 전송
+	* */
 	public boolean sendEmail(String email, String password) {
 		//TODO : 임시비밀번호 발급 후 이메일로 전송
 		return true;
 	}
 
+	/**
+	* 새로운 유저를 생성한다.
+	 * email을 먼저 생성하고, user를 생성한다.
+	* */
 	@Override
 	@Transactional
 	public User createUser(CreateUserReqDto createUserReqDto) {
@@ -94,6 +115,9 @@ public class UserServiceImpl implements UserService {
 		}
 	}
 
+	/**
+	 * username을 기준으로 User를 삭제한다.
+	 */
 	@Override
 	public void deleteUser(String username) {
 		User user = userRepository.findById(username).orElseThrow(()
@@ -101,6 +125,11 @@ public class UserServiceImpl implements UserService {
 		userRepository.delete(user);
 	}
 
+	/**
+	 * username을 기준으로 User의 비밀번호를 변경한다.
+	 * old password가 일치하지 않으면 예외를 발생시킨다.
+	 * new password와 confirm password가 일치하지 않으면 예외를 발생시킨다.
+	 */
 	@Override
 	@Transactional
 	public void changePassword(String username, ChangePwReqDto changePwReqDto) {

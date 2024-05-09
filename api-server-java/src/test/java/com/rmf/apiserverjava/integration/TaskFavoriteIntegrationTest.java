@@ -23,6 +23,7 @@ import com.rmf.apiserverjava.controller.impl.TaskFavoriteControllerImpl;
 import com.rmf.apiserverjava.dto.tasks.TaskFavoriteDto;
 import com.rmf.apiserverjava.entity.tasks.TaskFavorite;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
+import com.rmf.apiserverjava.repository.TaskFavoriteRepository;
 import com.rmf.apiserverjava.security.SecurityRole;
 
 import jakarta.persistence.EntityManager;
@@ -44,6 +45,9 @@ public class TaskFavoriteIntegrationTest {
 
 	@Autowired
 	private JwtUtil jwtUtil;
+
+	@Autowired
+	private TaskFavoriteRepository taskFavoriteRepository;
 
 	@Nested
 	@DisplayName("GET /favorite_task")
@@ -136,28 +140,53 @@ public class TaskFavoriteIntegrationTest {
 			assertThat(response.getUser()).isEqualTo(username);
 			assertThat(response.getCategory()).isEqualTo(taskFavoriteDto.getCategory());
 		}
-	}
 
-	@Nested
-	@DisplayName("DELETE /favorite_task/{favoriteTaskId}")
-	class DeleteFavoriteTask {
 		@Test
-		@DisplayName("존재하지 않는 TaskFavorite를 삭제 시도할 경우 404 NOT_FOUND를 반환한다.")
-		void isNotExistDeleteFailedSuccess() throws Exception {
+		@DisplayName("Favorite Task 생성 시 필수값이 누락되면 400 BAD_REQUEST를 반환한다.")
+		void createFailByBadRequest() throws Exception {
 			//Arrange
 			String username = "username";
 			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
-			String notExistTaskId = UUID.randomUUID().toString();
+			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
+				.category("category")
+				.build();
+			String taskFavoriteDtoJson = objectMapper.writeValueAsString(taskFavoriteDto);
 
 			//Act
 			//Assert
-			mockMvc.perform(delete("/favorite_task/" + notExistTaskId).cookie(access))
-				.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+			mockMvc.perform(post("/favorite_tasks?")
+					.contentType("application/json").content(taskFavoriteDtoJson).cookie(access))
+				.andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
 		}
 
 		@Test
-		@DisplayName("존재하는 본인의 TaskFavorite는 ID를 통해 삭제할 수 있다.")
-		void deleteSuccess() throws Exception {
+		@DisplayName("Favorite Task 생성 시 id값이 존재하지 않으면 새로 생성하여 저장한다")
+		void createNewTaskFavorite() throws Exception {
+			//Arrange
+			String username = "username";
+			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
+			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
+				.name("taskName")
+				.category("category")
+				.build();
+			String taskFavoriteDtoJson = objectMapper.writeValueAsString(taskFavoriteDto);
+
+			//Act
+			String res = mockMvc.perform(post("/favorite_tasks?")
+					.contentType("application/json").content(taskFavoriteDtoJson).cookie(access))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			TaskFavoriteDto response = objectMapper.readValue(res, TaskFavoriteDto.class);
+
+			//Assert
+			assertThat(response).isNotNull();
+			assertThat(response.getUser()).isEqualTo(username);
+			assertThat(response.getCategory()).isEqualTo(taskFavoriteDto.getCategory());
+			assertThat(taskFavoriteRepository.findAll().size()).isEqualTo(1);
+		}
+
+		@Test
+		@DisplayName("Favorite Task 생성 시 id값이 존재하면 업데이트한다.")
+		void updateTaskFavorite() throws Exception {
 			//Arrange
 			String username = "username";
 			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
@@ -173,37 +202,95 @@ public class TaskFavoriteIntegrationTest {
 			em.flush();
 			String existId = taskFavorite.getId();
 			em.clear();
+			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
+				.id(existId)
+				.name("updatedTaskName")
+				.unixMillisEarliestStartTime(1000L)
+				.category("updatedCategory")
+				.build();
+			String taskFavoriteDtoJson = objectMapper.writeValueAsString(taskFavoriteDto);
 
 			//Act
-			//Assert
-			mockMvc.perform(delete("/favorite_tasks/" + existId).cookie(access))
+			String res = mockMvc.perform(post("/favorite_tasks?")
+					.contentType("application/json").content(taskFavoriteDtoJson).cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			TaskFavoriteDto response = objectMapper.readValue(res, TaskFavoriteDto.class);
+
+			//Assert
+			assertThat(response).isNotNull();
+			assertThat(response.getUser()).isEqualTo(username);
+			assertThat(response.getCategory()).isEqualTo(taskFavoriteDto.getCategory());
+			assertThat(response.getName()).isEqualTo(taskFavoriteDto.getName());
+			assertThat(taskFavoriteRepository.findAll().size()).isEqualTo(1);
 		}
 
-		@Test
-		@DisplayName("존재하지만 본인의 FavoriteTask가 아닌경우 접근이 거부된다.")
-		void deleteFailByForbidden() throws Exception {
-			//Arrange
-			String username = "username";
-			String taskUsername = "taskUsername";
-			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
-			TaskFavorite taskFavorite = TaskFavorite
-				.builder()
-				.user(taskUsername)
-				.name("taskName")
-				.category("category")
-				.description(Map.of())
-				.priority(Map.of())
-				.build();
-			em.persist(taskFavorite);
-			em.flush();
-			String existId = taskFavorite.getId();
-			em.clear();
+		@Nested
+		@DisplayName("DELETE /favorite_task/{favoriteTaskId}")
+		class DeleteFavoriteTask {
+			@Test
+			@DisplayName("존재하지 않는 TaskFavorite를 삭제 시도할 경우 404 NOT_FOUND를 반환한다.")
+			void isNotExistDeleteFailedSuccess() throws Exception {
+				//Arrange
+				String username = "username";
+				Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
+				String notExistTaskId = UUID.randomUUID().toString();
 
-			//Act
-			//Assert
-			mockMvc.perform(delete("/favorite_tasks/" + existId).cookie(access))
-				.andExpect(status().isForbidden()).andReturn().getResponse().getContentAsString();
+				//Act
+				//Assert
+				mockMvc.perform(delete("/favorite_task/" + notExistTaskId).cookie(access))
+					.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+			}
+
+			@Test
+			@DisplayName("존재하는 본인의 TaskFavorite는 ID를 통해 삭제할 수 있다.")
+			void deleteSuccess() throws Exception {
+				//Arrange
+				String username = "username";
+				Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
+				TaskFavorite taskFavorite = TaskFavorite
+					.builder()
+					.user(username)
+					.name("taskName")
+					.category("category")
+					.description(Map.of())
+					.priority(Map.of())
+					.build();
+				em.persist(taskFavorite);
+				em.flush();
+				String existId = taskFavorite.getId();
+				em.clear();
+
+				//Act
+				//Assert
+				mockMvc.perform(delete("/favorite_tasks/" + existId).cookie(access))
+					.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			}
+
+			@Test
+			@DisplayName("존재하지만 본인의 FavoriteTask가 아닌경우 접근이 거부된다.")
+			void deleteFailByForbidden() throws Exception {
+				//Arrange
+				String username = "username";
+				String taskUsername = "taskUsername";
+				Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
+				TaskFavorite taskFavorite = TaskFavorite
+					.builder()
+					.user(taskUsername)
+					.name("taskName")
+					.category("category")
+					.description(Map.of())
+					.priority(Map.of())
+					.build();
+				em.persist(taskFavorite);
+				em.flush();
+				String existId = taskFavorite.getId();
+				em.clear();
+
+				//Act
+				//Assert
+				mockMvc.perform(delete("/favorite_tasks/" + existId).cookie(access))
+					.andExpect(status().isForbidden()).andReturn().getResponse().getContentAsString();
+			}
 		}
 	}
 }

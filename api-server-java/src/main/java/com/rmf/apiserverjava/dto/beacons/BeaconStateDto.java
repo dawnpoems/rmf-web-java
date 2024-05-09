@@ -11,6 +11,7 @@ import com.rmf.apiserverjava.entity.beacons.BeaconState;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -23,20 +24,21 @@ public class BeaconStateDto {
 
 	@NotNull
 	@NotEmpty
-	private String id;
+	private String beacon_id;
 
 	@NotNull
-	@NotEmpty
-	private boolean online;
+	private Boolean online;
+
 	private String category;
 
 	@NotNull
-	@NotEmpty
-	private boolean activated;
+	private Boolean activated;
+
 	private String level;
 
-	public BeaconStateDto(String id, boolean online, String category, boolean activated, String level) {
-		this.id = id;
+	@Builder
+	public BeaconStateDto(String beacon_id, Boolean online, String category, Boolean activated, String level) {
+		this.beacon_id = beacon_id;
 		this.online = online;
 		this.category = category;
 		this.activated = activated;
@@ -47,6 +49,7 @@ public class BeaconStateDto {
 	public interface MapStruct {
 		BeaconStateDto.MapStruct INSTANCE = Mappers.getMapper(BeaconStateDto.MapStruct.class);
 
+		@Mapping(source = "id", target = "beacon_id")
 		@Mapping(source = "online", target = "online", qualifiedByName = "intToBoolean")
 		@Mapping(source = "activated", target = "activated", qualifiedByName = "intToBoolean")
 		BeaconStateDto toDto(BeaconState beaconState);

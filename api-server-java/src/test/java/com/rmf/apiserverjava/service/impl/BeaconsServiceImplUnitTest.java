@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import com.rmf.apiserverjava.config.annotation.UnitTest;
 import com.rmf.apiserverjava.dto.beacons.BeaconStateDto;
 import com.rmf.apiserverjava.entity.beacons.BeaconState;
+import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.repository.BeaconsRepository;
 import com.rmf.apiserverjava.rxjava.eventbus.BeaconEvents;
 
@@ -96,14 +97,14 @@ class BeaconsServiceImplUnitTest {
 		void updateBeacon() {
 			//Arrange
 			BeaconStateDto beaconStateDto = mock(BeaconStateDto.class);
-			when(beaconStateDto.getId()).thenReturn("exist");
-			when(beaconStateDto.isOnline()).thenReturn(true);
+			when(beaconStateDto.getBeacon_id()).thenReturn("exist");
+			when(beaconStateDto.getOnline()).thenReturn(true);
 			when(beaconStateDto.getCategory()).thenReturn("category");
-			when(beaconStateDto.isActivated()).thenReturn(true);
+			when(beaconStateDto.getActivated()).thenReturn(true);
 			when(beaconStateDto.getLevel()).thenReturn("level");
 			BeaconState beaconState = mock(BeaconState.class);
 			when(beaconEvents.getBeaconsEvent()).thenReturn(mock(PublishSubject.class));
-			when(beaconsRepository.findById(eq(beaconStateDto.getId()))).thenReturn(Optional.of(beaconState));
+			when(beaconsRepository.findById(eq(beaconStateDto.getBeacon_id()))).thenReturn(Optional.of(beaconState));
 
 			//Act
 			beaconsServiceImpl.updateOrCreate(beaconStateDto);
@@ -117,19 +118,39 @@ class BeaconsServiceImplUnitTest {
 		void createBeacon() {
 			//Arrange
 			BeaconStateDto beaconStateDto = mock(BeaconStateDto.class);
-			when(beaconStateDto.getId()).thenReturn("created");
-			when(beaconStateDto.isOnline()).thenReturn(true);
+			when(beaconStateDto.getBeacon_id()).thenReturn("created");
+			when(beaconStateDto.getOnline()).thenReturn(true);
 			when(beaconStateDto.getCategory()).thenReturn("category");
-			when(beaconStateDto.isActivated()).thenReturn(true);
+			when(beaconStateDto.getActivated()).thenReturn(true);
 			when(beaconStateDto.getLevel()).thenReturn("level");
 			when(beaconEvents.getBeaconsEvent()).thenReturn(mock(PublishSubject.class));
-			when(beaconsRepository.findById(eq(beaconStateDto.getId()))).thenReturn(Optional.empty());
+			when(beaconsRepository.findById(eq(beaconStateDto.getBeacon_id()))).thenReturn(Optional.empty());
+			when(beaconsRepository.save(any(BeaconState.class))).thenReturn(mock(BeaconState.class));
 
 			//Act
 			beaconsServiceImpl.updateOrCreate(beaconStateDto);
 
 			//Assert
 			verify(beaconsRepository).save(any(BeaconState.class));
+		}
+
+		@Test
+		@DisplayName("id에 해당하는 BeaconState가 존재하지 않으나, 저장에 실패할 경우 NotFoundException을 발생시킨다.")
+		void createBeaconFailed() {
+			//Arrange
+			BeaconStateDto beaconStateDto = mock(BeaconStateDto.class);
+			when(beaconStateDto.getBeacon_id()).thenReturn("created");
+			when(beaconStateDto.getOnline()).thenReturn(true);
+			when(beaconStateDto.getCategory()).thenReturn("category");
+			when(beaconStateDto.getActivated()).thenReturn(true);
+			when(beaconStateDto.getLevel()).thenReturn("level");
+			when(beaconsRepository.findById(eq(beaconStateDto.getBeacon_id()))).thenReturn(Optional.empty());
+			when(beaconsRepository.save(any(BeaconState.class))).thenReturn(null);
+
+			//Act
+			//Assert
+			assertThatThrownBy(() -> beaconsServiceImpl.updateOrCreate(beaconStateDto))
+				.isInstanceOf(NotFoundException.class);
 		}
 	}
 

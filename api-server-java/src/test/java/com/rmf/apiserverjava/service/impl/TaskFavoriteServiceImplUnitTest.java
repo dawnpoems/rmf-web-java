@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -70,6 +71,38 @@ class TaskFavoriteServiceImplUnitTest {
 			//Assert
 			verify(taskFavoriteRepository).save(any(TaskFavorite.class));
 			assertThat(result).isEqualTo(taskFavorite);
+		}
+
+		@Test
+		@DisplayName("id값이 넘어오지 않을 경우 새로 생성하여 저장한다")
+		void postNewTaskFavorite() {
+			//Arrange
+			TaskFavoriteDto dto = mock(TaskFavoriteDto.class);
+			when(dto.getId()).thenReturn(null);
+			TaskFavorite taskFavorite = mock(TaskFavorite.class);
+			when(taskFavoriteRepository.save(any())).thenReturn(taskFavorite);
+
+			//Act
+			taskFavoriteServiceImpl.postFavoriteTask(dto);
+
+			//Assert
+			verify(taskFavoriteRepository).save(any(TaskFavorite.class));
+		}
+
+		@Test
+		@DisplayName("id값이 넘어올 경우 해당 id의 TaskFavorite를 업데이트한다")
+		void updateTaskFavorite() {
+			//Arrange
+			TaskFavoriteDto dto = mock(TaskFavoriteDto.class);
+			when(dto.getId()).thenReturn("existId");
+			when(taskFavoriteRepository.findById(eq("existId")))
+				.thenReturn(Optional.of(mock(TaskFavorite.class)));
+
+			//Act
+			taskFavoriteServiceImpl.postFavoriteTask(dto);
+
+			//Assert
+			verify(taskFavoriteRepository, never()).save(any(TaskFavorite.class));
 		}
 	}
 

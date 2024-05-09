@@ -3,9 +3,11 @@ package com.rmf.apiserverjava.controller.impl;
 import static com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvice.*;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +28,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -38,6 +41,7 @@ import lombok.RequiredArgsConstructor;
 public class BeaconsRestControllerImpl implements BeaconsRestController {
 
 	private static final String BEACON_ID_NOT_FOUND = "Beacon with ID %s not found";
+
 	private final BeaconsService beaconsService;
 
 	@Override
@@ -71,11 +75,11 @@ public class BeaconsRestControllerImpl implements BeaconsRestController {
 	@Operation(summary = "Post Beacon", description = "해당 Beacon에 대한 상태를 수정하거나 생성합니다.")
 	@ApiResponses({
 		@ApiResponse(responseCode = "201", description = "BeaconState 저장 성공"),
+		@ApiResponse(responseCode = "404", description = "BeaconState 생성 실패",
+			content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
 	})
 	@PostMapping("")
-	public ResponseEntity<BeaconStateDto> saveBeaconState(@RequestParam("beacon_id") String beaconId,
-		@ModelAttribute BeaconStateDto beaconStateDto) {
-		beaconStateDto.setId(beaconId);
+	public ResponseEntity<BeaconStateDto> saveBeaconState(@ModelAttribute @Valid BeaconStateDto beaconStateDto) {
 		BeaconState created = beaconsService.updateOrCreate(beaconStateDto);
 		return ResponseEntity.created(null).body(BeaconStateDto.MapStruct.INSTANCE.toDto(created));
 	}

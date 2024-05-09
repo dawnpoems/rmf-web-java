@@ -19,5 +19,5 @@ public interface BeaconsRestController {
 	public BeaconStateDto getBeacon(String beaconId);
 
 	// save beacon state endpoint(post : /beacons)
-	public ResponseEntity<BeaconStateDto> saveBeaconState(String beaconId, BeaconStateDto beaconStateDto);
+	public ResponseEntity<BeaconStateDto> saveBeaconState(BeaconStateDto beaconStateDto);
 }

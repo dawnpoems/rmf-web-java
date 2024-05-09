@@ -3,6 +3,7 @@ package com.rmf.apiserverjava.global.exception.hadler;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -31,6 +32,8 @@ public class GlobalExceptionHandlerAdvice {
 
 	public static final String INTERNAL_SERVER_ERROR_MSG = "Internal Server Error";
 	public static final String UNHANDLED_ERROR_MSG = "Unhandled Error";
+
+	private static final String BAD_REQUEST_ERROR_MSG = "Invalid Request";
 
 	@Getter
 	public static class ErrorResponse {
@@ -78,14 +81,19 @@ public class GlobalExceptionHandlerAdvice {
 
 	@ExceptionHandler({MethodArgumentNotValidException.class})
 	public ResponseEntity<ErrorResponse> validException(MethodArgumentNotValidException ex) {
-		// todo: 입력값 검증 에러 기준 결정 후 수정
-		log.error("INVALID INPUT");
-		ErrorResponse response = new ErrorResponse(INTERNAL_SERVER_ERROR_MSG);
-		return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+		ErrorResponse response = new ErrorResponse(BAD_REQUEST_ERROR_MSG);
+		return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 	}
 
 	@ExceptionHandler({SchedulerParseException.class})
 	public ResponseEntity<ErrorResponse> validException(SchedulerParseException ex) {
+		log.error(ex.getMessage());
+		ErrorResponse response = new ErrorResponse(ex.getMessage());
+		return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler({MissingServletRequestParameterException.class})
+	public ResponseEntity<ErrorResponse> validException(MissingServletRequestParameterException ex) {
 		log.error(ex.getMessage());
 		ErrorResponse response = new ErrorResponse(ex.getMessage());
 		return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);

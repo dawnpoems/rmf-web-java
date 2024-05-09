@@ -7,6 +7,8 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.rmf.apiserverjava.dto.tasks.TaskFavoriteDto;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -56,6 +58,15 @@ public class TaskFavorite {
 
 	@Column(nullable = false, columnDefinition = "VARCHAR(255)", name = "\"user\"")
 	private String user;
+
+	public void update(TaskFavoriteDto taskFavoriteDto) {
+		this.name = taskFavoriteDto.getName();
+		this.priority = taskFavoriteDto.getPriority();
+		this.category = taskFavoriteDto.getCategory();
+		this.description = taskFavoriteDto.getDescription();
+		this.unixMillisEarliestStartTime = new Timestamp(taskFavoriteDto.getUnixMillisEarliestStartTime());
+		this.user = taskFavoriteDto.getUser();
+	}
 
 	/**
 	 * id와 unixMillisEarliestStartTime은 필드 레벨에서 설정한다.

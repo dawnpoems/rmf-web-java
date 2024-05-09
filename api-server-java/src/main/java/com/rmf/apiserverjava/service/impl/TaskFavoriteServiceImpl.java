@@ -1,6 +1,7 @@
 package com.rmf.apiserverjava.service.impl;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,11 +39,24 @@ public class TaskFavoriteServiceImpl implements TaskFavoriteService {
 
 	/**
 	 * TaskFavorite를 즐겨찾기에 추가한다.
+	 * 이미 존재하는 TaskFavorite라면 업데이트한다.
 	 */
 	@Override
+	@Transactional
 	public TaskFavorite postFavoriteTask(TaskFavoriteDto taskFavoriteDto) {
-		TaskFavorite taskFavorite = TaskFavoriteDto.MapStruct.INSTANCE.toEntity(taskFavoriteDto);
-		return taskFavoriteRepository.save(taskFavorite);
+		TaskFavorite taskFavorite;
+		String dtoId = taskFavoriteDto.getId();
+		if (dtoId == null) {
+			TaskFavorite newTaskFavorite = TaskFavoriteDto.MapStruct.INSTANCE.toEntity(taskFavoriteDto);
+			TaskFavorite saved = taskFavoriteRepository.save(newTaskFavorite);
+			taskFavorite = saved;
+		} else {
+			TaskFavorite exist = taskFavoriteRepository.findById(dtoId)
+				.orElseThrow(() -> new NotFoundException(String.format(FAVORITE_TASK_NOT_FOUND, dtoId)));
+			exist.update(taskFavoriteDto);
+			taskFavorite = exist;
+		}
+		return taskFavorite;
 	}
 
 	/**

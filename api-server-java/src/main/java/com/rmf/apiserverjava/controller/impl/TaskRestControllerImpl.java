@@ -64,16 +64,26 @@ public class TaskRestControllerImpl implements TaskRestController {
 	@GetMapping("")
 	public List<TaskStateApi> queryTaskState(
 		@RequestParam(name = "task_id", required = false) String taskId,
+		@RequestParam(name = "category", required = false) String category,
 		@RequestParam(name = "assigned_to", required = false) String assignedTo,
 		@RequestParam(name = "start_time_between", required = false) String startTimeBetween,
 		@RequestParam(name = "finish_time_between", required = false) String finishTimeBetween,
-		@RequestParam(name = "order_by", required = false) String orderBy,
-		@ModelAttribute TaskStatesQueryRequestDto taskStatesQueryRequestDto) {
-		taskStatesQueryRequestDto.setTaskId(taskId);
-		taskStatesQueryRequestDto.setAssignedTo(assignedTo);
-		taskStatesQueryRequestDto.setStartTimeBetween(startTimeBetween);
-		taskStatesQueryRequestDto.setFinishTimeBetween(finishTimeBetween);
-		taskStatesQueryRequestDto.setOrderBy(orderBy);
+		@RequestParam(name = "status", required = false) String status,
+		@RequestParam(name = "limit", required = false) Integer limit,
+		@RequestParam(name = "offset", required = false) Integer offset,
+		@RequestParam(name = "order_by", required = false) String orderBy) {
+
+		TaskStatesQueryRequestDto taskStatesQueryRequestDto = TaskStatesQueryRequestDto.builder()
+			.taskId(taskId)
+			.category(category)
+			.assignedTo(assignedTo)
+			.startTimeBetween(startTimeBetween)
+			.finishTimeBetween(finishTimeBetween)
+			.status(status)
+			.limit(limit)
+			.offset(offset)
+			.orderBy(orderBy)
+			.build();
 		return taskService.getTaskStateList(taskStatesQueryRequestDto);
 	}
 

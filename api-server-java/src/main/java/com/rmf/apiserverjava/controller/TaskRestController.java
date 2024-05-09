@@ -3,6 +3,7 @@ package com.rmf.apiserverjava.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.rmf.apiserverjava.dto.tasks.TaskStatesQueryRequestDto;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
@@ -22,10 +23,10 @@ public interface TaskRestController {
 	/*
 	 * 쿼리파라미터를 기준으로 TaskState의 목록을 조회한다.
 	 * */
-	List<TaskStateApi> queryTaskState(
-		String taskId, String assignedTo,
-		String startTimeBetween, String finishTimeBetween, String orderBy,
-		TaskStatesQueryRequestDto taskStatesQueryRequestDto);
+	List<TaskStateApi> queryTaskState(String taskId,
+		String category, String assignedTo,
+		String startTimeBetween, String finishTimeBetween, String status,
+		Integer limit, Integer offset, String orderBy);
 
 	/*
 	 * TaskId를 기준으로 TaskState를 조회한다.
