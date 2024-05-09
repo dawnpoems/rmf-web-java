@@ -101,6 +101,16 @@ export class RmfIngress {
       basePath: appConfig.rmfServerUrl,
     });
 
+    axiosInst.interceptors.response.use((res) => res, (err) => {
+      if (err.response?.status === 401) {
+        window.location.href = '/login';
+      }
+      if (err.response?.status === 403) {
+        window.location.href = '/';
+      }
+      return Promise.reject(err);
+    });
+
     this.beaconsApi = new BeaconsApi(apiConfig, undefined, axiosInst);
     this.buildingApi = new BuildingApi(apiConfig, undefined, axiosInst);
     this.defaultApi = new DefaultApi(apiConfig, undefined, axiosInst);
