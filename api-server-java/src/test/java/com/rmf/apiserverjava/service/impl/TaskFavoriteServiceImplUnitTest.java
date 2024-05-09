@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import com.rmf.apiserverjava.config.annotation.UnitTest;
 import com.rmf.apiserverjava.dto.tasks.TaskFavoriteDto;
 import com.rmf.apiserverjava.entity.tasks.TaskFavorite;
+import com.rmf.apiserverjava.global.exception.custom.ForbiddenException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.repository.TaskFavoriteRepository;
 
@@ -84,7 +85,7 @@ class TaskFavoriteServiceImplUnitTest {
 			//Act
 			//Assert
 			assertThatThrownBy(() -> taskFavoriteServiceImpl
-				.deleteFavoriteTask(notExistId))
+				.deleteFavoriteTask(notExistId, "user"))
 				.isInstanceOf(NotFoundException.class);
 		}
 
@@ -93,15 +94,34 @@ class TaskFavoriteServiceImplUnitTest {
 		void ifExistDeleteSuccess() {
 			//Arrange
 			String existId = "existId";
+			String user = "user";
 			TaskFavorite taskFavorite = mock(TaskFavorite.class);
 			when(taskFavoriteRepository.findById(eq(existId))).thenReturn(java.util.Optional.of(taskFavorite));
+			when(taskFavorite.getUser()).thenReturn(user);
 
 			//Act
-			taskFavoriteServiceImpl.deleteFavoriteTask(existId);
+			taskFavoriteServiceImpl.deleteFavoriteTask(existId, user);
 
 			//Assert
 			verify(taskFavoriteRepository).delete(eq(taskFavorite));
+		}
 
+
+		@Test
+		@DisplayName("DB에 해당하는 ID의 TaskFavorite가 존재하지만 본인의 task가 아닌 경우 삭제를 거부한다")
+		void ifExistDeleteFailByForbiddenAccess() {
+			//Arrange
+			String existId = "existId";
+			String user = "user";
+			String differentUser = "differentUser";
+			TaskFavorite taskFavorite = mock(TaskFavorite.class);
+			when(taskFavoriteRepository.findById(eq(existId))).thenReturn(java.util.Optional.of(taskFavorite));
+			when(taskFavorite.getUser()).thenReturn(user);
+
+			//Act
+			assertThatThrownBy(() -> taskFavoriteServiceImpl
+				.deleteFavoriteTask(existId, differentUser))
+				.isInstanceOf(ForbiddenException.class);
 		}
 	}
 }

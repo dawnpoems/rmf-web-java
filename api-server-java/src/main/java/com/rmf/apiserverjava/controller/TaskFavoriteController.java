@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 
+import com.rmf.apiserverjava.dto.jwt.JwtUserInfoDto;
 import com.rmf.apiserverjava.dto.tasks.TaskFavoriteDto;
 
 /**
@@ -14,9 +15,9 @@ import com.rmf.apiserverjava.dto.tasks.TaskFavoriteDto;
  * </p>
  */
 public interface TaskFavoriteController {
-	ResponseEntity<List<TaskFavoriteDto>> getFavoritesTasks();
+	ResponseEntity<List<TaskFavoriteDto>> getFavoritesTasks(JwtUserInfoDto jwtUserInfoDto);
 
-	ResponseEntity<TaskFavoriteDto> postFavoriteTask(TaskFavoriteDto taskFavoriteDto);
+	ResponseEntity<TaskFavoriteDto> postFavoriteTask(TaskFavoriteDto taskFavoriteDto, JwtUserInfoDto jwtUserInfoDto);
 
-	ResponseEntity<Void> deleteFavoriteTask(String favoriteTaskId);
+	ResponseEntity<Void> deleteFavoriteTask(String favoriteTaskId, JwtUserInfoDto jwtUserInfoDto);
 }

@@ -27,6 +27,7 @@ public interface TaskFavoriteService {
 	/**
 	 * TaskFavorite를 즐겨찾기에서 삭제한다.
 	 * 존재하지 않는다면 404 예외를 발생시킨다.
+	 * 본인의 TaskFavorite가 아니라면 403 예외를 발생시킨다.
 	 */
-	void deleteFavoriteTask(String favoriteTaskId);
+	void deleteFavoriteTask(String favoriteTaskId, String user);
 }

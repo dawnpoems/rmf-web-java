@@ -13,12 +13,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.rmf.apiserverjava.controller.TaskFavoriteController;
+import com.rmf.apiserverjava.dto.jwt.JwtUserInfoDto;
 import com.rmf.apiserverjava.dto.tasks.TaskFavoriteDto;
 import com.rmf.apiserverjava.entity.tasks.TaskFavorite;
+import com.rmf.apiserverjava.global.annotation.jwt.JwtUserInfo;
 import com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvice;
 import com.rmf.apiserverjava.service.TaskFavoriteService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -34,14 +37,11 @@ import lombok.RequiredArgsConstructor;
  *	TaskFavoriteController의 구현체
  * </p>
  */
-// TODO: User 기능 구현 후 연동 필요
 @Tag(name = "TaskFavorite")
 @RestController
 @RequestMapping("/favorite_tasks")
 @RequiredArgsConstructor
 public class TaskFavoriteControllerImpl implements TaskFavoriteController {
-	public static final String USERNAME = "username";
-
 	private final TaskFavoriteService taskFavoriteService;
 
 	@Override
@@ -50,9 +50,10 @@ public class TaskFavoriteControllerImpl implements TaskFavoriteController {
 		@ApiResponse(responseCode = "200", description = "FavoritesTasks 조회 성공"),
 	})
 	@GetMapping
-	public ResponseEntity<List<TaskFavoriteDto>> getFavoritesTasks() {
+	public ResponseEntity<List<TaskFavoriteDto>> getFavoritesTasks(
+		@Parameter(hidden = true) @JwtUserInfo JwtUserInfoDto jwtUserInfoDto) {
 
-		List<TaskFavorite> taskFavorites = taskFavoriteService.getFavoritesTasks(USERNAME);
+		List<TaskFavorite> taskFavorites = taskFavoriteService.getFavoritesTasks(jwtUserInfoDto.getUsername());
 		List<TaskFavoriteDto> taskFavoritesDto = taskFavorites.stream()
 			.map(TaskFavoriteDto.MapStruct.INSTANCE::toDto)
 			.collect(Collectors.toList());
@@ -65,7 +66,10 @@ public class TaskFavoriteControllerImpl implements TaskFavoriteController {
 		@ApiResponse(responseCode = "200", description = "FavoritesTasks 생성 성공"),
 	})
 	@PostMapping
-	public ResponseEntity<TaskFavoriteDto> postFavoriteTask(@RequestBody @Valid TaskFavoriteDto taskFavoriteDto) {
+	public ResponseEntity<TaskFavoriteDto> postFavoriteTask(
+		@RequestBody @Valid TaskFavoriteDto taskFavoriteDto,
+		@Parameter(hidden = true) @JwtUserInfo JwtUserInfoDto jwtUserInfoDto) {
+		taskFavoriteDto.setUser(jwtUserInfoDto.getUsername());
 		TaskFavorite taskFavorite = taskFavoriteService.postFavoriteTask(taskFavoriteDto);
 		TaskFavoriteDto taskFavoriteDtoResponse = TaskFavoriteDto.MapStruct.INSTANCE.toDto(taskFavorite);
 		return ResponseEntity.ok(taskFavoriteDtoResponse);
@@ -74,13 +78,18 @@ public class TaskFavoriteControllerImpl implements TaskFavoriteController {
 	@Override
 	@Operation(summary = "DELETE FavoritesTasks", description = "ID를 통해 FavoritesTasks를 삭제합니다.")
 	@ApiResponses({
-		@ApiResponse(responseCode = "200", description = "FavoritesTasks 삭제 성공"),
-		@ApiResponse(responseCode = "404", description = "FavoritesTasks 삭제 실패",
+		@ApiResponse(responseCode = "200", description = "FavoritesTasks 삭제에 성공합니다."),
+		@ApiResponse(responseCode = "404", description = "FavoritesTasks가 존재하지 않습니다.",
+			content = @Content(schema = @Schema(implementation = GlobalExceptionHandlerAdvice.ErrorResponse.class))),
+		@ApiResponse(responseCode = "403", description = "FavoritesTasks를 삭제할 권한이 없습니다.",
 			content = @Content(schema = @Schema(implementation = GlobalExceptionHandlerAdvice.ErrorResponse.class))),
 	})
 	@DeleteMapping("/{favoriteTaskId}")
-	public ResponseEntity<Void> deleteFavoriteTask(@PathVariable String favoriteTaskId) {
-		taskFavoriteService.deleteFavoriteTask(favoriteTaskId);
+	public ResponseEntity<Void> deleteFavoriteTask(
+		@PathVariable String favoriteTaskId,
+		@Parameter(hidden = true) @JwtUserInfo JwtUserInfoDto jwtUserInfoDto) {
+
+		taskFavoriteService.deleteFavoriteTask(favoriteTaskId, jwtUserInfoDto.getUsername());
 		return ResponseEntity.ok().build();
 	}
 }

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.global.exception.custom.DateTimeParseException;
+import com.rmf.apiserverjava.global.exception.custom.ForbiddenException;
 import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentException;
 import com.rmf.apiserverjava.global.exception.custom.JsonProcessingException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
@@ -86,5 +87,12 @@ public class GlobalExceptionHandlerAdvice {
 		log.error(ex.getMessage());
 		ErrorResponse response = new ErrorResponse(ex.getMessage());
 		return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler({ForbiddenException.class})
+	public ResponseEntity<ErrorResponse> validException(ForbiddenException ex) {
+		log.error(ex.getMessage());
+		ErrorResponse response = new ErrorResponse(ex.getMessage());
+		return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
 	}
 }

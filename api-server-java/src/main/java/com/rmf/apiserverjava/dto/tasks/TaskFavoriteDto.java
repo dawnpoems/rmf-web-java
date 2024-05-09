@@ -41,8 +41,6 @@ public class TaskFavoriteDto {
 
 	private Map<String, Object> description = new HashMap<>();
 
-	@NotNull
-	@NotEmpty
 	private String user;
 
 	@Builder
