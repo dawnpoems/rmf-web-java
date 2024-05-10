@@ -14,8 +14,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TaskStatesQueryDto {
 
-	@JsonProperty("task_id")
-	private List<String> taskId;
+	@JsonProperty("id")
+	private List<String> id;
 	private List<String> category;
 	@JsonProperty("assigned_to")
 	private List<String> assignedTo;
@@ -26,11 +26,9 @@ public class TaskStatesQueryDto {
 	private List<String> status;
 
 	@Builder
-	public TaskStatesQueryDto(List<String> taskId,
-			List<String> category, List<String> assignedTo,
-			TimeRangeDto startTimeBetween, TimeRangeDto finishTimeBetween,
-			List<String> status) {
-		this.taskId = taskId;
+	public TaskStatesQueryDto(List<String> id, List<String> category, List<String> assignedTo,
+		TimeRangeDto startTimeBetween, TimeRangeDto finishTimeBetween, List<String> status) {
+		this.id = id;
 		this.category = category;
 		this.assignedTo = assignedTo;
 		this.startTimeBetween = startTimeBetween;

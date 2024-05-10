@@ -96,12 +96,17 @@ public class BeaconsIntegrationTest {
 		@DisplayName("존재하는 beaconId로 요청하면 해당 BeaconStateDto를 반환한다.")
 		void exist() throws Exception {
 			//Arrange
-			BeaconState beaconState = new BeaconState("b1", 1, "category", 1, "level");
+			BeaconState beaconState
+				= BeaconState.builder()
+				.id("b1")
+				.online(1)
+				.category("category")
+				.activated(1)
+				.build();
 			em.persist(beaconState);
 			em.flush();
 			em.clear();
 			//Act
-			// objectMapper.setPropertyNamingStrategy(PropertyNamingStrategy.SNAKE_CASE);
 			String response = mockMvc.perform(get("/beacons/" + beaconState.getId()))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			BeaconStateDto beaconStateDto = objectMapper.readValue(response, BeaconStateDto.class);
@@ -124,48 +129,35 @@ public class BeaconsIntegrationTest {
 		@DisplayName("존재하지 않는 beaconId로 요청하면 새로운 BeaconState를 생성하고, 해당하는 BeaconStateDto를 반환한다.")
 		void create() throws Exception {
 			//Arrange
-			BeaconStateDto beaconStateDto1 = new BeaconStateDto("b1", false, "category1", false, "level1");
-			BeaconStateDto beaconStateDto2 = new BeaconStateDto("b2", true, "category2", true, "level2");
-
+			BeaconStateDto beaconStateDto = new BeaconStateDto("b1", false, "category1", false, "level1");
 
 			//Act
-			mockMvc.perform(post("/beacons")
+			String content = mockMvc.perform(post("/beacons")
 				.contentType("application/x-www-form-urlencoded")
-				.param("beacon_id", beaconStateDto1.getBeacon_id())
-				.param("online", String.valueOf(beaconStateDto1.getOnline()))
-				.param("category", beaconStateDto1.getCategory())
-				.param("activated", String.valueOf(beaconStateDto1.getActivated()))
-				.param("level", beaconStateDto1.getLevel())
-			).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-
-			mockMvc.perform(post("/beacons")
-				.contentType("application/x-www-form-urlencoded")
-				.param("beacon_id", beaconStateDto2.getBeacon_id())
-				.param("online", String.valueOf(beaconStateDto2.getOnline()))
-				.param("category", beaconStateDto2.getCategory())
-				.param("activated", String.valueOf(beaconStateDto2.getActivated()))
-				.param("level", beaconStateDto2.getLevel())
+				.param("beacon_id", beaconStateDto.getBeacon_id())
+				.param("online", String.valueOf(beaconStateDto.getOnline()))
+				.param("category", beaconStateDto.getCategory())
+				.param("activated", String.valueOf(beaconStateDto.getActivated()))
+				.param("level", beaconStateDto.getLevel())
 			).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
 
 			//Assert
-			BeaconState beaconState1 = em.find(BeaconState.class, beaconStateDto1.getBeacon_id());
-			assertThat(beaconState1).isNotNull();
-			assertThat(beaconState1.getId()).isEqualTo(beaconStateDto1.getBeacon_id());
-			assertThat(beaconState1.getOnline()).isEqualTo(beaconStateDto1.getOnline() ? 1 : 0);
-			assertThat(beaconState1.getCategory()).isEqualTo(beaconStateDto1.getCategory());
-			assertThat(beaconState1.getActivated()).isEqualTo(beaconStateDto1.getActivated() ? 1 : 0);
-			assertThat(beaconState1.getLevel()).isEqualTo(beaconStateDto1.getLevel());
+			BeaconState beaconStateDB = em.find(BeaconState.class, beaconStateDto.getBeacon_id());
+			assertThat(beaconStateDB).isNotNull();
+			assertThat(beaconStateDB.getId()).isEqualTo(beaconStateDto.getBeacon_id());
+			assertThat(beaconStateDB.getOnline()).isEqualTo(beaconStateDto.getOnline() ? 1 : 0);
+			assertThat(beaconStateDB.getCategory()).isEqualTo(beaconStateDto.getCategory());
+			assertThat(beaconStateDB.getActivated()).isEqualTo(beaconStateDto.getActivated() ? 1 : 0);
+			assertThat(beaconStateDB.getLevel()).isEqualTo(beaconStateDto.getLevel());
 
-			BeaconState beaconState2 = em.find(BeaconState.class, beaconStateDto2.getBeacon_id());
-			assertThat(beaconState2).isNotNull();
-			assertThat(beaconState2.getId()).isEqualTo(beaconStateDto2.getBeacon_id());
-			assertThat(beaconState2.getOnline()).isEqualTo(beaconStateDto2.getOnline() ? 1 : 0);
-			assertThat(beaconState2.getCategory()).isEqualTo(beaconStateDto2.getCategory());
-			assertThat(beaconState2.getActivated()).isEqualTo(beaconStateDto2.getActivated() ? 1 : 0);
-			assertThat(beaconState2.getLevel()).isEqualTo(beaconStateDto2.getLevel());
+			BeaconStateDto beaconStateDtoResponse = objectMapper.readValue(content, BeaconStateDto.class);
+			assertThat(beaconStateDtoResponse).isNotNull();
+			assertThat(beaconStateDtoResponse.getBeacon_id()).isEqualTo(beaconStateDto.getBeacon_id());
+			assertThat(beaconStateDtoResponse.getOnline()).isEqualTo(beaconStateDto.getOnline());
+			assertThat(beaconStateDtoResponse.getCategory()).isEqualTo(beaconStateDto.getCategory());
+			assertThat(beaconStateDtoResponse.getActivated()).isEqualTo(beaconStateDto.getActivated());
+			assertThat(beaconStateDtoResponse.getLevel()).isEqualTo(beaconStateDto.getLevel());
 		}
-
-
 
 		@Test
 		@DisplayName("존재하는 beaconId로 요청하면 해당 BeaconState를 업데이트하고, 해당하는 BeaconStateDto를 반환한다.")
@@ -177,7 +169,7 @@ public class BeaconsIntegrationTest {
 			em.clear();
 			BeaconStateDto beaconStateDto = new BeaconStateDto("exist", true, "category", true, "level");
 			//Act
-			mockMvc.perform(post("/beacons")
+			String content = mockMvc.perform(post("/beacons")
 				.contentType("application/x-www-form-urlencoded")
 				.param("beacon_id", beaconStateDto.getBeacon_id())
 				.param("online", String.valueOf(beaconStateDto.getOnline()))
@@ -193,6 +185,139 @@ public class BeaconsIntegrationTest {
 			assertThat(updatedBeaconState.getCategory()).isEqualTo(beaconStateDto.getCategory());
 			assertThat(updatedBeaconState.getActivated()).isEqualTo(beaconStateDto.getActivated() ? 1 : 0);
 			assertThat(updatedBeaconState.getLevel()).isEqualTo(beaconStateDto.getLevel());
+
+			BeaconStateDto beaconStateDtoResponse = objectMapper.readValue(content, BeaconStateDto.class);
+			assertThat(beaconStateDtoResponse).isNotNull();
+			assertThat(beaconStateDtoResponse.getBeacon_id()).isEqualTo(beaconStateDto.getBeacon_id());
+			assertThat(beaconStateDtoResponse.getOnline()).isEqualTo(beaconStateDto.getOnline());
+			assertThat(beaconStateDtoResponse.getCategory()).isEqualTo(beaconStateDto.getCategory());
+			assertThat(beaconStateDtoResponse.getActivated()).isEqualTo(beaconStateDto.getActivated());
+			assertThat(beaconStateDtoResponse.getLevel()).isEqualTo(beaconStateDto.getLevel());
+		}
+
+		@Test
+		@DisplayName("생성 뒤 같은 beacon_id로 업데이트를 수행할 경우 정상적으로 업데이트한다.")
+		void createAndUpdate() throws Exception {
+			//Arrange
+			BeaconStateDto beaconStateDto = new BeaconStateDto("exist", true, "category", true, "level");
+			//Act
+			mockMvc.perform(post("/beacons")
+				.contentType("application/x-www-form-urlencoded")
+				.param("beacon_id", beaconStateDto.getBeacon_id())
+				.param("online", String.valueOf(beaconStateDto.getOnline()))
+				.param("category", beaconStateDto.getCategory())
+				.param("activated", String.valueOf(beaconStateDto.getActivated()))
+				.param("level", beaconStateDto.getLevel())
+			).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+
+			//Assert
+			BeaconState createdBeaconState = em.find(BeaconState.class, beaconStateDto.getBeacon_id());
+			assertThat(createdBeaconState).isNotNull();
+			assertThat(createdBeaconState.getId()).isEqualTo(beaconStateDto.getBeacon_id());
+			assertThat(createdBeaconState.getOnline()).isEqualTo(beaconStateDto.getOnline() ? 1 : 0);
+			assertThat(createdBeaconState.getCategory()).isEqualTo(beaconStateDto.getCategory());
+			assertThat(createdBeaconState.getActivated()).isEqualTo(beaconStateDto.getActivated() ? 1 : 0);
+			assertThat(createdBeaconState.getLevel()).isEqualTo(beaconStateDto.getLevel());
+
+			//Arrange
+			BeaconStateDto beaconStateUpdateDto
+				= new BeaconStateDto("exist", false, "updatedCategory", false, "updatedLevel");
+
+			//Act
+			String content = mockMvc.perform(post("/beacons")
+				.contentType("application/x-www-form-urlencoded")
+				.param("beacon_id", beaconStateUpdateDto.getBeacon_id())
+				.param("online", String.valueOf(beaconStateUpdateDto.getOnline()))
+				.param("category", beaconStateUpdateDto.getCategory())
+				.param("activated", String.valueOf(beaconStateUpdateDto.getActivated()))
+				.param("level", beaconStateUpdateDto.getLevel())
+			).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+			//Assert
+			BeaconState updatedBeaconState = em.find(BeaconState.class, beaconStateUpdateDto.getBeacon_id());
+			assertThat(updatedBeaconState).isNotNull();
+			assertThat(createdBeaconState.getId()).isEqualTo(beaconStateUpdateDto.getBeacon_id());
+			assertThat(createdBeaconState.getOnline()).isEqualTo(beaconStateUpdateDto.getOnline() ? 1 : 0);
+			assertThat(createdBeaconState.getCategory()).isEqualTo(beaconStateUpdateDto.getCategory());
+			assertThat(createdBeaconState.getActivated()).isEqualTo(beaconStateUpdateDto.getActivated() ? 1 : 0);
+			assertThat(createdBeaconState.getLevel()).isEqualTo(beaconStateUpdateDto.getLevel());
+
+			BeaconStateDto beaconStateDtoResponse = objectMapper.readValue(content, BeaconStateDto.class);
+			assertThat(beaconStateDtoResponse).isNotNull();
+			assertThat(beaconStateDtoResponse.getBeacon_id()).isEqualTo(beaconStateUpdateDto.getBeacon_id());
+			assertThat(beaconStateDtoResponse.getOnline()).isEqualTo(beaconStateUpdateDto.getOnline());
+			assertThat(beaconStateDtoResponse.getCategory()).isEqualTo(beaconStateUpdateDto.getCategory());
+			assertThat(beaconStateDtoResponse.getActivated()).isEqualTo(beaconStateUpdateDto.getActivated());
+			assertThat(beaconStateDtoResponse.getLevel()).isEqualTo(beaconStateUpdateDto.getLevel());
+		}
+
+		@Test
+		@DisplayName("beacon_id를 포함하지 않으면 400 BAD_REQUEST 에러코드와 에러 메시지를 반환한다.")
+		void noBeaconId() throws Exception {
+			//Act
+			String content = mockMvc.perform(post("/beacons")
+				.contentType("application/x-www-form-urlencoded")
+				.param("online", "true")
+				.param("category", "category")
+				.param("activated", "true")
+				.param("level", "level")
+			).andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(content).isEqualTo("{\"detail\":\"Invalid Request\"}");
+		}
+
+		@Test
+		@DisplayName("online을 포함하지 않으면 400 BAD_REQUEST 에러코드와 에러 메시지를 반환한다.")
+		void noOnline() throws Exception {
+			//Act
+			String content = mockMvc.perform(post("/beacons")
+				.contentType("application/x-www-form-urlencoded")
+				.param("beacon_id", "beacon_id")
+				.param("category", "category")
+				.param("activated", "true")
+				.param("level", "level")
+			).andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(content).isEqualTo("{\"detail\":\"Invalid Request\"}");
+		}
+
+		@Test
+		@DisplayName("activated를 포함하지 않으면 400 BAD_REQUEST 에러코드와 에러 메시지를 반환한다.")
+		void noCategory() throws Exception {
+			//Act
+			String content = mockMvc.perform(post("/beacons")
+				.contentType("application/x-www-form-urlencoded")
+				.param("beacon_id", "beacon_id")
+				.param("online", "true")
+				.param("category", "category")
+				.param("level", "level")
+			).andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(content).isEqualTo("{\"detail\":\"Invalid Request\"}");
+		}
+
+		@Test
+		@DisplayName("category와 level을 포함하지 않은 경우 정상적으로 생성에 완료한다")
+		void noCategoryAndLevel() throws Exception {
+			//Arrange
+			BeaconStateDto beaconStateDto = new BeaconStateDto("exist", true, null, true, null);
+			//Act
+			mockMvc.perform(post("/beacons")
+				.contentType("application/x-www-form-urlencoded")
+				.param("beacon_id", beaconStateDto.getBeacon_id())
+				.param("online", String.valueOf(beaconStateDto.getOnline()))
+				.param("activated", String.valueOf(beaconStateDto.getActivated()))
+			).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+			//Assert
+			BeaconState updatedBeaconState = em.find(BeaconState.class, beaconStateDto.getBeacon_id());
+			assertThat(updatedBeaconState).isNotNull();
+			assertThat(updatedBeaconState.getId()).isEqualTo(beaconStateDto.getBeacon_id());
+			assertThat(updatedBeaconState.getOnline()).isEqualTo(beaconStateDto.getOnline() ? 1 : 0);
+			assertThat(updatedBeaconState.getCategory()).isNull();
+			assertThat(updatedBeaconState.getActivated()).isEqualTo(beaconStateDto.getActivated() ? 1 : 0);
+			assertThat(updatedBeaconState.getLevel()).isNull();
 		}
 	}
 }

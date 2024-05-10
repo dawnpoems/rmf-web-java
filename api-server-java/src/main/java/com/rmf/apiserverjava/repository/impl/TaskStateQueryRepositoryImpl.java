@@ -45,15 +45,15 @@ public class TaskStateQueryRepositoryImpl implements TaskStateQueryRepository {
 	@Override
 	public List<TaskState> findAllTaskStateByQuery(TaskStatesQueryDto taskStatesQueryDto, PaginationDto paginationDto) {
 		BooleanBuilder condition = new BooleanBuilder();
-		if (taskStatesQueryDto.getTaskId() != null && !taskStatesQueryDto.getTaskId().isEmpty()) {
-			condition.and(qTaskState.id.in(taskStatesQueryDto.getTaskId()));
+		if (taskStatesQueryDto.getId() != null) {
+			condition.and(qTaskState.id.in(taskStatesQueryDto.getId()));
 		}
 
-		if (taskStatesQueryDto.getCategory() != null && !taskStatesQueryDto.getCategory().isEmpty()) {
+		if (taskStatesQueryDto.getCategory() != null) {
 			condition.and(qTaskState.category.in(taskStatesQueryDto.getCategory()));
 		}
 
-		if (taskStatesQueryDto.getAssignedTo() != null && !taskStatesQueryDto.getAssignedTo().isEmpty()) {
+		if (taskStatesQueryDto.getAssignedTo() != null) {
 			condition.and(qTaskState.assignedTo.in(taskStatesQueryDto.getAssignedTo()));
 		}
 
@@ -71,7 +71,7 @@ public class TaskStateQueryRepositoryImpl implements TaskStateQueryRepository {
 			condition.and(qTaskState.unixMillisFinishTime.loe(end));
 		}
 
-		if (taskStatesQueryDto.getStatus() != null && !taskStatesQueryDto.getStatus().isEmpty()) {
+		if (taskStatesQueryDto.getStatus() != null) {
 			condition.and(qTaskState.status.in(taskStatesQueryDto.getStatus()));
 		}
 
@@ -80,7 +80,7 @@ public class TaskStateQueryRepositoryImpl implements TaskStateQueryRepository {
 		if (paginationDto.getLimit() != null && paginationDto.getLimit() > 0) {
 			query.limit(paginationDto.getLimit());
 		}
-		if (paginationDto.getLimit() != null && paginationDto.getOffset() >= 0) {
+		if (paginationDto.getOffset() != null && paginationDto.getOffset() >= 0) {
 			query.offset(paginationDto.getOffset());
 		}
 		if (paginationDto.getOrderBy() != null) {
@@ -100,7 +100,7 @@ public class TaskStateQueryRepositoryImpl implements TaskStateQueryRepository {
 					orderSpecifier = new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.category);
 				} else if (key.equals("assigned_to")) {
 					orderSpecifier = new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.assignedTo);
-				} else if (key.equals("id")) {
+				} else if (key.equals("task_id")) {
 					orderSpecifier = new OrderSpecifier<>(asc ? Order.ASC : Order.DESC, qTaskState.id);
 				} else {
 					continue;

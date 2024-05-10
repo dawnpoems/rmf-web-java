@@ -77,7 +77,7 @@ class TaskStateQueryRepositoryImplUnitTest {
 		@DisplayName("taskId를 이용하여 TaskStateList를 조회한다.")
 		void findAllTaskStateByTaskId() {
 			// Arrange
-			TaskStatesQueryDto taskStatesQueryDto = TaskStatesQueryDto.builder().taskId(Arrays.asList("id")).build();
+			TaskStatesQueryDto taskStatesQueryDto = TaskStatesQueryDto.builder().id(Arrays.asList("id")).build();
 			// Act
 			List<TaskState> allTaskStateByQuery
 				= taskStateQueryRepositoryImpl.findAllTaskStateByQuery(taskStatesQueryDto, mock(PaginationDto.class));

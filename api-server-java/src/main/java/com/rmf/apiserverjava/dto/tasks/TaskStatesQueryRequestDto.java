@@ -27,8 +27,9 @@ public class TaskStatesQueryRequestDto {
 	private String orderBy;
 
 	@Builder
-	public TaskStatesQueryRequestDto(String taskId, String category, String assignedTo, String startTimeBetween,
-		String finishTimeBetween, String status, Integer limit, Integer offset, String orderBy) {
+	public TaskStatesQueryRequestDto(String taskId, String category, String assignedTo,
+		String startTimeBetween, String finishTimeBetween, String status,
+		Integer limit, Integer offset, String orderBy) {
 		this.taskId = taskId;
 		this.category = category;
 		this.assignedTo = assignedTo;

@@ -80,7 +80,7 @@ public class TaskServiceImpl implements TaskService {
 	public List<TaskStateApi> getTaskStateList(TaskStatesQueryRequestDto taskStatesQueryRequestDto) {
 		TaskStatesQueryDto.TaskStatesQueryDtoBuilder builder = TaskStatesQueryDto.builder();
 		if (taskStatesQueryRequestDto.getTaskId() != null) {
-			builder.taskId(List.of(taskStatesQueryRequestDto.getTaskId().split(",")));
+			builder.id(List.of(taskStatesQueryRequestDto.getTaskId().split(",")));
 		}
 		if (taskStatesQueryRequestDto.getCategory() != null) {
 			builder.category(List.of(taskStatesQueryRequestDto.getCategory().split(",")));

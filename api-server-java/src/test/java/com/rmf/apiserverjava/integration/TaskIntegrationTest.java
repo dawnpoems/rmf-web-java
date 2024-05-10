@@ -19,8 +19,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
+import com.rmf.apiserverjava.entity.tasks.TaskEventLogLog;
 import com.rmf.apiserverjava.entity.tasks.TaskRequest;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
+import com.rmf.apiserverjava.rmfapi.Tier;
+import com.rmf.apiserverjava.rmfapi.tasks.TaskEventLogApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
 
@@ -94,7 +97,7 @@ public class TaskIntegrationTest {
 	@DisplayName("GET /tasks")
 	class GetTaskStateList {
 		@Test
-		@DisplayName("쿼리파라미터에 해당하는 taskState가 존재하지 않을 경우 빈 목록을 반환한다.")
+		@DisplayName("taskState가 존재하지 않을 경우 빈 목록을 반환한다.")
 		void getTaskStateListNotFound() throws Exception {
 			//Arrange
 			//Act
@@ -107,8 +110,41 @@ public class TaskIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("쿼리파라미터에 해당하는 taskState가 존재할 경우 taskStateApi 목록을 반환한다.")
+		@DisplayName("taskState가 존재할 경우 taskStateApi 목록을 반환한다.")
 		void getTaskStateListFound() throws Exception {
+			//Arrange
+			String id = "t1";
+			String category = "category";
+			String assignedTo = "assignedTo";
+			String status = "status";
+			TaskStateApi state = TaskStateApi.builder().build();
+			TaskState taskState = TaskState.builder()
+				.id(id).data(state)
+				.category(category)
+				.unixMillisStartTime(0L)
+				.unixMillisFinishTime(10000L)
+				.unixMillisRequestTime(10000L)
+				.assignedTo(assignedTo)
+				.status(status)
+				.build();
+			em.persist(taskState);
+			em.flush();
+			em.clear();
+
+			//Act
+			String rep = mockMvc.perform(get("/tasks"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+			TaskStateApi[] content = objectMapper.readValue(rep, TaskStateApi[].class);
+
+			//Assert
+			assertThat(content).isNotNull();
+			assertThat(content.length).isEqualTo(1);
+		}
+
+		@Test
+		@DisplayName("올바른 쿼리파라미터가 주어질 경우 조건에 맞추어 taskStateApi 목록을 반환한다.")
+		void getTaskStateListFoundInQuery() throws Exception {
 			//Arrange
 			String id = "t1";
 			String category = "category";
@@ -147,6 +183,45 @@ public class TaskIntegrationTest {
 		}
 
 		@Test
+		@DisplayName("올바르지 않은 쿼리파라미터가 주어질 경우 조건을 무시하고 전체 목록을 반환한다")
+		void getTaskStateListWithBadParam() throws Exception {
+			//Arrange
+			String id = "t1";
+			String category = "category";
+			String assignedTo = "assignedTo";
+			String status = "status";
+			TaskStateApi state = TaskStateApi.builder().build();
+			TaskState taskState = TaskState.builder()
+				.id(id).data(state)
+				.category(category)
+				.unixMillisStartTime(0L)
+				.unixMillisFinishTime(10000L)
+				.unixMillisRequestTime(10000L)
+				.assignedTo(assignedTo)
+				.status(status)
+				.build();
+			em.persist(taskState);
+			em.flush();
+			em.clear();
+
+			//Act
+			String rep = mockMvc.perform(get("/tasks")
+					.param("unknown", "unknown")
+					.param("limit", "-1")
+					.param("offset", "-1")
+					.param("order_by", "unknown")
+				)
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+			TaskStateApi[] content = objectMapper.readValue(rep, TaskStateApi[].class);
+
+			//Assert
+			assertThat(content).isNotNull();
+			assertThat(content.length).isEqualTo(1);
+		}
+
+
+		@Test
 		@DisplayName("페이징 조건을 주어서 taskStateApi 목록을 반환한다. 정렬 조건에 따라 순서가 바뀐다.")
 		void getTaskStateListWithPaging() throws Exception {
 			//Arrange
@@ -171,7 +246,7 @@ public class TaskIntegrationTest {
 					.param("limit", "2")
 					.param("offset", "0")
 					.param("order_by",
-						"category,assigned_to,unix_millis_start_time,unix_millis_finish_time,status,id")
+						"category,assigned_to,unix_millis_start_time,unix_millis_finish_time,status,task_id")
 				)
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
@@ -181,7 +256,7 @@ public class TaskIntegrationTest {
 					.param("limit", "2")
 					.param("offset", "0")
 					.param("order_by",
-						"-category,-assigned_to,-unix_millis_start_time,-unix_millis_finish_time,-status,-id")
+						"-category,-assigned_to,-unix_millis_start_time,-unix_millis_finish_time,-status,-task_id")
 				)
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
@@ -272,6 +347,42 @@ public class TaskIntegrationTest {
 			//Assert
 			assertThat(content).isNotNull();
 			assertThat(content).contains("task_id");
+		}
+
+		@Test
+		@DisplayName("쿼리파라미터로 주어진 시간 범위에 해당하는 taskEventLogApi 데이터를 반환한다.")
+		void getTaskLogWithTimeRange() throws Exception {
+			//Arrange
+			TaskEventLog taskLog = TaskEventLog.builder()
+				.taskId("t1")
+				.build();
+			em.persist(taskLog);
+			for (int i = 0; i < 10; i++) {
+				TaskEventLogLog log = TaskEventLogLog.builder()
+					.unixMillisTime(i * 1000)
+					.tier(Tier.info)
+					.text("text")
+					.seq(i)
+					.build();
+				log.setTaskEventLogWithoutRelation(taskLog);
+				em.persist(log);
+			}
+
+			//Act
+			String content = mockMvc.perform(get("/tasks/{taskId}/log", "t1")
+					.param("between", "2000,4000")
+				)
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			assertThat(content).isNotNull();
+			assertThat(content).contains("task_id");
+			TaskEventLogApi taskEventLogApi = objectMapper.readValue(content, TaskEventLogApi.class);
+			assertThat(taskEventLogApi.getLog().size()).isEqualTo(3);
+			taskEventLogApi.getLog().forEach(log -> {
+				assertThat(log.getUnixMillisTime()).isBetween(2000L, 4000L);
+			});
 		}
 	}
 }
