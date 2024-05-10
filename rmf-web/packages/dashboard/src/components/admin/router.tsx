@@ -5,16 +5,19 @@ import { UserListPage } from './user-list-page';
 import { UserProfilePage } from './user-profile-page';
 import React, { useEffect } from 'react';
 import { UserProfileContext } from 'rmf-auth';
+import { AppControllerContext } from '../app-contexts';
 
 export function AdminRouter(): JSX.Element {
+  const { showAlert } = React.useContext(AppControllerContext);
   const profile = React.useContext(UserProfileContext);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!profile?.user.is_admin) {
       navigate('/');
+      showAlert("error", "해당 페이지에 접근할 권한이 없습니다.");
     }
-  }, [profile, navigate]);
+  }, [showAlert, profile, navigate]);
 
   return (
     <>

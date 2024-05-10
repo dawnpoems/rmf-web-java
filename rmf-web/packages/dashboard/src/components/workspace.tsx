@@ -1,10 +1,11 @@
 import AddIcon from '@mui/icons-material/Add';
 import DesignModeIcon from '@mui/icons-material/AutoFixNormal';
 import { Box, Fab, IconButton, Menu, MenuItem, Typography, useTheme } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { WindowContainer, WindowLayout } from 'react-components';
 import { AppControllerContext } from './app-contexts';
 import { AppRegistry } from './app-registry';
+import { useNavigate } from 'react-router-dom';
 
 export interface WorkspaceWindow {
   key: string;
@@ -27,7 +28,17 @@ export function Workspace({
   designMode = false,
   onStateChange,
 }: WorkspaceProps): JSX.Element {
+  const { showAlert } = React.useContext(AppControllerContext);
+  const navigate = useNavigate();
   const [addMenuAnchor, setAddMenuAnchor] = React.useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const redirected = new URLSearchParams(window.location.search).get('redirected')
+    if (redirected) {
+      navigate('/');
+      showAlert("error", "허용되지 않은 요청입니다.");
+    }
+  }, [showAlert, navigate]);
 
   return (
     <>

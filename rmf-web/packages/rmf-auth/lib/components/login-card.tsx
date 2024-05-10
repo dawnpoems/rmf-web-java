@@ -2,6 +2,7 @@ import { Button, styled, TextField, Typography } from '@mui/material';
 import React, { useEffect } from 'react';
 import Authenticator from '../authenticator';
 import { JwtAuthenticator } from '../jwt';
+import { useNavigate } from 'react-router-dom';
 
 const prefix = 'login-card';
 const classes = {
@@ -53,6 +54,15 @@ export const LoginCard = React.forwardRef(
     const [password, setPassword] = React.useState('');
     const [error, setError] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
+    const navigate = useNavigate();
+
+    useEffect(() => {
+      const redirected = new URLSearchParams(window.location.search).get('redirected')
+      if (redirected) {
+        navigate('/login');
+        alert("장시간 미사용으로 로그아웃 되었습니다. 다시 로그인해주세요.")
+      }
+    }, [navigate]);
 
     useEffect(() => {
       if (authenticator && authenticator instanceof JwtAuthenticator) {

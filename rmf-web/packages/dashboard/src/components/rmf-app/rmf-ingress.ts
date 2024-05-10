@@ -103,10 +103,10 @@ export class RmfIngress {
 
     axiosInst.interceptors.response.use((res) => res, (err) => {
       if (err.response?.status === 401) {
-        window.location.href = '/login';
+        window.location.href = '/login?redirected=true';
       }
       if (err.response?.status === 403) {
-        window.location.href = '/';
+        window.location.href = '/?redirected=true';
       }
       return Promise.reject(err);
     });
