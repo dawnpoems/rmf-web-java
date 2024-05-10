@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.quartz.SchedulerException;
@@ -61,9 +63,10 @@ class ScheduledTaskServiceImplUnitTest {
 	@DisplayName("GetScheduledTasks")
 	class GetScheduledTasks {
 
-		@Test
+		@ParameterizedTest
+		@ValueSource(strings = {"id", "-id", "created_by", "-created_by", "no_option"})
 		@DisplayName("조회에 성공할 경우 List<ScheduledTask>를 반환한다.")
-		void getScheduledTasks() {
+		void getScheduledTasks(String orderBy) {
 			// Arrange
 			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
 			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
@@ -83,7 +86,7 @@ class ScheduledTaskServiceImplUnitTest {
 			ScheduledTaskPaginationDto pagination = ScheduledTaskPaginationDto.builder()
 				.start_before("2024-04-28T14:59:59.999Z")
 				.until_after("2024-04-21T15:00:00.000Z")
-				.order_by("id")
+				.order_by(orderBy)
 				.build();
 			ScheduledTaskSearchCondition condition = ScheduledTaskSearchCondition.MapStruct.INSTANCE.toDto(pagination);
 
@@ -118,6 +121,40 @@ class ScheduledTaskServiceImplUnitTest {
 				.startFrom(timestamp)
 				.until(timestamp)
 				.every((short)1)
+				.period(Period.monday)
+				.at("18:44")
+				.build();
+			schedules.add(scheduledTaskScheduleRequestDto);
+			CreateScheduledTaskDto createScheduledTaskDto = CreateScheduledTaskDto.builder()
+				.taskRequest(mock(TaskRequestApi.class))
+				.schedules(schedules)
+				.build();
+			User user = User.builder().username("stub").isAdmin(true).build();
+
+			// Act
+			Optional<ScheduledTask> result = scheduledTaskService.postScheduledTask(createScheduledTaskDto, user);
+
+			// Assert
+			assertThat(result.isPresent()).isTrue();
+			assertThat(result.get()).isEqualTo(scheduledTask);
+		}
+
+		@Test
+		@DisplayName("every가 null인 경우에도 등록에 성공한다.")
+		void saveScheduledTaskWithNoEvery() throws SchedulerException {
+			// Arrange
+			ScheduledTask scheduledTask = mock(ScheduledTask.class);
+			ScheduledTaskSchedule scheduledTaskSchedule = mock(ScheduledTaskSchedule.class);
+
+			when(scheduledTaskRepository.save(any(ScheduledTask.class))).thenReturn(scheduledTask);
+			when(scheduledTaskScheduleRepository.saveAll(anyList())).thenReturn(List.of(scheduledTaskSchedule));
+			doNothing().when(quartzService).scheduleTask(any(ScheduledTask.class));
+
+			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
+			List<ScheduledTaskScheduleRequestDto> schedules = new ArrayList<>();
+			ScheduledTaskScheduleRequestDto scheduledTaskScheduleRequestDto = ScheduledTaskScheduleRequestDto.builder()
+				.startFrom(timestamp)
+				.until(timestamp)
 				.period(Period.monday)
 				.at("18:44")
 				.build();

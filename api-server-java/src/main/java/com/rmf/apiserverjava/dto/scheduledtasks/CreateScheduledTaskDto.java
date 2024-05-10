@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
 import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule;
 import com.rmf.apiserverjava.entity.users.User;
+import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentException;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 
 import lombok.AccessLevel;
@@ -40,6 +41,8 @@ public class CreateScheduledTaskDto {
 	@Mapper
 	public interface MapStruct {
 
+		String SCHEDULE_NEVER_RUN = "Task is never going to run";
+
 		CreateScheduledTaskDto.MapStruct INSTANCE = Mappers.getMapper(CreateScheduledTaskDto.MapStruct.class);
 
 		@Mapping(source = "task_request", target = "taskRequest")
@@ -56,7 +59,7 @@ public class CreateScheduledTaskDto {
 		@Named("scheduleToEntity")
 		default List<ScheduledTaskSchedule> mapScheduleToEntity(List<ScheduledTaskScheduleRequestDto> schedules) {
 			if (schedules == null) {
-				return null;
+				throw new InvalidClientArgumentException(SCHEDULE_NEVER_RUN);
 			}
 			return schedules.stream()
 				.map(ScheduledTaskScheduleRequestDto.MapStruct.INSTANCE::toEntity)

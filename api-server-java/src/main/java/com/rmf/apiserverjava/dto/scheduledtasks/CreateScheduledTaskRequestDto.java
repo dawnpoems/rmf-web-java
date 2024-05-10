@@ -2,15 +2,6 @@ package com.rmf.apiserverjava.dto.scheduledtasks;
 
 import java.util.List;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
-import org.mapstruct.factory.Mappers;
-
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTask;
-import com.rmf.apiserverjava.entity.scheduledtasks.ScheduledTaskSchedule;
-import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 
 import jakarta.validation.constraints.NotNull;

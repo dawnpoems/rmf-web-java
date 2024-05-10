@@ -204,14 +204,12 @@ public class ScheduledTaskIntegrationTest {
 				.labels(Arrays.asList("label1", "label2"))
 				.requester("requester")
 				.build();
-			List<ScheduledTask> scheduledTasks = new ArrayList<>();
 			for (int i = 0; i < 10; i++) {
 				ScheduledTask scheduledTask = ScheduledTask.builder()
 					.taskRequest(taskRequestApi)
 					.createdBy("user")
 					.schedules(List.of(scheduledTaskSchedule))
 					.build();
-				scheduledTasks.add(scheduledTask);
 				em.persist(scheduledTask);
 			}
 			em.flush();
@@ -242,14 +240,12 @@ public class ScheduledTaskIntegrationTest {
 				.labels(Arrays.asList("label1", "label2"))
 				.requester("requester")
 				.build();
-			List<ScheduledTask> scheduledTasks = new ArrayList<>();
 			for (int i = 0; i < 10; i++) {
 				ScheduledTask scheduledTask = ScheduledTask.builder()
 					.taskRequest(taskRequestApi)
 					.createdBy("user")
 					.schedules(List.of(scheduledTaskSchedule))
 					.build();
-				scheduledTasks.add(scheduledTask);
 				em.persist(scheduledTask);
 			}
 			em.flush();
@@ -280,14 +276,12 @@ public class ScheduledTaskIntegrationTest {
 				.labels(Arrays.asList("label1", "label2"))
 				.requester("requester")
 				.build();
-			List<ScheduledTask> scheduledTasks = new ArrayList<>();
 			for (int i = 0; i < 10; i++) {
 				ScheduledTask scheduledTask = ScheduledTask.builder()
 					.taskRequest(taskRequestApi)
 					.createdBy("user")
 					.schedules(List.of(scheduledTaskSchedule))
 					.build();
-				scheduledTasks.add(scheduledTask);
 				em.persist(scheduledTask);
 			}
 			em.flush();
@@ -315,62 +309,9 @@ public class ScheduledTaskIntegrationTest {
 			assertThat(response.size()).isEqualTo(limit);
 		}
 
-		@ParameterizedTest
-		@ValueSource(strings = {"id, -id, order_by, -order_by"})
-		@DisplayName("Pagination - OrderBy가 있는 경우 해당 필드로 정렬된 List<ScheduledTaskResponseDto>를 반환한다.")
-		void paginationWithOrderByString(String orderBy) throws Exception {
-			// Arrange
-			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
-			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
-				.startFrom(timestamp)
-				.until(timestamp)
-				.build();
-			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
-				.unixMillisEarliestStartTime(System.currentTimeMillis())
-				.unixMillisRequestTime(System.currentTimeMillis())
-				.priority(Map.of("key", "value"))
-				.labels(Arrays.asList("label1", "label2"))
-				.requester("requester")
-				.build();
-			List<ScheduledTask> scheduledTasks = new ArrayList<>();
-			for (int i = 0; i < 10; i++) {
-				ScheduledTask scheduledTask = ScheduledTask.builder()
-					.taskRequest(taskRequestApi)
-					.createdBy("user")
-					.schedules(List.of(scheduledTaskSchedule))
-					.build();
-				scheduledTasks.add(scheduledTask);
-				em.persist(scheduledTask);
-			}
-			em.flush();
-			em.clear();
-
-			// Act
-			String startBefore = "2024-04-28T14:59:59.999Z";
-			String untilAfter = "2024-04-21T14:59:59.999Z";
-			int limit = 3;
-			String res = mockMvc.perform(get("/scheduled_tasks")
-					.cookie(cookies.toArray(new Cookie[0]))
-					.queryParam("start_before", startBefore)
-					.queryParam("until_after", untilAfter)
-					.queryParam("limit", String.valueOf(limit))
-					.queryParam("order_by", orderBy))
-				.andExpect(status().isOk())
-				.andReturn()
-				.getResponse()
-				.getContentAsString();
-			List<ScheduledTaskResponseDto> response = ObjectMapperUtils.MAPPER.readValue(res,
-				ObjectMapperUtils.MAPPER.getTypeFactory()
-					.constructCollectionType(List.class, ScheduledTaskResponseDto.class));
-
-			// Assert
-			assertThat(response).isNotNull();
-			assertThat(response.size()).isEqualTo(limit);
-		}
-
 		@Test
-		@DisplayName("Pagination - OrderBy가 있는 경우 해당 필드로 정렬된 List<ScheduledTaskResponseDto>를 반환한다.")
-		void paginationWithOrderBy() throws Exception {
+		@DisplayName("Pagination - OrderBy가 id인 경우 해당 필드로 정렬된 리스트를 반환한다.")
+		void paginationWithOrderById() throws Exception {
 			// Arrange
 			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
 			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
@@ -400,8 +341,8 @@ public class ScheduledTaskIntegrationTest {
 			// Act
 			String startBefore = "2024-04-28T14:59:59.999Z";
 			String untilAfter = "2024-04-21T14:59:59.999Z";
-			int limit = 3;
 			String orderBy = "id";
+			int limit = 3;
 			String res = mockMvc.perform(get("/scheduled_tasks")
 					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("start_before", startBefore)
@@ -425,8 +366,8 @@ public class ScheduledTaskIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("Pagination - OrderBy에 '-'가 있는 경우 역순으로 정렬된 List<ScheduledTaskResponseDto>를 반환한다.")
-		void paginationWithOrderByReverse() throws Exception {
+		@DisplayName("Pagination - OrderBy가 -id인 경우 해당 필드로 역정렬된 리스트를 반환한다.")
+		void paginationWithOrderByIdReverse() throws Exception {
 			// Arrange
 			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
 			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
@@ -456,8 +397,8 @@ public class ScheduledTaskIntegrationTest {
 			// Act
 			String startBefore = "2024-04-28T14:59:59.999Z";
 			String untilAfter = "2024-04-21T14:59:59.999Z";
-			int limit = 3;
 			String orderBy = "-id";
+			int limit = 3;
 			String res = mockMvc.perform(get("/scheduled_tasks")
 					.cookie(cookies.toArray(new Cookie[0]))
 					.queryParam("start_before", startBefore)
@@ -478,6 +419,172 @@ public class ScheduledTaskIntegrationTest {
 			assertThat(response.get(0).getId()).isEqualTo(scheduledTasks.get(scheduledTasks.size() - 1).getId());
 			assertThat(response.get(1).getId()).isEqualTo(scheduledTasks.get(scheduledTasks.size() - 2).getId());
 			assertThat(response.get(2).getId()).isEqualTo(scheduledTasks.get(scheduledTasks.size() - 3).getId());
+		}
+
+		@Test
+		@DisplayName("Pagination - OrderBy가 created_by인 경우 해당 필드로 역정렬된 리스트를 반환한다.")
+		void paginationWithOrderByCreatedBy() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.startFrom(timestamp)
+				.until(timestamp)
+				.build();
+			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			List<ScheduledTask> scheduledTasks = new ArrayList<>();
+			for (int i = 0; i < 10; i++) {
+				ScheduledTask scheduledTask = ScheduledTask.builder()
+					.taskRequest(taskRequestApi)
+					.createdBy("user" + i)
+					.schedules(List.of(scheduledTaskSchedule))
+					.build();
+				scheduledTasks.add(scheduledTask);
+				em.persist(scheduledTask);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String startBefore = "2024-04-28T14:59:59.999Z";
+			String untilAfter = "2024-04-21T14:59:59.999Z";
+			String orderBy = "created_by";
+			int limit = 3;
+			String res = mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
+					.queryParam("start_before", startBefore)
+					.queryParam("until_after", untilAfter)
+					.queryParam("limit", String.valueOf(limit))
+					.queryParam("order_by", orderBy))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+			List<ScheduledTaskResponseDto> response = ObjectMapperUtils.MAPPER.readValue(res,
+				ObjectMapperUtils.MAPPER.getTypeFactory()
+					.constructCollectionType(List.class, ScheduledTaskResponseDto.class));
+
+			// Assert
+			assertThat(response).isNotNull();
+			assertThat(response.size()).isEqualTo(limit);
+			assertThat(response.get(0).getCreatedBy()).isEqualTo(scheduledTasks.get(0).getCreatedBy());
+			assertThat(response.get(1).getCreatedBy()).isEqualTo(scheduledTasks.get(1).getCreatedBy());
+			assertThat(response.get(2).getCreatedBy()).isEqualTo(scheduledTasks.get(2).getCreatedBy());
+		}
+
+		@Test
+		@DisplayName("Pagination - OrderBy가 -created_by인 경우 해당 필드로 역정렬된 리스트를 반환한다.")
+		void paginationWithOrderByCreatedByReverse() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.startFrom(timestamp)
+				.until(timestamp)
+				.build();
+			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			List<ScheduledTask> scheduledTasks = new ArrayList<>();
+			for (int i = 0; i < 10; i++) {
+				ScheduledTask scheduledTask = ScheduledTask.builder()
+					.taskRequest(taskRequestApi)
+					.createdBy("user" + i)
+					.schedules(List.of(scheduledTaskSchedule))
+					.build();
+				scheduledTasks.add(scheduledTask);
+				em.persist(scheduledTask);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String startBefore = "2024-04-28T14:59:59.999Z";
+			String untilAfter = "2024-04-21T14:59:59.999Z";
+			String orderBy = "-created_by";
+			int limit = 3;
+			String res = mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
+					.queryParam("start_before", startBefore)
+					.queryParam("until_after", untilAfter)
+					.queryParam("limit", String.valueOf(limit))
+					.queryParam("order_by", orderBy))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+			List<ScheduledTaskResponseDto> response = ObjectMapperUtils.MAPPER.readValue(res,
+				ObjectMapperUtils.MAPPER.getTypeFactory()
+					.constructCollectionType(List.class, ScheduledTaskResponseDto.class));
+
+			// Assert
+			assertThat(response).isNotNull();
+			assertThat(response.size()).isEqualTo(limit);
+			assertThat(response.get(0).getCreatedBy()).isEqualTo(
+				scheduledTasks.get(scheduledTasks.size() - 1).getCreatedBy());
+			assertThat(response.get(1).getCreatedBy()).isEqualTo(
+				scheduledTasks.get(scheduledTasks.size() - 2).getCreatedBy());
+			assertThat(response.get(2).getCreatedBy()).isEqualTo(
+				scheduledTasks.get(scheduledTasks.size() - 3).getCreatedBy());
+		}
+
+		@Test
+		@DisplayName("Pagination - 해당하는 OrderBy가 없는 경우 기본 리스트를 반환한다.")
+		void paginationWithNoOrderBy() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.from(Instant.parse("2024-04-26T14:59:59.999Z"));
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.startFrom(timestamp)
+				.until(timestamp)
+				.build();
+			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			for (int i = 0; i < 10; i++) {
+				ScheduledTask scheduledTask = ScheduledTask.builder()
+					.taskRequest(taskRequestApi)
+					.createdBy("user" + i)
+					.schedules(List.of(scheduledTaskSchedule))
+					.build();
+				em.persist(scheduledTask);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String startBefore = "2024-04-28T14:59:59.999Z";
+			String untilAfter = "2024-04-21T14:59:59.999Z";
+			String orderBy = "no_option";
+			int limit = 3;
+			String res = mockMvc.perform(get("/scheduled_tasks")
+					.cookie(cookies.toArray(new Cookie[0]))
+					.queryParam("start_before", startBefore)
+					.queryParam("until_after", untilAfter)
+					.queryParam("limit", String.valueOf(limit))
+					.queryParam("order_by", orderBy))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+			List<ScheduledTaskResponseDto> response = ObjectMapperUtils.MAPPER.readValue(res,
+				ObjectMapperUtils.MAPPER.getTypeFactory()
+					.constructCollectionType(List.class, ScheduledTaskResponseDto.class));
+
+			// Assert
+			assertThat(response).isNotNull();
+			assertThat(response.size()).isEqualTo(limit);
 		}
 
 		@Test

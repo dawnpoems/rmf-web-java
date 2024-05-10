@@ -53,5 +53,38 @@ class ScheduledTaskScheduleUnitTest {
 			Assertions.assertThat(startTime).isEqualTo(timestamp.toLocalDateTime().withNano(0));
 			Assertions.assertThat(endTime).isEqualTo(timestamp.toLocalDateTime().withNano(0));
 		}
+
+		@ParameterizedTest
+		@ValueSource(strings = {"monday", "tuesday", "wednesday", "thursday", "friday",
+			"saturday", "sunday", "day", "hour", "minute"})
+		@DisplayName("ScheduledTaskSchedule을 Trigger로 변환합니다.")
+		void toTriggerWithNoEvery(String period) {
+			//Arrange
+			Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.id(1)
+				.startFrom(timestamp)
+				.until(timestamp)
+				.at("18:44")
+				.period(Period.valueOf(period))
+				.build();
+
+			//Act
+			Trigger result = scheduledTaskSchedule.toTrigger();
+			LocalDateTime startTime = result.getStartTime()
+				.toInstant()
+				.atZone(ZoneId.systemDefault())
+				.toLocalDateTime()
+				.withNano(0);
+			LocalDateTime endTime = result.getEndTime()
+				.toInstant()
+				.atZone(ZoneId.systemDefault())
+				.toLocalDateTime()
+				.withNano(0);
+
+			//Assert
+			Assertions.assertThat(startTime).isEqualTo(timestamp.toLocalDateTime().withNano(0));
+			Assertions.assertThat(endTime).isEqualTo(timestamp.toLocalDateTime().withNano(0));
+		}
 	}
 }
