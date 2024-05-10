@@ -107,6 +107,43 @@ jacoco {
     toolVersion = "0.8.8"
 }
 
+def QDomainsFolder = []
+
+for (qPattern in '**/QA'..'**/QZ') {
+    QDomainsFolder.add(qPattern + '**')
+}
+
+def enumsFolder = ['**HealthStatus**', '**Period**', '**Category**']
+
+// dto 및 외부 연동 서비스는 테스트에서 제외
+def jacocoExcludesFolder = [
+        '**/ApiServerJavaApplication**',
+        '**/*Application**',
+        '**/config**',
+        '**/rmfapi**',
+        '**/rosmsgs**',
+        '**/exception**',
+        '**/dto**',
+        '**Converter**',
+        '**/converter**',
+        '**/utils**',
+        '**/rxjava**',
+        '**/mock**',
+        '**/SocketIoControllerImpl**',
+        '**/SocketIoSessionServiceImpl**',
+        '**/ScheduledTaskServiceImpl**',
+        '**/BuildingMapServiceImpl**',
+        '**/PermissionControllerImpl**',
+        '**/DoorServiceImpl**',
+        '**/DoorState**',
+        '**/Health**',
+        '**/jobs**',
+        '**/websocket**',
+        '**/security**',
+        '**/annotation**',
+        '**/constant**',
+] + QDomainsFolder + enumsFolder
+
 // QueryDSL QDomain 테스트에서 제외
 def QDomains = []
 
@@ -125,6 +162,7 @@ def jacocoExcludes = [
         '*.exception.*',
         '*.dto.*',
         '*Converter*',
+        '*.converter*',
         '*.utils.*',
         '*.rxjava.*',
         '*.mock.*',
@@ -154,7 +192,8 @@ jacocoTestReport {
 
     afterEvaluate {
         classDirectories.setFrom(files(classDirectories.files.collect {
-            fileTree(dir: it, exclude: jacocoExcludes)})
+            fileTree(dir: it, excludes: jacocoExcludesFolder)
+        })
         )
     }
 }
@@ -216,7 +255,14 @@ task unitTest(type: Test) {
         jacocoTestCoverageVerification.violationRules.rules.each {
             it.excludes += ['**.controller.**', '**.repository.**']
         }
+
+        jacocoTestReport {
+            classDirectories.setFrom(files(sourceSets.main.output.classesDirs).asFileTree.matching {
+                exclude jacocoExcludesFolder += ['**/controller/**', '**/repository/**']
+            })
+        }
     }
+
 }
 
 //통합 테스트
@@ -236,6 +282,12 @@ task integrationTest(type: Test) {
     doFirst {
         jacocoTestCoverageVerification.violationRules.rules.each {
             it.excludes += ['**.global.**']
+        }
+
+        jacocoTestReport {
+            classDirectories.setFrom(files(sourceSets.main.output.classesDirs).asFileTree.matching {
+                exclude jacocoExcludesFolder += ['**/global/**']
+            })
         }
     }
 }
