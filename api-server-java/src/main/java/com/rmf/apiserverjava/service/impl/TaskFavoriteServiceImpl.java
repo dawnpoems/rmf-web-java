@@ -1,7 +1,6 @@
 package com.rmf.apiserverjava.service.impl;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +52,9 @@ public class TaskFavoriteServiceImpl implements TaskFavoriteService {
 		} else {
 			TaskFavorite exist = taskFavoriteRepository.findById(dtoId)
 				.orElseThrow(() -> new NotFoundException(String.format(FAVORITE_TASK_NOT_FOUND, dtoId)));
+			if (!exist.getUser().equals(taskFavoriteDto.getUser())) {
+				throw new ForbiddenException(String.format(FORBIDDEN_ACCESS, dtoId));
+			}
 			exist.update(taskFavoriteDto);
 			taskFavorite = exist;
 		}

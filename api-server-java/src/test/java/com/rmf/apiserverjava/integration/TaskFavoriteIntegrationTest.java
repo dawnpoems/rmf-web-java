@@ -195,7 +195,7 @@ public class TaskFavoriteIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("Favorite Task 생성 시 id값이 존재하면 업데이트한다.")
+		@DisplayName("Favorite Task 생성 시 id값이 존재하고 동일한 유저일 경우 업데이트한다.")
 		void updateTaskFavorite() throws Exception {
 			//Arrange
 			TaskFavorite taskFavorite = TaskFavorite
@@ -232,67 +232,144 @@ public class TaskFavoriteIntegrationTest {
 			assertThat(taskFavoriteRepository.findAll().size()).isEqualTo(1);
 		}
 
-		@Nested
-		@DisplayName("DELETE /favorite_task/{favoriteTaskId}")
-		class DeleteFavoriteTask {
-			@Test
-			@DisplayName("존재하지 않는 TaskFavorite를 삭제 시도할 경우 404 NOT_FOUND를 반환한다.")
-			void isNotExistDeleteFailedSuccess() throws Exception {
-				//Arrange
-				String notExistTaskId = UUID.randomUUID().toString();
+		@Test
+		@DisplayName("Favorite Task 생성 시 id값이 존재하지만 user가 동일하지 않은 사용자가 요청할 경우 403 에러가 발생한다.")
+		void updateTaskFavoriteFailedDifferentUser() throws Exception {
+			//Arrange
+			TaskFavorite taskFavorite = TaskFavorite
+				.builder()
+				.user(username + "not same")
+				.name("taskName")
+				.category("category")
+				.description(Map.of())
+				.priority(Map.of())
+				.build();
+			em.persist(taskFavorite);
+			em.flush();
+			String existId = taskFavorite.getId();
+			em.clear();
+			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
+				.id(existId)
+				.name("updatedTaskName")
+				.unixMillisEarliestStartTime(1000L)
+				.category("updatedCategory")
+				.build();
+			String taskFavoriteDtoJson = objectMapper.writeValueAsString(taskFavoriteDto);
 
-				//Act
-				//Assert
-				mockMvc.perform(delete("/favorite_task/" + notExistTaskId).cookie(access))
-					.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
-			}
+			//Act
+			//Assert
+			mockMvc.perform(post("/favorite_tasks?")
+					.contentType("application/json").content(taskFavoriteDtoJson).cookie(access))
+				.andExpect(status().isForbidden());
 
-			@Test
-			@DisplayName("존재하는 본인의 TaskFavorite는 ID를 통해 삭제할 수 있다.")
-			void deleteSuccess() throws Exception {
-				//Arrange
-				TaskFavorite taskFavorite = TaskFavorite
-					.builder()
-					.user(username)
-					.name("taskName")
-					.category("category")
-					.description(Map.of())
-					.priority(Map.of())
-					.build();
-				em.persist(taskFavorite);
-				em.flush();
-				String existId = taskFavorite.getId();
-				em.clear();
+		}
 
-				//Act
-				//Assert
-				mockMvc.perform(delete("/favorite_tasks/" + existId).cookie(access))
-					.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-			}
+		@Test
+		@DisplayName("Favorite Task 생성 시 id값이 전달했지만 해당하는 Id의 Favorite Task가 존재하지 않을경우 404 예외를 반환한다.")
+		void updateTaskUpdateFavoriteFailedNotExist() throws Exception {
+			//Arrange
+			TaskFavorite taskFavorite = TaskFavorite
+				.builder()
+				.user(username)
+				.name("taskName")
+				.category("category")
+				.description(Map.of())
+				.priority(Map.of())
+				.build();
+			em.persist(taskFavorite);
+			em.flush();
+			String differentId = taskFavorite.getId() + "different";
+			em.clear();
+			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
+				.id(differentId)
+				.name("updatedTaskName")
+				.unixMillisEarliestStartTime(1000L)
+				.category("updatedCategory")
+				.build();
+			String taskFavoriteDtoJson = objectMapper.writeValueAsString(taskFavoriteDto);
 
-			@Test
-			@DisplayName("존재하지만 본인의 FavoriteTask가 아닌경우 접근이 거부된다.")
-			void deleteFailByForbidden() throws Exception {
-				//Arrange
-				String taskUsername = "taskUsername";
-				TaskFavorite taskFavorite = TaskFavorite
-					.builder()
-					.user(taskUsername)
-					.name("taskName")
-					.category("category")
-					.description(Map.of())
-					.priority(Map.of())
-					.build();
-				em.persist(taskFavorite);
-				em.flush();
-				String existId = taskFavorite.getId();
-				em.clear();
+			//Act
+			//Assert
+			mockMvc.perform(post("/favorite_tasks?")
+					.contentType("application/json").content(taskFavoriteDtoJson).cookie(access))
+				.andExpect(status().isNotFound());
 
-				//Act
-				//Assert
-				mockMvc.perform(delete("/favorite_tasks/" + existId).cookie(access))
-					.andExpect(status().isForbidden()).andReturn().getResponse().getContentAsString();
-			}
+		}
+	}
+
+	@Nested
+	@DisplayName("DELETE /favorite_task/{favoriteTaskId}")
+	class DeleteFavoriteTask {
+		@Test
+		@DisplayName("존재하지 않는 TaskFavorite를 삭제 시도할 경우 404 NOT_FOUND를 반환한다.")
+		void isNotExistDeleteFailedSuccess() throws Exception {
+			//Arrange
+			String notExistTaskId = UUID.randomUUID().toString();
+
+			//Act
+			//Assert
+			mockMvc.perform(delete("/favorite_task/" + notExistTaskId).cookie(access))
+				.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+		}
+
+		@Test
+		@DisplayName("존재하는 본인의 TaskFavorite는 ID를 통해 삭제할 수 있다.")
+		void deleteSuccess() throws Exception {
+			//Arrange
+			TaskFavorite taskFavorite = TaskFavorite
+				.builder()
+				.user(username)
+				.name("taskName")
+				.category("category")
+				.description(Map.of())
+				.priority(Map.of())
+				.build();
+			em.persist(taskFavorite);
+			em.flush();
+			String existId = taskFavorite.getId();
+			em.clear();
+
+			//Act
+			//Assert
+			mockMvc.perform(delete("/favorite_tasks/" + existId).cookie(access))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		}
+
+		@Test
+		@DisplayName("존재하지 않는 TaskFavorite의 삭제시도는 404 예외를 반환한다.")
+		void deleteSuccessFailedByNotExist() throws Exception {
+			//Arrange
+			String notExistId = "notExsist";
+			em.clear();
+
+			//Act
+			//Assert
+			mockMvc.perform(delete("/favorite_tasks/" + notExistId).cookie(access))
+				.andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+		}
+
+		@Test
+		@DisplayName("존재하지만 본인의 FavoriteTask가 아닌경우 접근이 거부된다.")
+		void deleteFailByForbidden() throws Exception {
+			//Arrange
+			String taskUsername = "taskUsername";
+			TaskFavorite taskFavorite = TaskFavorite
+				.builder()
+				.user(taskUsername)
+				.name("taskName")
+				.category("category")
+				.description(Map.of())
+				.priority(Map.of())
+				.build();
+			em.persist(taskFavorite);
+			em.flush();
+			String existId = taskFavorite.getId();
+			em.clear();
+
+			//Act
+			//Assert
+			mockMvc.perform(delete("/favorite_tasks/" + existId).cookie(access))
+				.andExpect(status().isForbidden()).andReturn().getResponse().getContentAsString();
 		}
 	}
 }

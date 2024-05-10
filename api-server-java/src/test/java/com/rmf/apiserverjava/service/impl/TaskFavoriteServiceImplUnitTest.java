@@ -94,15 +94,56 @@ class TaskFavoriteServiceImplUnitTest {
 		void updateTaskFavorite() {
 			//Arrange
 			TaskFavoriteDto dto = mock(TaskFavoriteDto.class);
+			TaskFavorite taskFavorite = mock(TaskFavorite.class);
 			when(dto.getId()).thenReturn("existId");
 			when(taskFavoriteRepository.findById(eq("existId")))
-				.thenReturn(Optional.of(mock(TaskFavorite.class)));
+				.thenReturn(Optional.of(taskFavorite));
+			String userId = "user";
+			when(dto.getUser()).thenReturn(userId);
+			when(taskFavorite.getUser()).thenReturn(userId);
 
 			//Act
 			taskFavoriteServiceImpl.postFavoriteTask(dto);
 
 			//Assert
 			verify(taskFavoriteRepository, never()).save(any(TaskFavorite.class));
+		}
+
+		@Test
+		@DisplayName("id값이 넘어왔지만 본인의 Favorite Task가 아닐 경우 ForbiddenException이 발생한다")
+		void updateTaskFavoriteFailedByDifferentUser() {
+			//Arrange
+			TaskFavoriteDto dto = mock(TaskFavoriteDto.class);
+			TaskFavorite taskFavorite = mock(TaskFavorite.class);
+			when(dto.getId()).thenReturn("existId");
+			when(taskFavoriteRepository.findById(eq("existId")))
+				.thenReturn(Optional.of(taskFavorite));
+			String userId = "user";
+			String differentUser = "differentUser";
+			when(dto.getUser()).thenReturn(userId);
+			when(taskFavorite.getUser()).thenReturn(differentUser);
+
+			//Act
+			//Assert
+			assertThatThrownBy(() -> taskFavoriteServiceImpl
+				.postFavoriteTask(dto))
+				.isInstanceOf(ForbiddenException.class);
+		}
+
+		@Test
+		@DisplayName("id값이 넘어왔지만 존재하지 않는 경우 404 예외가 발생한다")
+		void updateTaskFavoriteFailedByNotExist() {
+			//Arrange
+			TaskFavoriteDto dto = mock(TaskFavoriteDto.class);
+			when(dto.getId()).thenReturn("existId");
+			when(taskFavoriteRepository.findById(eq("existId")))
+				.thenReturn(Optional.empty());
+
+			//Act
+			//Assert
+			assertThatThrownBy(() -> taskFavoriteServiceImpl
+				.postFavoriteTask(dto))
+				.isInstanceOf(NotFoundException.class);
 		}
 	}
 
@@ -138,7 +179,6 @@ class TaskFavoriteServiceImplUnitTest {
 			//Assert
 			verify(taskFavoriteRepository).delete(eq(taskFavorite));
 		}
-
 
 		@Test
 		@DisplayName("DB에 해당하는 ID의 TaskFavorite가 존재하지만 본인의 task가 아닌 경우 삭제를 거부한다")

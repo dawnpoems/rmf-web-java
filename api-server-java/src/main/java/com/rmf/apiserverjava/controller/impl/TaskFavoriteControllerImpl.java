@@ -63,7 +63,9 @@ public class TaskFavoriteControllerImpl implements TaskFavoriteController {
 	@Override
 	@Operation(summary = "Post FavoritesTasks", description = "새로운 FavoritesTasks를 생성합니다.")
 	@ApiResponses({
-		@ApiResponse(responseCode = "200", description = "FavoritesTasks 생성 성공"),
+		@ApiResponse(responseCode = "200", description = "FavoritesTasks 생성/업데이트에 성공합니다."),
+		@ApiResponse(responseCode = "403", description = "본인의 FavoritesTasks가 아니어서 수정할 권한이 없습니다."),
+		@ApiResponse(responseCode = "404", description = "전달한 ID의 해당하는 FavoritesTasks가 존재하지 않아 업데이트에 실패합니다"),
 	})
 	@PostMapping
 	public ResponseEntity<TaskFavoriteDto> postFavoriteTask(
