@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.node.TextNode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -114,17 +115,35 @@ public class TaskStateApi {
 	@Getter
 	@Setter
 	@NoArgsConstructor(access = AccessLevel.PROTECTED)
-	@AllArgsConstructor
 	public static class Booking {
 		private String id;
 		@JsonProperty("unix_millis_earliest_start_time")
 		private Long unixMillisEarliestStartTime;
 		@JsonProperty("unix_millis_request_time")
 		private Long unixMillisRequestTime;
-		//TODO: 타입이 Dict[str, Any], str중에 하나임.
+		//타입이 Map, String 중 하나임.
 		private Object priority;
 		private List<String> labels;
 		private String requester;
+
+		public void setPriority(Object priority) {
+			if (priority instanceof Map || priority instanceof String) {
+				this.priority = priority;
+			}
+		}
+
+		public Booking(String id, Long unixMillisEarliestStartTime, Long unixMillisRequestTime,
+			Object priority, List<String> labels, String requester) {
+			this.id = id;
+			this.unixMillisEarliestStartTime = unixMillisEarliestStartTime;
+			this.unixMillisRequestTime = unixMillisRequestTime;
+			if (priority instanceof Map || priority instanceof String) {
+				this.priority = priority;
+			}
+			this.labels = labels;
+			this.requester = requester;
+		}
+
 	}
 
 	@Setter

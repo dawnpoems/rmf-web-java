@@ -90,7 +90,7 @@ public class FleetAdapterTaskServiceImplIntegrationTest {
 					.assignedTo(TaskStateApi.AssignedTo.builder().name("name").build())
 					.status(TaskStateApi.Status.blocked)
 					.booking(new TaskStateApi.Booking("id",
-						0L, 0L, 1, new ArrayList<>(), "requester"))
+						0L, 0L, Map.of("Str", "obj"), new ArrayList<>(), "requester"))
 					.build();
 				em.persist(TaskState.builder().id("id").data(taskStateApi).build());
 
@@ -100,6 +100,7 @@ public class FleetAdapterTaskServiceImplIntegrationTest {
 				// Assert
 				List<TaskState> all = taskStateRepository.findAll();
 				assertThat(all.size()).isEqualTo(1);
+				assertThat(all.get(0).getData().getBooking().getPriority().toString()).contains("Str=obj");
 			}
 		}
 
