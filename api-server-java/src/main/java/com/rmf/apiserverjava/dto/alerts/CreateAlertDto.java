@@ -7,6 +7,7 @@ import org.mapstruct.factory.Mappers;
 
 import com.rmf.apiserverjava.entity.alerts.Alert;
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
+import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentException;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -59,7 +60,7 @@ public class CreateAlertDto {
 		@Named("valueToCategory")
 		default Alert.Category mapValueToCategory(String value) {
 			return Alert.Category.fromValue(value)
-				.orElseThrow(() -> new BusinessException(VALUE_NOT_EXIST_ALERT_CATEGORY));
+				.orElseThrow(() -> new InvalidClientArgumentException(VALUE_NOT_EXIST_ALERT_CATEGORY));
 		}
 	}
 }

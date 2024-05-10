@@ -151,7 +151,7 @@ public class AlertIntegrationTest {
 	@DisplayName("POST /alerts")
 	class CreateAlert {
 		@Test
-		@DisplayName("기존에 존재하지 않는 alertId로 요청하면 새로운 Alert를 생성한다.")
+		@DisplayName("기존에 존재하지 않는 alertId로 요청하면 새로운 Alert를 생성한다. Id, Category, CreatedTime이 설정되어야 한다.")
 		void notExist() throws Exception {
 			//Arrange
 			String queryFormat = "alert_id=%s&category=%s";
@@ -207,7 +207,7 @@ public class AlertIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("유효하지 않은 category value로 요청하면 500에러를 반환한다")
+		@DisplayName("유효하지 않은 category value로 요청하면 400에러를 반환한다")
 		void invalidCategory() throws Exception {
 			//Arrange
 			String queryFormat = "alert_id=%s&category=%s";
@@ -217,7 +217,47 @@ public class AlertIntegrationTest {
 
 			//Act
 			//Assert
-			mockMvc.perform(post("/alerts?" + query).cookie(access)).andExpect(status().is5xxServerError());
+			mockMvc.perform(post("/alerts?" + query).cookie(access)).andExpect(status().isBadRequest());
+		}
+
+		@Test
+		@DisplayName("category를 null로 요청하면 400에러를 반환한다")
+		void invalidNullCategory() throws Exception {
+			//Arrange
+			String queryFormat = "alert_id=%s";
+			String notExistId = "notExistId";
+			String query = String.format(queryFormat, notExistId);
+
+			//Act
+			//Assert
+			mockMvc.perform(post("/alerts?" + query).cookie(access)).andExpect(status().isBadRequest());
+		}
+
+		@Test
+		@DisplayName("alertId를 null로 요청하면 400에러를 반환한다")
+		void invalidNullAlertId() throws Exception {
+			//Arrange
+			String queryFormat = "category=%s";
+			String category = Alert.Category.DEFAULT.getValue();
+			String query = String.format(queryFormat, category);
+
+			//Act
+			//Assert
+			mockMvc.perform(post("/alerts?" + query).cookie(access)).andExpect(status().isBadRequest());
+		}
+
+		@Test
+		@DisplayName("alertId를 빈 상태로 요청하면 400에러를 반환한다")
+		void invalidEmptyAlertId() throws Exception {
+			//Arrange
+			String queryFormat = "alert_id=%s&category=%s";
+			String category = Alert.Category.DEFAULT.getValue();
+			String alertId = "";
+			String query = String.format(queryFormat, alertId, category);
+
+			//Act
+			//Assert
+			mockMvc.perform(post("/alerts?" + query).cookie(access)).andExpect(status().isBadRequest());
 		}
 	}
 
@@ -286,6 +326,10 @@ public class AlertIntegrationTest {
 			String res = mockMvc.perform(post("/alerts/" + existId).cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			AlertResponseDto response = objectMapper.readValue(res, AlertResponseDto.class);
+			em.flush();
+			em.clear();
+			TaskEventLog taskEventLogResult = taskEventLogRepository.findById(existId).get();
+			TaskState taskStateResult = em.find(TaskState.class, existId);
 
 			//Assert
 			assertThat(response.getId()).contains(existId + Alert.ACK_ID_PREFIX);
@@ -293,6 +337,8 @@ public class AlertIntegrationTest {
 			assertThat(response.getCategory()).isEqualTo(category);
 			assertThat(response.getUnixMillisCreatedTime()).isEqualTo(unixMillis);
 			assertThat(response.getAcknowledgedBy()).isEqualTo(tokenUsername);
+			assertThat(taskStateResult.getData().getPhases().size()).isEqualTo(1);
+			assertThat(taskEventLogResult.getPhases().size()).isEqualTo(1);
 		}
 
 		@Test

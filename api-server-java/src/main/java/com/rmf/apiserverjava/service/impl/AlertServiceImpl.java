@@ -49,25 +49,32 @@ public class AlertServiceImpl implements AlertService {
 	 * </p>
 	 */
 	@Override
-	@Transactional
 	public Optional<Alert> createAlert(CreateAlertDto createAlertDto) {
 		try {
-			Optional<Alert> existAlertOptional = alertRepository.findById(createAlertDto.getAlertId());
-			Alert result;
-			if (existAlertOptional.isPresent()) {
-				Alert existingAlert = existAlertOptional.get();
-				existingAlert.update(createAlertDto.getCategory());
-				result = existingAlert;
-			} else {
-				Alert newAlert = CreateAlertDto.MapStruct.INSTANCE.toEntity(createAlertDto);
-				alertRepository.save(newAlert);
-				result = newAlert;
-			}
-			alertEvents.getAlertsEvent().onNext(AlertResponseDto.MapStruct.INSTANCE.toDto(result));
-			return Optional.of(result);
+			return createAlertLogic(createAlertDto);
 		} catch (Exception e) {
 			return Optional.empty();
 		}
+	}
+
+	/**
+	 * 트랜잭션 경계를 위해 createAlert에서 분리된 메서드
+	 */
+	@Transactional
+	protected Optional<Alert> createAlertLogic(CreateAlertDto createAlertDto) {
+		Optional<Alert> existAlertOptional = alertRepository.findById(createAlertDto.getAlertId());
+		Alert result;
+		if (existAlertOptional.isPresent()) {
+			Alert existingAlert = existAlertOptional.get();
+			existingAlert.update(createAlertDto.getCategory());
+			result = existingAlert;
+		} else {
+			Alert newAlert = CreateAlertDto.MapStruct.INSTANCE.toEntity(createAlertDto);
+			alertRepository.save(newAlert);
+			result = newAlert;
+		}
+		alertEvents.getAlertsEvent().onNext(AlertResponseDto.MapStruct.INSTANCE.toDto(result));
+		return Optional.of(result);
 	}
 
 	/**

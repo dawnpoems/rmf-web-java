@@ -81,6 +81,7 @@ public class AlertRestControllerImpl implements AlertRestController {
 	@Operation(summary = "Create Alert", description = "Alert 생성을 요청합니다.")
 	@ApiResponses({
 		@ApiResponse(responseCode = "200", description = "Alert 생성 성공"),
+		@ApiResponse(responseCode = "400", description = "잘못된 쿼리 파라미터의 전달로 Alert 생성 실패"),
 		@ApiResponse(responseCode = "404", description = "Alert 생성 실패",
 			content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
 	})
