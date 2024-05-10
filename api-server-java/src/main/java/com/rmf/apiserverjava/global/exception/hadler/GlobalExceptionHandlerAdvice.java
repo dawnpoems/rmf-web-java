@@ -15,6 +15,7 @@ import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentExcept
 import com.rmf.apiserverjava.global.exception.custom.JsonProcessingException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.global.exception.custom.SchedulerParseException;
+import com.rmf.apiserverjava.global.exception.custom.UnauthorizedException;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -104,6 +105,13 @@ public class GlobalExceptionHandlerAdvice {
 		log.error(ex.getMessage());
 		ErrorResponse response = new ErrorResponse(ex.getMessage());
 		return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+	}
+
+	@ExceptionHandler({UnauthorizedException.class})
+	public ResponseEntity<ErrorResponse> validException(UnauthorizedException ex) {
+		log.error(ex.getMessage());
+		ErrorResponse response = new ErrorResponse(ex.getMessage());
+		return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
 	}
 
 	@ExceptionHandler({NoResourceFoundException.class})

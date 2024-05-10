@@ -11,6 +11,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.rmf.apiserverjava.global.annotation.jwt.JwtUserInfoArgumentResolver;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
+import com.rmf.apiserverjava.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,8 +27,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ResolverConfig implements WebMvcConfigurer {
 	private final JwtUtil jwtUtil;
+	private final UserRepository userRepository;
 	@Override
 	public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
-		resolvers.add(new JwtUserInfoArgumentResolver(jwtUtil));
+		resolvers.add(new JwtUserInfoArgumentResolver(jwtUtil, userRepository));
 	}
 }

@@ -47,8 +47,8 @@ public class JwtUtil {
 
 	public JwtUtil(
 		@Value("${spring.jwt.secret}") String secret,
-		@Value("${spring.jwt.accessExpiredMs}") Integer accessExpiredMs,
-		@Value("${spring.jwt.refreshExpiredMs}") Integer refreshExpiredMs,
+		@Value("${spring.jwt.accessExpiredMs}") Long accessExpiredMs,
+		@Value("${spring.jwt.refreshExpiredMs}") Long refreshExpiredMs,
 		@Value("${spring.jwt.accessTokenName}") String accessTokenName,
 		@Value("${spring.jwt.refreshTokenName}") String refreshTokenName,
 		CookieUtil cookieUtil) {

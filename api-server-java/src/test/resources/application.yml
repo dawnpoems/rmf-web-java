@@ -28,10 +28,11 @@ spring:
           batch_versioned_data: true
   jwt:
     secret: sadasmpasddfoimmas2178ey219robotserviceasdioasiodi2210e12j922123213
-    accessExpiredMs: 1800000
+    accessExpiredMs: 3600000
     refreshExpiredMs: 86400000
     accessTokenName: Authorization
     refreshTokenName: RefreshToken
+    sessionExpiredMs: 1800000
 
 
 # Logging

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -17,14 +18,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.rmf.apiserverjava.config.annotation.IntegrationTest;
 import com.rmf.apiserverjava.config.annotation.IntegrationTestWithSecurity;
-import com.rmf.apiserverjava.controller.impl.TaskFavoriteControllerImpl;
 import com.rmf.apiserverjava.dto.tasks.TaskFavoriteDto;
 import com.rmf.apiserverjava.entity.tasks.TaskFavorite;
+import com.rmf.apiserverjava.entity.users.Email;
+import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.repository.TaskFavoriteRepository;
-import com.rmf.apiserverjava.security.SecurityRole;
+import com.rmf.apiserverjava.security.UserSession;
 
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
@@ -49,6 +50,24 @@ public class TaskFavoriteIntegrationTest {
 	@Autowired
 	private TaskFavoriteRepository taskFavoriteRepository;
 
+	@Autowired
+	private UserSession userSession;
+
+	Cookie access;
+	String username;
+
+	@BeforeEach
+	void setUp() {
+		username = "tokenUser";
+		Email email = Email.builder().email("email").isVerified(true).build();
+		User user = new User(username, "password", false, email);
+		em.persist(email);
+		em.persist(user);
+		em.flush();
+		userSession.renewSession(username);
+		access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
+	}
+
 	@Nested
 	@DisplayName("GET /favorite_task")
 	class GetFavoriteTasks {
@@ -57,7 +76,6 @@ public class TaskFavoriteIntegrationTest {
 		void notExist() throws Exception {
 			//Arrange
 			//Act
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String res = mockMvc.perform(get("/favorite_tasks").cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			List<TaskFavoriteDto> response = objectMapper.readValue(res,
@@ -72,8 +90,6 @@ public class TaskFavoriteIntegrationTest {
 		@DisplayName("DB에 username과 일치하는 TaskFavoriteDto 데이터들을 전체 반환한다")
 		void exist() throws Exception {
 			//Arrange
-			String username = "username";
-			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			int size = 10;
 			for (int i = 0; i < size; i++) {
 				String id = String.valueOf(i);
@@ -121,8 +137,6 @@ public class TaskFavoriteIntegrationTest {
 		@DisplayName("새로운 Favorite Task를 생성한다.")
 		void createSuccess() throws Exception {
 			//Arrange
-			String username = "username";
-			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
 				.name("taskName")
 				.category("category")
@@ -145,8 +159,6 @@ public class TaskFavoriteIntegrationTest {
 		@DisplayName("Favorite Task 생성 시 필수값이 누락되면 400 BAD_REQUEST를 반환한다.")
 		void createFailByBadRequest() throws Exception {
 			//Arrange
-			String username = "username";
-			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
 				.category("category")
 				.build();
@@ -163,8 +175,6 @@ public class TaskFavoriteIntegrationTest {
 		@DisplayName("Favorite Task 생성 시 id값이 존재하지 않으면 새로 생성하여 저장한다")
 		void createNewTaskFavorite() throws Exception {
 			//Arrange
-			String username = "username";
-			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
 				.name("taskName")
 				.category("category")
@@ -188,8 +198,6 @@ public class TaskFavoriteIntegrationTest {
 		@DisplayName("Favorite Task 생성 시 id값이 존재하면 업데이트한다.")
 		void updateTaskFavorite() throws Exception {
 			//Arrange
-			String username = "username";
-			Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			TaskFavorite taskFavorite = TaskFavorite
 				.builder()
 				.user(username)
@@ -231,8 +239,6 @@ public class TaskFavoriteIntegrationTest {
 			@DisplayName("존재하지 않는 TaskFavorite를 삭제 시도할 경우 404 NOT_FOUND를 반환한다.")
 			void isNotExistDeleteFailedSuccess() throws Exception {
 				//Arrange
-				String username = "username";
-				Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 				String notExistTaskId = UUID.randomUUID().toString();
 
 				//Act
@@ -245,8 +251,6 @@ public class TaskFavoriteIntegrationTest {
 			@DisplayName("존재하는 본인의 TaskFavorite는 ID를 통해 삭제할 수 있다.")
 			void deleteSuccess() throws Exception {
 				//Arrange
-				String username = "username";
-				Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 				TaskFavorite taskFavorite = TaskFavorite
 					.builder()
 					.user(username)
@@ -270,9 +274,7 @@ public class TaskFavoriteIntegrationTest {
 			@DisplayName("존재하지만 본인의 FavoriteTask가 아닌경우 접근이 거부된다.")
 			void deleteFailByForbidden() throws Exception {
 				//Arrange
-				String username = "username";
 				String taskUsername = "taskUsername";
-				Cookie access = jwtUtil.createJwtCookie(username, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 				TaskFavorite taskFavorite = TaskFavorite
 					.builder()
 					.user(taskUsername)

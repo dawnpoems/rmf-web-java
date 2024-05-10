@@ -31,11 +31,15 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
 	private final AuthenticationManager authenticationManager;
 	private final JwtUtil jwtUtil;
 	private final JwtService jwtService;
+	private final UserSession userSession;
 
-	public LoginFilter(AuthenticationManager authenticationManager, JwtUtil jwtUtil, JwtService jwtService) {
+	public LoginFilter(AuthenticationManager authenticationManager, JwtUtil jwtUtil, JwtService jwtService,
+		UserSession userSession) {
+
 		this.authenticationManager = authenticationManager;
 		this.jwtUtil = jwtUtil;
 		this.jwtService = jwtService;
+		this.userSession = userSession;
 	}
 
 	/**
@@ -60,6 +64,7 @@ public class LoginFilter extends UsernamePasswordAuthenticationFilter {
 
 		CustomUserDetails customUserDetails = (CustomUserDetails)authResult.getPrincipal();
 		String username = customUserDetails.getUsername();
+		userSession.renewSession(username);
 		String role = authResult.getAuthorities().iterator().next().getAuthority();
 		Cookie access = jwtUtil.createJwtCookie(username, role, JwtUtil.TokenType.ACCESS);
 		Cookie refresh = jwtUtil.createJwtCookie(username, role, JwtUtil.TokenType.REFRESH);

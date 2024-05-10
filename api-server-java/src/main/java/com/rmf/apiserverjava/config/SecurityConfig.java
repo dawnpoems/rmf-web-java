@@ -21,9 +21,12 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.rmf.apiserverjava.global.exception.custom.ForbiddenException;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.security.JwtFilter;
+import com.rmf.apiserverjava.security.JwtSessionFilter;
 import com.rmf.apiserverjava.security.LoginFilter;
 import com.rmf.apiserverjava.security.SecurityExceptionHandlingFilter;
 import com.rmf.apiserverjava.security.SecurityRole;
+import com.rmf.apiserverjava.security.UserSession;
+import com.rmf.apiserverjava.service.AuthService;
 import com.rmf.apiserverjava.service.JwtService;
 
 import lombok.RequiredArgsConstructor;
@@ -44,6 +47,8 @@ public class SecurityConfig {
 	private final AuthenticationConfiguration authenticationConfiguration;
 	private final JwtUtil jwtUtil;
 	private final JwtService jwtService;
+	private final AuthService authService;
+	private final UserSession userSession;
 
 	@Bean
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
@@ -81,9 +86,10 @@ public class SecurityConfig {
 
 		// 인증 관련 필터 추가
 		http
-			.addFilterBefore(new LoginFilter(authenticationManager(authenticationConfiguration), jwtUtil, jwtService),
-				UsernamePasswordAuthenticationFilter.class)
-			.addFilterBefore(new JwtFilter(jwtUtil), LoginFilter.class);
+			.addFilterBefore(new LoginFilter(authenticationManager(authenticationConfiguration), jwtUtil, jwtService,
+				userSession), UsernamePasswordAuthenticationFilter.class)
+			.addFilterBefore(new JwtSessionFilter(jwtUtil, userSession, authService), LoginFilter.class)
+			.addFilterBefore(new JwtFilter(jwtUtil), JwtSessionFilter.class);
 
 		// 예외처리 관련 필터 등록
 		http

@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -20,9 +21,12 @@ import com.rmf.apiserverjava.dto.alerts.AlertResponseDto;
 import com.rmf.apiserverjava.entity.alerts.Alert;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLog;
 import com.rmf.apiserverjava.entity.tasks.TaskState;
+import com.rmf.apiserverjava.entity.users.Email;
+import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.repository.TaskEventLogRepository;
 import com.rmf.apiserverjava.rmfapi.tasks.TaskStateApi;
+import com.rmf.apiserverjava.security.UserSession;
 
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
@@ -46,6 +50,24 @@ public class AlertIntegrationTest {
 	@Autowired
 	private JwtUtil jwtUtil;
 
+	@Autowired
+	private UserSession userSession;
+
+	Cookie access;
+	String tokenUsername;
+
+	@BeforeEach
+	void setUp() {
+		tokenUsername = "tokenUser";
+		Email email = Email.builder().email("email").isVerified(true).build();
+		User user = new User(tokenUsername, "password", false, email);
+		em.persist(email);
+		em.persist(user);
+		em.flush();
+		userSession.renewSession(tokenUsername);
+		access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
+	}
+
 	@Nested
 	@DisplayName("GET /alerts")
 	class GetAlerts {
@@ -53,8 +75,6 @@ public class AlertIntegrationTest {
 		@DisplayName("DB에 alert가 존재하지 않을 경우 빈 리스트를 반환한다.")
 		void notExist() throws Exception {
 			//Arrange
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
-
 			//Act
 			String res = mockMvc.perform(get("/alerts").cookie(access))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
@@ -70,7 +90,6 @@ public class AlertIntegrationTest {
 		@DisplayName("DB에 alert가 존재할 경우 전체 alert를 반환한다")
 		void exist() throws Exception {
 			//Arrange
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			int size = 10;
 			for (int i = 0; i < size; i++) {
 				String id = String.valueOf(i);
@@ -99,7 +118,6 @@ public class AlertIntegrationTest {
 		@DisplayName("존재하지 않는 alertId로 요청하면 404 NOT_FOUND를 반환한다.")
 		void notExist() throws Exception {
 			//Arrange
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			//Act
 			//Assert
 			mockMvc.perform(get("/alerts/" + "notExistId").cookie(access)).andExpect(status().isNotFound());
@@ -109,7 +127,6 @@ public class AlertIntegrationTest {
 		@DisplayName("존재하는 alertId로 요청하면 해당 Alert를 반환한다.")
 		void exist() throws Exception {
 			//Arrange
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			Alert alert = new Alert("11", "11", Alert.Category.FLEET, System.currentTimeMillis());
 			em.persist(alert);
 			em.flush();
@@ -137,7 +154,6 @@ public class AlertIntegrationTest {
 		@DisplayName("기존에 존재하지 않는 alertId로 요청하면 새로운 Alert를 생성한다.")
 		void notExist() throws Exception {
 			//Arrange
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String queryFormat = "alert_id=%s&category=%s";
 			String notExistId = "notExistId";
 			String validCategory = "fleet";
@@ -162,7 +178,6 @@ public class AlertIntegrationTest {
 		@DisplayName("존재하는 alertId로 요청하면 해당 Alert 업데이트한다.")
 		void exist() throws Exception {
 			//Arrange
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String queryFormat = "alert_id=%s&category=%s";
 			String existId = "existId";
 			String previousCategoryValue = "fleet";
@@ -195,7 +210,6 @@ public class AlertIntegrationTest {
 		@DisplayName("유효하지 않은 category value로 요청하면 500에러를 반환한다")
 		void invalidCategory() throws Exception {
 			//Arrange
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String queryFormat = "alert_id=%s&category=%s";
 			String notExistId = "notExistId";
 			String invalidCategory = "notExistCategory";
@@ -215,7 +229,6 @@ public class AlertIntegrationTest {
 		void notExistID() throws Exception {
 
 			//Arrange
-			Cookie access = jwtUtil.createJwtCookie("username", "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String notExistId = "notExistId";
 
 			//Act
@@ -227,9 +240,7 @@ public class AlertIntegrationTest {
 		@DisplayName("이미 인지된 알림일 경우 기존 알림을 전달한다.")
 		void alreadyAcknowledge() throws Exception {
 			//Arrange
-			String tokenUsername = "tokenUser";
 			String existUsername = "username";
-			Cookie access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String existId = "existId";
 			Alert.Category category = Alert.Category.FLEET;
 			long unixMillis = System.currentTimeMillis();
@@ -258,8 +269,6 @@ public class AlertIntegrationTest {
 		@DisplayName("ID가 일치하는 알림 및 TaskState, TaskEventLog가 존재하고 인지되지 않았을 경우 acknowledge 이벤트를 수행한다.")
 		void acknowledgeEventSuccess() throws Exception {
 			//Arrange
-			String tokenUsername = "tokenUser";
-			Cookie access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String existId = "existId";
 			Alert.Category category = Alert.Category.FLEET;
 			long unixMillis = System.currentTimeMillis();
@@ -290,8 +299,6 @@ public class AlertIntegrationTest {
 		@DisplayName("ID가 일치하는 TaskState가 존재하고 TaskLog가 존재하지 않을 경우 TaskState만 변경된다.")
 		void taskStateNotExist() throws Exception {
 			//Arrange
-			String tokenUsername = "tokenUser";
-			Cookie access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String existId = "existId";
 			Alert.Category category = Alert.Category.FLEET;
 			long unixMillis = System.currentTimeMillis();
@@ -314,8 +321,6 @@ public class AlertIntegrationTest {
 		@DisplayName("ID가 일치하는 TaskLog가 존재하고 TaskState가 존재하지 않을 경우 TaskLog만 변경된다.")
 		void taskEventLogNotExist() throws Exception {
 			//Arrange
-			String tokenUsername = "tokenUser";
-			Cookie access = jwtUtil.createJwtCookie(tokenUsername, "ROLE_USER", JwtUtil.TokenType.ACCESS);
 			String existId = "existId";
 			Alert.Category category = Alert.Category.FLEET;
 			long unixMillis = System.currentTimeMillis();
