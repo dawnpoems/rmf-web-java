@@ -62,7 +62,7 @@ public class FleetAdapterTaskServiceImpl implements FleetAdapterTaskService {
 	}
 
 	private boolean taskLogHasError(TaskEventLogApi taskEventLogApi) {
-		if (taskEventLogApi.getLog() != null && !taskEventLogApi.getLog().isEmpty()) {
+		if (taskEventLogApi.getLog() != null) {
 			for (LogEntryApi log : taskEventLogApi.getLog()) {
 				if (log.getTier().equals(Tier.error)) {
 					return true;

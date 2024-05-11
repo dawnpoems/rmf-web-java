@@ -183,6 +183,7 @@ public class FleetAdapterTaskServiceImplIntegrationTest {
 				// Arrange
 				List<TaskEventLogLog> logs = new ArrayList<>();
 				logs.add(new TaskEventLogLog(1, Tier.error, 0L, "test"));
+				logs.add(new TaskEventLogLog(2, Tier.info, 0L, "test"));
 				TaskEventLogApi taskEventLogApi = TaskEventLogApi.builder()
 					.taskEventLog(new TaskEventLog("id"))
 					.log(logs)
@@ -197,12 +198,33 @@ public class FleetAdapterTaskServiceImplIntegrationTest {
 			}
 
 			@Test
+			@DisplayName("TaskEventLog의 log중 Tier가 ERROR가 아닌 log가 존재하지 않을 경우 Alert를 생성하지 않는다.")
+			void notCreateAlertWhenLog() {
+				// Arrange
+				List<TaskEventLogLog> logs = new ArrayList<>();
+				logs.add(new TaskEventLogLog(1, Tier.uninitialized, 0L, "test"));
+				logs.add(new TaskEventLogLog(2, Tier.info, 0L, "test"));
+				TaskEventLogApi taskEventLogApi = TaskEventLogApi.builder()
+					.taskEventLog(new TaskEventLog("id"))
+					.log(logs)
+					.phases(new HashMap<>())
+					.build();
+
+				//Act
+				fleetAdapterTaskServiceImpl.saveTaskEventLog(taskEventLogApi);
+
+				//Assert
+				assertThat(alertRepository.findAll().size()).isEqualTo(0);
+			}
+
+			@Test
 			@DisplayName("TaskEventLog의 phases의 log중 Tier가 ERROR인 log가 존재할 경우 Alert를 생성한다.")
 			void createAlertWhenPhasesLog() {
 				// Arrange
 				Map<String, PhasesApi> phases = new HashMap<>();
 				List<TaskEventLogPhasesLog> logs = new ArrayList<>();
 				logs.add(TaskEventLogPhasesLog.builder().tier(Tier.error).text("text").build());
+				logs.add(TaskEventLogPhasesLog.builder().tier(Tier.info).text("text").build());
 				phases.put("phase", PhasesApi.builder()
 					.log(logs)
 					.phases(TaskEventLogPhases.builder().build())
@@ -219,14 +241,41 @@ public class FleetAdapterTaskServiceImplIntegrationTest {
 
 				//Assert
 				assertThat(alertRepository.findAll().size()).isEqualTo(1);
-
 			}
+
+			@Test
+			@DisplayName("TaskEventLog의 phases의 log중 Tier가 ERROR가 아닌 log가 존재하지 않을 경우 Alert를 생성하지 않는다.")
+			void notCreateAlertWhenPhasesLog() {
+				// Arrange
+				Map<String, PhasesApi> phases = new HashMap<>();
+				List<TaskEventLogPhasesLog> logs = new ArrayList<>();
+				logs.add(TaskEventLogPhasesLog.builder().tier(Tier.info).text("text").build());
+				logs.add(TaskEventLogPhasesLog.builder().tier(Tier.warning).text("text").build());
+				phases.put("phase", PhasesApi.builder()
+					.log(logs)
+					.phases(TaskEventLogPhases.builder().build())
+					.events(new ArrayList<>())
+					.build());
+				TaskEventLogApi taskEventLogApi = TaskEventLogApi.builder()
+					.taskEventLog(new TaskEventLog("id"))
+					.log(new ArrayList<>())
+					.phases(phases)
+					.build();
+
+				//Act
+				fleetAdapterTaskServiceImpl.saveTaskEventLog(taskEventLogApi);
+
+				//Assert
+				assertThat(alertRepository.findAll().size()).isEqualTo(0);
+			}
+
 
 			@Test
 			@DisplayName("TaskEventLog의 phases의 event의 log중 Tier가 ERROR인 log가 존재할 경우 Alert를 생성한다.")
 			void createAlertWhenPhasesEventLog() {
 				// Arrange
 				List<TaskEventLogPhasesEventsLog> logs = new ArrayList<>();
+				logs.add(TaskEventLogPhasesEventsLog.builder().tier(Tier.uninitialized).text("text").build());
 				logs.add(TaskEventLogPhasesEventsLog.builder().tier(Tier.error).text("text").build());
 				List<TaskEventLogPhasesEvents> events = new ArrayList<>();
 				events.add(TaskEventLogPhasesEvents.builder()
@@ -254,9 +303,10 @@ public class FleetAdapterTaskServiceImplIntegrationTest {
 
 			@Test
 			@DisplayName("TaskEventLog의 log중 Tier가 ERROR가 아닌 log가 존재하지 않을 경우 Alert를 생성하지 않는다.")
-			void notCreateAlertWhenLog() {
+			void notCreateAlertWhenPhasesEventLog() {
 				// Arrange
 				List<TaskEventLogPhasesEventsLog> logs = new ArrayList<>();
+				logs.add(TaskEventLogPhasesEventsLog.builder().tier(Tier.warning).text("text").build());
 				logs.add(TaskEventLogPhasesEventsLog.builder().tier(Tier.info).text("text").build());
 				List<TaskEventLogPhasesEvents> events = new ArrayList<>();
 				events.add(TaskEventLogPhasesEvents.builder()
@@ -282,8 +332,6 @@ public class FleetAdapterTaskServiceImplIntegrationTest {
 				assertThat(alertRepository.findAll().size()).isEqualTo(0);
 			}
 		}
-
-
 	}
 
 }
