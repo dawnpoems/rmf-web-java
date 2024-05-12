@@ -20,6 +20,7 @@ import com.rmf.apiserverjava.dto.users.ChangePwReqDto;
 import com.rmf.apiserverjava.dto.users.CreateUserReqDto;
 import com.rmf.apiserverjava.dto.users.UserQueryRequestDto;
 import com.rmf.apiserverjava.entity.users.User;
+import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.repository.EmailRepository;
 import com.rmf.apiserverjava.repository.UserQueryRepository;
@@ -185,6 +186,28 @@ class UserServiceImplUnitTest {
 				userServiceImpl.createUser(createUserReqDto);
 			});
 		}
+
+		@Test
+		@DisplayName("유저 저장에 실패했을 경우 예외를 던진다.")
+		void saveFailed() {
+			// Arrange
+			CreateUserReqDto createUserReqDto = CreateUserReqDto.builder()
+				.username("test")
+				.email("email")
+				.build();
+			when(bCryptPasswordEncoder.encode(any()))
+				.thenReturn("password");
+			when(userRepository.existsById(any()))
+				.thenReturn(false);
+			when(emailRepository.existsByEmail(any()))
+				.thenReturn(false);
+			when(userRepository.save(any()))
+				.thenThrow(new RuntimeException());
+			// Act & Assert
+			assertThrows(BusinessException.class, () -> {
+				userServiceImpl.createUser(createUserReqDto);
+			});
+		}
 	}
 
 	@Nested
@@ -305,6 +328,69 @@ class UserServiceImplUnitTest {
 			assertThrows(IllegalArgumentException.class, () -> {
 				userServiceImpl.changePassword(userId, changePwReqDto);
 			});
+		}
+
+		@Test
+		@DisplayName("비밀번호 변경에 실패할 경우 예외를 던진다.")
+		void changePasswordFailed() {
+			// Arrange
+			String userId = "test";
+			ChangePwReqDto changePwReqDto = ChangePwReqDto.builder()
+				.currentPassword("old")
+				.newPassword("new")
+				.confirmPassword("new")
+				.build();
+			User user = User.builder()
+				.password("old")
+				.build();
+			when(userRepository.findById(eq(userId)))
+				.thenReturn(Optional.of(user));
+			when(bCryptPasswordEncoder.matches(any(), any())).thenReturn(true);
+			when(bCryptPasswordEncoder.encode(any())).thenThrow(new RuntimeException());
+			// Act & Assert
+			assertThrows(BusinessException.class, () -> {
+				userServiceImpl.changePassword(userId, changePwReqDto);
+			});
+		}
+	}
+
+	@Nested
+	@DisplayName("changeEmail")
+	class ChangeEmail {
+
+		@Test
+		@DisplayName("이메일 변경에 성공한다.")
+		void success() {
+			//TODO : 이메일 변경 테스트 구현
+			userServiceImpl.changeEmail("test", "newEmail");
+		}
+	}
+
+	@Nested
+	@DisplayName("emailVerification")
+	class EmailVerification {
+
+		@Test
+		@DisplayName("이메일 인증에 성공한다.")
+		void success() {
+			//TODO : 이메일 인증 테스트 구현
+			userServiceImpl.emailVerification(User.builder().build(), "code");
+		}
+	}
+
+	@Nested
+	@DisplayName("saveUser")
+	class SaveUser {
+
+		@Test
+		@DisplayName("유저 저장에 성공한다.")
+		void success() {
+			// Arrange
+			User user = User.builder().build();
+			when(userRepository.save(any()))
+				.thenReturn(user);
+			// Act & Assert
+			userServiceImpl.saveUser(user);
 		}
 	}
 }

@@ -227,5 +227,4 @@ public class UserIntegrationTest {
 			assertThat(response.getContentAsString()).contains(CONFIRM_PASSWORD_ERROR_MSG);
 		}
 	}
-
 }

@@ -105,7 +105,7 @@ public class AdminIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("isAdmin이 존재할 시 isAdmin값이 같은 유저만을 반환한다")
+		@DisplayName("isAdmin이 true일 경우 admin 유저 목록을 반환한다.")
 		public void existIsAdmin() throws Exception {
 			// Arrange
 			for (int i = 0; i < 10; i++) {
@@ -131,6 +131,35 @@ public class AdminIntegrationTest {
 			System.out.println("response = " + response);
 			assertThat(response.split(",").length).isEqualTo(5);
 			assertThat(response).contains("test0", "test2", "test4", "test6", "test8");
+		}
+
+		@Test
+		@DisplayName("isAdmin이 false일 경우 일반 유저 목록을 반환한다.")
+		public void existIsNotAdmin() throws Exception {
+			// Arrange
+			for (int i = 0; i < 10; i++) {
+				Email email = Email.builder().email("email" + i).build();
+
+				User user = User.builder().username("test" + i)
+					.password("password")
+					.email(email)
+					.isAdmin(i % 2 == 0).build();
+				em.persist(email);
+				em.persist(user);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users")
+					.param("is_admin", "false"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			System.out.println("response = " + response);
+			assertThat(response.split(",").length).isEqualTo(5);
+			assertThat(response).contains("test1", "test3", "test5", "test7", "test9");
 		}
 
 		@Test
@@ -163,8 +192,37 @@ public class AdminIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("order_by가 존재할 경우 해당하는 컬럼을 기준으로 정렬하여 유저 목록을 반환한다.")
-		public void orderBy() throws Exception {
+		@DisplayName("limit와 offset이 적절한 값이 아닐 경우 무시한다.")
+		public void invalidLimitAndOffset() throws Exception {
+			// Arrange
+			for (int i = 0; i < 5; i++) {
+				Email email = Email.builder().email("email" + i).build();
+
+				User user = User.builder().username("test" + i)
+					.password("password")
+					.email(email)
+					.isAdmin(false).build();
+				em.persist(email);
+				em.persist(user);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users")
+					.param("limit", "-1")
+					.param("offset", "-1"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			System.out.println("response = " + response);
+			assertThat(response).contains("test0", "test1", "test2", "test3", "test4");
+		}
+
+		@Test
+		@DisplayName("order_by가 존재하고, -가 붙어있을 경우 해당하는 컬럼을 기준으로 내림차순으로 정렬하여 유저 목록을 반환한다.")
+		public void orderByDesc() throws Exception {
 			// Arrange
 			for (int i = 0; i < 10; i++) {
 				Email email = Email.builder().email("email" + i).build();
@@ -183,13 +241,73 @@ public class AdminIntegrationTest {
 			String response = mockMvc.perform(get("/admin/users")
 					.param("limit", "5")
 					.param("offset", "3")
-					.param("order_by", "-id"))
+					.param("order_by", "-id,-email"))
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
 
 			//Assert
 			System.out.println("response = " + response);
 			assertThat(response).contains("test6", "test5", "test4", "test3", "test2");
+		}
+
+		@Test
+		@DisplayName("order_by가 존재하고, -가 붙어있지 않을 경우 해당하는 컬럼을 기준으로 오름차순으로 정렬하여 유저 목록을 반환한다.")
+		public void orderByAsc() throws Exception {
+			// Arrange
+			for (int i = 0; i < 10; i++) {
+				Email email = Email.builder().email("email" + i).build();
+
+				User user = User.builder().username("test" + i)
+					.password("password")
+					.email(email)
+					.isAdmin(false).build();
+				em.persist(email);
+				em.persist(user);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users")
+					.param("limit", "5")
+					.param("offset", "3")
+					.param("order_by", "id,email"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			System.out.println("response = " + response);
+			assertThat(response).contains("test3", "test4", "test5", "test6", "test7");
+		}
+
+		@Test
+		@DisplayName("order_by가 존재하나, 해당하는 컬럼이 존재하지 않을 경우 무시한다.")
+		public void invalidOrderBy() throws Exception {
+			// Arrange
+			for (int i = 0; i < 10; i++) {
+				Email email = Email.builder().email("email" + i).build();
+
+				User user = User.builder().username("test" + i)
+					.password("password")
+					.email(email)
+					.isAdmin(false).build();
+				em.persist(email);
+				em.persist(user);
+			}
+			em.flush();
+			em.clear();
+
+			// Act
+			String response = mockMvc.perform(get("/admin/users")
+					.param("limit", "5")
+					.param("offset", "3")
+					.param("order_by", "invalid"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			System.out.println("response = " + response);
+			assertThat(response).contains("test3", "test4", "test5", "test6", "test7");
 		}
 	}
 
@@ -340,6 +458,23 @@ public class AdminIntegrationTest {
 			//Assert
 			User user1 = em.find(User.class, "test");
 			assertThat(user1).isNull();
+		}
+	}
+
+	@Nested
+	@DisplayName("GET /admin/roles")
+	class GetRoles {
+		@Test
+		@DisplayName("모든 권한을 반환한다.")
+		public void getAllRoles() throws Exception {
+			// Act
+			String response = mockMvc.perform(get("/admin/roles"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+			//Assert
+			//현재는 빈 리스트를 반환중이다.
+			//TODO : 권한이 추가되면 통합 테스트도 추가한다.
 		}
 	}
 }
