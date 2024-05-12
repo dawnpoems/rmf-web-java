@@ -15,7 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
-import com.rmf.apiserverjava.dto.beacons.BeaconStateDto;
+import com.rmf.apiserverjava.dto.beacons.CreateBeaconStateRequestDto;
 import com.rmf.apiserverjava.entity.beacons.BeaconState;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.repository.BeaconsRepository;
@@ -96,7 +96,7 @@ class BeaconsServiceImplUnitTest {
 		@DisplayName("id에 해당하는 BeaconState가 존재할 경우 beaconState 업데이트 로직을 호출한다.")
 		void updateBeacon() {
 			//Arrange
-			BeaconStateDto beaconStateDto = mock(BeaconStateDto.class);
+			CreateBeaconStateRequestDto beaconStateDto = mock(CreateBeaconStateRequestDto.class);
 			when(beaconStateDto.getBeacon_id()).thenReturn("exist");
 			when(beaconStateDto.getOnline()).thenReturn(true);
 			when(beaconStateDto.getCategory()).thenReturn("category");
@@ -117,7 +117,7 @@ class BeaconsServiceImplUnitTest {
 		@DisplayName("id에 해당하는 BeaconState가 존재하지 않을 경우 BeaconState 생성 로직을 호출한다")
 		void createBeacon() {
 			//Arrange
-			BeaconStateDto beaconStateDto = mock(BeaconStateDto.class);
+			CreateBeaconStateRequestDto beaconStateDto = mock(CreateBeaconStateRequestDto.class);
 			when(beaconStateDto.getBeacon_id()).thenReturn("created");
 			when(beaconStateDto.getOnline()).thenReturn(true);
 			when(beaconStateDto.getCategory()).thenReturn("category");
@@ -138,7 +138,7 @@ class BeaconsServiceImplUnitTest {
 		@DisplayName("id에 해당하는 BeaconState가 존재하지 않으나, 저장에 실패할 경우 NotFoundException을 발생시킨다.")
 		void createBeaconFailed() {
 			//Arrange
-			BeaconStateDto beaconStateDto = mock(BeaconStateDto.class);
+			CreateBeaconStateRequestDto beaconStateDto = mock(CreateBeaconStateRequestDto.class);
 			when(beaconStateDto.getBeacon_id()).thenReturn("created");
 			when(beaconStateDto.getOnline()).thenReturn(true);
 			when(beaconStateDto.getCategory()).thenReturn("category");

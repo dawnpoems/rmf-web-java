@@ -4,8 +4,8 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 
-import com.rmf.apiserverjava.dto.beacons.BeaconStateDto;
-import com.rmf.apiserverjava.entity.beacons.BeaconState;
+import com.rmf.apiserverjava.dto.beacons.BeaconStateResponseDto;
+import com.rmf.apiserverjava.dto.beacons.CreateBeaconStateRequestDto;
 
 /**
  * Rest controller for beacons
@@ -13,11 +13,11 @@ import com.rmf.apiserverjava.entity.beacons.BeaconState;
 public interface BeaconsRestController {
 
 	// get all beacon states endpoint(get : /beacons)
-	public List<BeaconStateDto> getBeacons();
+	public List<BeaconStateResponseDto> getBeacons();
 
 	// get all states by beacon_id endpoint(get : /beacons/{beaconId})
-	public BeaconStateDto getBeacon(String beaconId);
+	public ResponseEntity<BeaconStateResponseDto> getBeacon(String beaconId);
 
 	// save beacon state endpoint(post : /beacons)
-	public ResponseEntity<BeaconStateDto> saveBeaconState(BeaconStateDto beaconStateDto);
+	public ResponseEntity<BeaconStateResponseDto> saveBeaconState(CreateBeaconStateRequestDto beaconStateDto);
 }

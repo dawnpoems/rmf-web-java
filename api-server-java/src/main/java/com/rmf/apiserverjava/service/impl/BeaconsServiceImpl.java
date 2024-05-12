@@ -6,7 +6,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.rmf.apiserverjava.dto.beacons.BeaconStateDto;
+import com.rmf.apiserverjava.dto.beacons.BeaconStateResponseDto;
+import com.rmf.apiserverjava.dto.beacons.CreateBeaconStateRequestDto;
 import com.rmf.apiserverjava.entity.beacons.BeaconState;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
 import com.rmf.apiserverjava.repository.BeaconsRepository;
@@ -44,7 +45,7 @@ public class BeaconsServiceImpl implements BeaconsService {
 	// find beacon state by id and update it, otherwise save new one
 	@Override
 	@Transactional
-	public BeaconState updateOrCreate(BeaconStateDto beaconStateDto) {
+	public BeaconState updateOrCreate(CreateBeaconStateRequestDto beaconStateDto) {
 		BeaconState beaconState;
 
 		Optional<BeaconState> beaconStateOptional = beaconsRepository.findById(beaconStateDto.getBeacon_id());
@@ -70,7 +71,7 @@ public class BeaconsServiceImpl implements BeaconsService {
 		if (beaconState == null) {
 			throw new NotFoundException(String.format(BEACON_SAVE_FAILED, beaconStateDto.getBeacon_id()));
 		}
-		beaconEvents.getBeaconsEvent().onNext(BeaconStateDto.MapStruct.INSTANCE.toDto(beaconState));
+		beaconEvents.getBeaconsEvent().onNext(BeaconStateResponseDto.MapStruct.INSTANCE.toDto(beaconState));
 		return beaconState;
 	}
 }

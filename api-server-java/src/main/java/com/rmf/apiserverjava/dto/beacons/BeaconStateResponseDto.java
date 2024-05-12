@@ -5,7 +5,6 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.rmf.apiserverjava.entity.beacons.BeaconState;
 
 import jakarta.validation.constraints.NotEmpty;
@@ -15,16 +14,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Data transfer object for beacon state
- * */
 @Data
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class BeaconStateDto {
+public class BeaconStateResponseDto {
 
 	@NotNull
 	@NotEmpty
-	private String beacon_id;
+	private String id;
 
 	@NotNull
 	private Boolean online;
@@ -37,8 +33,8 @@ public class BeaconStateDto {
 	private String level;
 
 	@Builder
-	public BeaconStateDto(String beacon_id, Boolean online, String category, Boolean activated, String level) {
-		this.beacon_id = beacon_id;
+	public BeaconStateResponseDto(String id, Boolean online, String category, Boolean activated, String level) {
+		this.id = id;
 		this.online = online;
 		this.category = category;
 		this.activated = activated;
@@ -47,12 +43,11 @@ public class BeaconStateDto {
 
 	@Mapper
 	public interface MapStruct {
-		BeaconStateDto.MapStruct INSTANCE = Mappers.getMapper(BeaconStateDto.MapStruct.class);
+		BeaconStateResponseDto.MapStruct INSTANCE = Mappers.getMapper(BeaconStateResponseDto.MapStruct.class);
 
-		@Mapping(source = "id", target = "beacon_id")
 		@Mapping(source = "online", target = "online", qualifiedByName = "intToBoolean")
 		@Mapping(source = "activated", target = "activated", qualifiedByName = "intToBoolean")
-		BeaconStateDto toDto(BeaconState beaconState);
+		BeaconStateResponseDto toDto(BeaconState beaconState);
 
 		/**
 		 * int를 boolean으로 변환한다.
