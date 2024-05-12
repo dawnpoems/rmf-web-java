@@ -103,7 +103,7 @@ export const scheduleToEvents = (
     ) {
       const curToIso = cur.toISOString();
       const curFormatted = `${curToIso.slice(0, 10)}`;
-      if (!task.except_dates.includes(curFormatted)) {
+      if (!task.except_dates || !task.except_dates.includes(curFormatted)) {
         events.push({
           start: cur,
           end: addMinutes(cur, 45),

@@ -1,17 +1,17 @@
 package com.rmf.apiserverjava.entity.scheduledtasks;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.quartz.Trigger;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.rmf.apiserverjava.rmfapi.tasks.TaskRequestApi;
 
@@ -34,7 +34,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ScheduledTask {
 
-	private static final Logger log = LoggerFactory.getLogger(ScheduledTask.class);
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id", updatable = false, unique = true, nullable = false, columnDefinition = "INTEGER")
@@ -89,21 +88,29 @@ public class ScheduledTask {
 		return this.schedules.stream().map(ScheduledTaskSchedule::toTrigger).collect(Collectors.toSet());
 	}
 
-	public void update(TaskRequestApi taskRequest, List<ScheduledTaskSchedule> schedules) {
+	public void update(TaskRequestApi taskRequest, List<ScheduledTaskSchedule> schedules, String exceptDate) {
 		this.taskRequest = taskRequest;
 		this.schedules = schedules;
+		if (exceptDate == null) {
+			this.resetExceptDates();
+		} else {
+			this.addExceptDates(exceptDate);
+		}
 	}
 
 	public void addExceptDates(String exceptDate) {
 		if (this.exceptDates == null) {
-			this.exceptDates = new ArrayList<>();
+			this.exceptDates = new CopyOnWriteArrayList<>();
 		}
-		exceptDates.add(exceptDate);
+		String isoDate = LocalDateTime.parse(exceptDate, DateTimeFormatter.ISO_DATE_TIME)
+			.format(DateTimeFormatter.ISO_DATE);
+		exceptDates.add(isoDate);	// Date only
 	}
 
 	public void resetExceptDates() {
-		if (this.exceptDates != null) {
-			this.exceptDates.clear();
+		if (this.exceptDates == null) {
+			this.exceptDates = new CopyOnWriteArrayList<>();
 		}
+		this.exceptDates.clear();
 	}
 }

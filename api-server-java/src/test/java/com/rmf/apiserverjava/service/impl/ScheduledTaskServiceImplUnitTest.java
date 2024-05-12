@@ -303,9 +303,10 @@ class ScheduledTaskServiceImplUnitTest {
 			when(scheduledTaskRepository.findById(anyInt())).thenReturn(Optional.of(scheduledTask));
 			doNothing().when(quartzService).scheduleTask(any(ScheduledTask.class));
 			doNothing().when(quartzService).unScheduleTask(any(ScheduledTask.class));
+			String isoDateTime = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
 
 			// Act
-			scheduledTaskService.clearScheduledTaskEvent(1, "2024-04-26");
+			scheduledTaskService.clearScheduledTaskEvent(1, isoDateTime);
 
 			// Assert
 			assertThat(scheduledTask.getExceptDates()).isNotNull();

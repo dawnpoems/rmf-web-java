@@ -7,7 +7,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -44,10 +43,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -65,7 +60,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ScheduledTaskControllerImpl implements ScheduledTaskController {
 
-	public static final String CREATE_SCHEDULED_FAILED = "Failed to create ScheduledTask ";
+	public static final String CREATE_SCHEDULED_FAILED = "Failed to create ScheduledTask";
 
 	public static final String SCHEDULED_TASK_NOT_FOUND = "ScheduledTask not found";
 
@@ -85,8 +80,7 @@ public class ScheduledTaskControllerImpl implements ScheduledTaskController {
 		@ModelAttribute ScheduledTaskPaginationDto scheduledTaskPaginationDto) {
 		ScheduledTaskSearchCondition condition = ScheduledTaskSearchCondition.MapStruct.INSTANCE
 			.toDto(scheduledTaskPaginationDto);
-		return scheduledTaskService.getScheduledTasks(condition)
-			.stream()
+		return scheduledTaskService.getScheduledTasks(condition).stream()
 			.map(ScheduledTaskResponseDto.MapStruct.INSTANCE::toDto)
 			.toList();
 	}
@@ -185,7 +179,7 @@ public class ScheduledTaskControllerImpl implements ScheduledTaskController {
 
 	private boolean isNotIsoFormat(String format) {
 		try {
-			DateTimeFormatter.ISO_DATE.parse(format);
+			DateTimeFormatter.ISO_DATE_TIME.parse(format);
 			return false;
 		} catch (DateTimeException e) {
 			return true;

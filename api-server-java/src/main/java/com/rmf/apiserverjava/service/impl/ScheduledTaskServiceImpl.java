@@ -48,6 +48,8 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 
 	public static final String SCHEDULED_TASK_UPDATE_FAILED = "Failed to update ScheduledTask: ";
 
+	public static final String SCHEDULED_TASK_EXCEPTION_INFO = "ScheduledTask {} is excepted on {}";
+
 	private final ScheduledTaskRepository scheduledTaskRepository;
 
 	private final ScheduledTaskScheduleRepository scheduledTaskScheduleRepository;
@@ -144,12 +146,7 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 			.map(ScheduledTaskScheduleRequestDto.MapStruct.INSTANCE::toEntity).toList();
 		try {
 			quartzService.unScheduleTask(scheduledTask);
-			scheduledTask.update(newTaskRequest, newSchedules);
-			if (exceptDate == null) {
-				scheduledTask.resetExceptDates();
-			} else {
-				scheduledTask.addExceptDates(exceptDate);
-			}
+			scheduledTask.update(newTaskRequest, newSchedules, exceptDate);
 			quartzService.scheduleTask(scheduledTask);
 			return Optional.of(scheduledTask);
 		} catch (Exception e) {
@@ -192,11 +189,11 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 	@Transactional
 	public void dispatchScheduledTask(int scheduledTaskId) {
 		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
-			.orElseThrow(() -> new NotFoundException("ScheduledTask not found"));
+			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
 		LocalDateTime now = LocalDateTime.now();
 		List<String> exceptDates = scheduledTask.getExceptDates();
 		if (exceptDates != null && exceptDates.contains(now.format(DateTimeFormatter.ISO_DATE))) {
-			log.info("ScheduledTask is in exceptDates");
+			log.info(SCHEDULED_TASK_EXCEPTION_INFO, scheduledTaskId, now);
 			return;
 		}
 		try {

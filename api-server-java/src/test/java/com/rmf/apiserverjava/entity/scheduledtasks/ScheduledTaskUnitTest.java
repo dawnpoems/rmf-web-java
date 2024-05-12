@@ -45,7 +45,7 @@ public class ScheduledTaskUnitTest {
 			ScheduledTask scheduledTask = ScheduledTask.builder().build();
 
 			// Act
-			String exceptDate = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE);
+			String exceptDate = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
 			scheduledTask.addExceptDates(exceptDate);
 			scheduledTask.addExceptDates(exceptDate);
 			scheduledTask.addExceptDates(exceptDate);
@@ -65,7 +65,8 @@ public class ScheduledTaskUnitTest {
 			scheduledTask.resetExceptDates();
 
 			// Assert
-			assertThat(scheduledTask.getExceptDates()).isNull();
+			assertThat(scheduledTask.getExceptDates()).isNotNull();
+			assertThat(scheduledTask.getExceptDates().size()).isEqualTo(0);
 		}
 
 		@Test
@@ -127,7 +128,7 @@ public class ScheduledTaskUnitTest {
 			TaskRequestApi taskRequest = TaskRequestApi.builder().unixMillisRequestTime(time).build();
 
 			// Act
-			scheduledTask.update(taskRequest, schedules);
+			scheduledTask.update(taskRequest, schedules, null);
 
 			// Assert
 			assertThat(scheduledTask.getTaskRequest().getUnixMillisRequestTime()).isEqualTo(time);

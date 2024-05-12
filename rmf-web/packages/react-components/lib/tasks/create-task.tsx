@@ -36,7 +36,7 @@ import {
 } from '@mui/material';
 import { DatePicker, TimePicker, DateTimePicker } from '@mui/x-date-pickers';
 import type { TaskFavoritePydantic as TaskFavorite, TaskRequest } from 'api-client';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Loading } from '..';
 import { ConfirmationDialog, ConfirmationDialogProps } from '../confirmation-dialog';
 import { PositiveIntField } from '../form-inputs';
@@ -744,6 +744,27 @@ export function CreateTaskForm({
       at: new Date(),
     },
   );
+
+  useEffect(() => {
+    if (!taskRequests || taskRequests.length == 0) {
+      allowSubmit(false);
+      return;
+    }
+    const allTasksValid = taskRequests.every((task) => {
+      switch (task.category) {
+        case 'clean':
+          return isCleanTaskDescriptionValid(task.description as CleanTaskDescription);
+        case 'patrol':
+          return isPatrolTaskDescriptionValid(task.description as PatrolTaskDescription);
+        case 'delivery':
+          return isDeliveryTaskDescriptionValid(task.description as DeliveryTaskDescription);
+        default:
+          return false;
+      }
+    });
+    allowSubmit(allTasksValid);
+  }, [taskRequests]);
+
   const [scheduleUntilValue, setScheduleUntilValue] = React.useState<string>(
     scheduleToEdit?.until ? ScheduleUntilValue.ON : ScheduleUntilValue.NEVER,
   );

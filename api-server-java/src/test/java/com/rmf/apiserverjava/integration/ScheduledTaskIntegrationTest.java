@@ -894,7 +894,7 @@ public class ScheduledTaskIntegrationTest {
 				.schedules(List.of(scheduledTaskScheduleRequestDto))
 				.build();
 			String content = ObjectMapperUtils.MAPPER.writeValueAsString(createScheduledTaskRequestDto);
-			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE);
+			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
 
 			// Act
 			String res = mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", scheduledTask.getId()))
@@ -1033,7 +1033,7 @@ public class ScheduledTaskIntegrationTest {
 				.schedules(List.of(scheduledTaskScheduleRequestDto))
 				.build();
 			String content = ObjectMapperUtils.MAPPER.writeValueAsString(createScheduledTaskRequestDto);
-			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE);
+			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
 
 			// Act
 			String res = mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", scheduledTask.getId()))
@@ -1077,7 +1077,7 @@ public class ScheduledTaskIntegrationTest {
 				.schedules(List.of(scheduledTaskScheduleRequestDto))
 				.build();
 			String content = ObjectMapperUtils.MAPPER.writeValueAsString(createScheduledTaskRequestDto);
-			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE);
+			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
 
 			// Act
 			// Assert
@@ -1158,7 +1158,7 @@ public class ScheduledTaskIntegrationTest {
 			em.flush();
 			em.clear();
 			quartzService.scheduleTask(scheduledTask);
-			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE);
+			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
 
 			// Act
 			String res = mockMvc.perform(put(String.format("/scheduled_tasks/%s/clear", scheduledTask.getId()))
