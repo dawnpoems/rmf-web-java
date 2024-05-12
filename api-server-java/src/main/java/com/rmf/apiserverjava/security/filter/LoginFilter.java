@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.security;
+package com.rmf.apiserverjava.security.filter;
 
 import java.io.IOException;
 
@@ -10,6 +10,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.rmf.apiserverjava.global.exception.custom.UnauthorizedException;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
+import com.rmf.apiserverjava.security.UserSession;
+import com.rmf.apiserverjava.security.userdetails.CustomUserDetails;
 import com.rmf.apiserverjava.service.JwtService;
 
 import jakarta.servlet.FilterChain;

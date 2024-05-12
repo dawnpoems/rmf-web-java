@@ -172,10 +172,34 @@ public class TaskFavoriteIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("Favorite Task 생성 시 id값이 존재하지 않으면 새로 생성하여 저장한다")
+		@DisplayName("Favorite Task 생성 시 id값이 null일 경우 새로 생성하여 저장한다")
 		void createNewTaskFavorite() throws Exception {
 			//Arrange
 			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
+				.name("taskName")
+				.category("category")
+				.build();
+			String taskFavoriteDtoJson = objectMapper.writeValueAsString(taskFavoriteDto);
+
+			//Act
+			String res = mockMvc.perform(post("/favorite_tasks?")
+					.contentType("application/json").content(taskFavoriteDtoJson).cookie(access))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			TaskFavoriteDto response = objectMapper.readValue(res, TaskFavoriteDto.class);
+
+			//Assert
+			assertThat(response).isNotNull();
+			assertThat(response.getUser()).isEqualTo(username);
+			assertThat(response.getCategory()).isEqualTo(taskFavoriteDto.getCategory());
+			assertThat(taskFavoriteRepository.findAll().size()).isEqualTo(1);
+		}
+
+		@Test
+		@DisplayName("Favorite Task 생성 시 id값이 empty일 경우 새로 생성하여 저장한다")
+		void createNewTaskFavoriteWhenEmptyId() throws Exception {
+			//Arrange
+			TaskFavoriteDto taskFavoriteDto = TaskFavoriteDto.builder()
+				.id("")
 				.name("taskName")
 				.category("category")
 				.build();

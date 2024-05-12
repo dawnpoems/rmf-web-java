@@ -9,6 +9,7 @@ import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.repository.RefreshTokenRepository;
 import com.rmf.apiserverjava.repository.UserRepository;
+import com.rmf.apiserverjava.security.UserSession;
 import com.rmf.apiserverjava.service.AuthService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 	private final JwtUtil jwtUtil;
+	private final UserSession userSession;
 	private final RefreshTokenRepository refreshTokenRepository;
 	private final UserRepository userRepository;
 
@@ -36,13 +38,12 @@ public class AuthServiceImpl implements AuthService {
 	@Transactional
 	public void logout(HttpServletRequest request, HttpServletResponse response) {
 		String access = jwtUtil.getAccessTokenFromCookies(request.getCookies());
-		if (jwtUtil.isValidToken(access, JwtUtil.TokenType.ACCESS)) {
-			Optional<User> user = userRepository.findById(jwtUtil.getUsername(access));
-			if (user.isPresent()) {
-				refreshTokenRepository.deleteByUser(user.get());
-			}
-		}
+		userSession.removeSession(jwtUtil.getUsername(access));
 		jwtUtil.expireAccessToken(response);
 		jwtUtil.expireRefreshToken(response);
+		Optional<User> user = userRepository.findById(jwtUtil.getUsername(access));
+		if (user.isPresent()) {
+			refreshTokenRepository.deleteByUser(user.get());
+		}
 	}
 }

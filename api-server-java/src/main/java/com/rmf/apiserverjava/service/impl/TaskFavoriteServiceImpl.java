@@ -45,7 +45,7 @@ public class TaskFavoriteServiceImpl implements TaskFavoriteService {
 	public TaskFavorite postFavoriteTask(TaskFavoriteDto taskFavoriteDto) {
 		TaskFavorite taskFavorite;
 		String dtoId = taskFavoriteDto.getId();
-		if (dtoId == null) {
+		if (dtoId == null || dtoId.isEmpty()) {
 			TaskFavorite newTaskFavorite = TaskFavoriteDto.MapStruct.INSTANCE.toEntity(taskFavoriteDto);
 			TaskFavorite saved = taskFavoriteRepository.save(newTaskFavorite);
 			taskFavorite = saved;

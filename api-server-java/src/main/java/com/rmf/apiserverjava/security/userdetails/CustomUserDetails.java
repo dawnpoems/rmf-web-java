@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.security;
+package com.rmf.apiserverjava.security.userdetails;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -11,6 +11,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.rmf.apiserverjava.entity.users.User;
+import com.rmf.apiserverjava.security.SecurityRole;
 
 /**
  * CustomUserDetails.

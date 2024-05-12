@@ -74,11 +74,27 @@ class TaskFavoriteServiceImplUnitTest {
 		}
 
 		@Test
-		@DisplayName("id값이 넘어오지 않을 경우 새로 생성하여 저장한다")
+		@DisplayName("id값이 null인 경우 새로 생성하여 저장한다")
 		void postNewTaskFavorite() {
 			//Arrange
 			TaskFavoriteDto dto = mock(TaskFavoriteDto.class);
 			when(dto.getId()).thenReturn(null);
+			TaskFavorite taskFavorite = mock(TaskFavorite.class);
+			when(taskFavoriteRepository.save(any())).thenReturn(taskFavorite);
+
+			//Act
+			taskFavoriteServiceImpl.postFavoriteTask(dto);
+
+			//Assert
+			verify(taskFavoriteRepository).save(any(TaskFavorite.class));
+		}
+
+		@Test
+		@DisplayName("empty id값이 넘어올 경우 새로 생성하여 저장한다")
+		void postNewTaskFavoriteEmptyId() {
+			//Arrange
+			TaskFavoriteDto dto = mock(TaskFavoriteDto.class);
+			when(dto.getId()).thenReturn("");
 			TaskFavorite taskFavorite = mock(TaskFavorite.class);
 			when(taskFavoriteRepository.save(any())).thenReturn(taskFavorite);
 

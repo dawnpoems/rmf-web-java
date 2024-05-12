@@ -124,7 +124,7 @@ def jacocoExcludesFolder = [
         '**/rosmsgs**',
         '**/exception**',
         '**/dto**',
-        '**Converter**',
+        '**/*Converter**',
         '**/converter**',
         '**/utils**',
         '**/rxjava**',
@@ -139,9 +139,10 @@ def jacocoExcludesFolder = [
         '**/Health**',
         '**/jobs**',
         '**/websocket**',
-        '**/security**',
+        '**/SocketIoAuthorizationListener**',
         '**/annotation**',
         '**/constant**',
+        '**/*MapStruct**'
 ] + QDomainsFolder + enumsFolder
 
 // QueryDSL QDomain 테스트에서 제외
@@ -161,7 +162,7 @@ def jacocoExcludes = [
         '*.rosmsgs.*',
         '*.exception.*',
         '*.dto.*',
-        '*Converter*',
+        '*.*Converter*',
         '*.converter*',
         '*.utils.*',
         '*.rxjava.*',
@@ -176,9 +177,10 @@ def jacocoExcludes = [
         '*.Health*',
         '*.jobs.*',
         '*.websocket.*',
-        '*security.*',
+        '**.SocketIoAuthorizationListener*',
         '*.annotation.*',
-        '*.constant.*'
+        '*.constant.*',
+        '*MapStruct*'
 ] + QDomains + enums
 
 //커버리지 리포트 생성
@@ -253,12 +255,12 @@ task unitTest(type: Test) {
     // 유닛 테스트에서는 컨트롤러, 리포지토리 제외
     doFirst {
         jacocoTestCoverageVerification.violationRules.rules.each {
-            it.excludes += ['**.controller.**', '**.repository.**']
+            it.excludes += ['**.controller.**', '**.repository.**', '*security.*']
         }
 
         jacocoTestReport {
             classDirectories.setFrom(files(sourceSets.main.output.classesDirs).asFileTree.matching {
-                exclude jacocoExcludesFolder += ['**/controller/**', '**/repository/**']
+                exclude jacocoExcludesFolder += ['**/controller/**', '**/repository/**', '**/security**']
             })
         }
     }

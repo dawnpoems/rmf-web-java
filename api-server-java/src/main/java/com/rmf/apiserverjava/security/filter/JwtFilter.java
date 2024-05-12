@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.security;
+package com.rmf.apiserverjava.security.filter;
 
 import java.io.IOException;
 
@@ -8,8 +8,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.rmf.apiserverjava.global.utils.JwtUtil;
+import com.rmf.apiserverjava.security.userdetails.CustomUserDetails;
 
-import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

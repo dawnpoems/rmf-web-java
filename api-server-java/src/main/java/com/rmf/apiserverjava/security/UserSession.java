@@ -30,6 +30,13 @@ public class UserSession {
 	}
 
 	/**
+	 * 세션 삭제
+	 */
+	public void removeSession(String username) {
+		userActiveTime.remove(username);
+	}
+
+	/**
 	 * 세션 만료 여부 확인
 	 */
 	public boolean isExpired(String username) {

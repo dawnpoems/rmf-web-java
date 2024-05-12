@@ -15,6 +15,7 @@ import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.repository.RefreshTokenRepository;
 import com.rmf.apiserverjava.repository.UserRepository;
+import com.rmf.apiserverjava.security.UserSession;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -37,6 +38,9 @@ class AuthServiceImplUnitTest {
 	@Mock
 	HttpServletResponse response;
 
+	@Mock
+	UserSession userSession;
+
 	@InjectMocks
 	AuthServiceImpl authServiceImpl;
 
@@ -51,7 +55,6 @@ class AuthServiceImplUnitTest {
 			String username = "nonexistent";
 			User user = mock(User.class);
 			when(jwtUtil.getAccessTokenFromCookies(any())).thenReturn(token);
-			when(jwtUtil.isValidToken(eq(token), eq(JwtUtil.TokenType.ACCESS))).thenReturn(true);
 			when(jwtUtil.getUsername(eq(token))).thenReturn(username);
 			when(userRepository.findById(eq(username))).thenReturn(Optional.of(user));
 
@@ -71,7 +74,6 @@ class AuthServiceImplUnitTest {
 			String token = "token";
 			String username = "nonexistent";
 			when(jwtUtil.getAccessTokenFromCookies(any())).thenReturn(token);
-			when(jwtUtil.isValidToken(eq(token), eq(JwtUtil.TokenType.ACCESS))).thenReturn(true);
 			when(jwtUtil.getUsername(eq(token))).thenReturn(username);
 			when(userRepository.findById(eq(username))).thenReturn(Optional.empty());
 

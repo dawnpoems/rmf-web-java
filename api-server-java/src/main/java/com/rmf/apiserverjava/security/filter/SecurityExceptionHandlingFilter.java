@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.security;
+package com.rmf.apiserverjava.security.filter;
 
 import static com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvice.*;
 

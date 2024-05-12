@@ -1,4 +1,4 @@
-package com.rmf.apiserverjava.security;
+package com.rmf.apiserverjava.security.userdetails;
 
 import java.util.Optional;
 
