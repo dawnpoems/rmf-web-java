@@ -366,6 +366,20 @@ class JwtUtilUnitTest {
 		}
 
 		@Test
+		@DisplayName("Refresh 토큰에 대해 타입을 Refresh로 전달할 경우 true를 반환한다")
+		void successBySameRefreshType() {
+			//Arrange
+			JwtUtil.TokenType tokenType = JwtUtil.TokenType.REFRESH;
+			String jwt = jwtUtil.createJwt("username", "role", tokenType);
+
+			//Act
+			boolean result = jwtUtil.isValidToken(jwt, JwtUtil.TokenType.REFRESH);
+
+			//Assert
+			assertThat(result).isTrue();
+		}
+
+		@Test
 		@DisplayName("토큰이 Null일 경우 false를 반환한다")
 		void failByNullToken() {
 			//Arrange
@@ -480,6 +494,17 @@ class JwtUtilUnitTest {
 
 			// Act
 			String result = jwtUtil.getAccessTokenFromHeader(cookieHeader);
+
+			// Assert
+			assertThat(result).isEqualTo(null);
+		}
+
+		@Test
+		@DisplayName("null을 인자로 전달할 경우 null을 반환한다")
+		void failByNull() {
+			// Arrange
+			// Act
+			String result = jwtUtil.getAccessTokenFromHeader(null);
 
 			// Assert
 			assertThat(result).isEqualTo(null);

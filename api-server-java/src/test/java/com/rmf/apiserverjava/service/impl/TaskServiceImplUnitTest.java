@@ -572,6 +572,7 @@ class TaskServiceImplUnitTest {
 		}
 	}
 
+	@Nested
 	@DisplayName("saveLogAcknowledgedTaskCompletion")
 	class SaveLogAcknowledgedTaskCompletion {
 		@Test
@@ -610,34 +611,86 @@ class TaskServiceImplUnitTest {
 		}
 
 		@Test
-		@DisplayName("Alert id와 일치하는 TaskEventLog가 존재하지 않을 경우, BusinessException을 발생시킨다.")
-		void taskEventLogNotFound() {
+		@DisplayName("기존 TaskLog 및 TaskState가 존재하지 않을 경우 바로 리턴한다")
+		void taskNotExist() {
 			//Arrange
 			String taskId = "t1";
-			String ackBy = "user";
+			String acknowledgedBy = "user";
 			long ackTimeMills = System.currentTimeMillis();
-			when(logRepository.findByIdFetchPhases(eq(taskId))).thenReturn(Optional.empty());
 
 			//Act
+			taskServiceImpl.saveLogAcknowledgedTaskCompletion(taskId, acknowledgedBy, ackTimeMills);
+
 			//Assert
-			assertThatThrownBy(() -> taskServiceImpl.saveLogAcknowledgedTaskCompletion(taskId, ackBy, ackTimeMills))
-				.isInstanceOf(RuntimeException.class);
+			verify(logPhasesRepository, times(0)).save(any());
+			verify(logPhasesEventsRepository, times(0)).save(any());
+			verify(logPhasesEventsLogRepository, times(0)).save(any());
 		}
 
 		@Test
-		@DisplayName("Alert id와 일치하는 TaskState가 존재하지 않을 경우, BusinessException을 발생시킨다.")
-		void taskStateNotFound() {
+		@DisplayName("기존 TaskLog만 존재할 경우 TastLog에, phase 데이터를 추가하여야 한다")
+		void onlyTaskLog() {
 			//Arrange
 			String taskId = "t1";
-			String ackBy = "user";
+			String acknowledgedBy = "user";
 			long ackTimeMills = System.currentTimeMillis();
-			when(taskStateRepository.findById(eq(taskId))).thenReturn(Optional.empty());
-			when(logRepository.findByIdFetchPhases(eq(taskId))).thenReturn(Optional.of(mock(TaskEventLog.class)));
+
+			TaskEventLog taskLog = mock(TaskEventLog.class);
+			List<TaskEventLogPhases> phases = new ArrayList<>();
+			when(taskLog.getPhases()).thenReturn(phases);
+			when(logRepository.findByIdFetchPhases(eq(taskId))).thenReturn(Optional.of(taskLog));
+			when(logPhasesRepository.save(any())).thenReturn(mock(TaskEventLogPhases.class));
+			when(logPhasesEventsRepository.save(any())).thenReturn(mock(TaskEventLogPhasesEvents.class));
+			when(logPhasesEventsLogRepository.save(any())).thenReturn(mock(TaskEventLogPhasesEventsLog.class));
+
+			PublishSubject taskStateSubject = mock(PublishSubject.class);
 
 			//Act
+			taskServiceImpl.saveLogAcknowledgedTaskCompletion(taskId, acknowledgedBy, ackTimeMills);
+
 			//Assert
-			assertThatThrownBy(() -> taskServiceImpl.saveLogAcknowledgedTaskCompletion(taskId, ackBy, ackTimeMills))
-				.isInstanceOf(RuntimeException.class);
+			verify(logPhasesRepository).save(any());
+			verify(logPhasesEventsRepository).save(any());
+			verify(logPhasesEventsLogRepository).save(any());
+			verify(taskStateSubject, times(0)).onNext(any());
 		}
+
+		@Test
+		@DisplayName("기존 TaskState만 존재할 경우 TaskState에 phase 데이터를 추가하여야 한다")
+		void onlyTaskState() {
+			//Arrange
+			String taskId = "t1";
+			String acknowledgedBy = "user";
+			long ackTimeMills = System.currentTimeMillis();
+
+			TaskState taskState = mock(TaskState.class);
+			TaskStateApi taskStateApi = TaskStateApi.builder().build();
+			when(taskStateRepository.findById(eq(taskId))).thenReturn(Optional.of(taskState));
+			when(taskState.getData()).thenReturn(taskStateApi);
+
+			PublishSubject taskStateSubject = mock(PublishSubject.class);
+			when(taskEvents.getTaskStatesEvent()).thenReturn(taskStateSubject);
+
+			//Act
+			taskServiceImpl.saveLogAcknowledgedTaskCompletion(taskId, acknowledgedBy, ackTimeMills);
+
+			//Assert
+			verify(logPhasesRepository, times(0)).save(any());
+			verify(logPhasesEventsRepository, times(0)).save(any());
+			verify(logPhasesEventsLogRepository, times(0)).save(any());
+			verify(taskStateSubject).onNext(taskStateApi);
+			assertThat(taskStateApi.getPhases()).size().isEqualTo(1);
+		}
+	}
+
+	@Test
+	@DisplayName("postDispatchTask 호출 테스트")
+	void postDispatchTask() {
+		//Arrange
+		TaskRequestApi api = mock(TaskRequestApi.class);
+
+		//Act
+		//Assert
+		taskServiceImpl.postDispatchTask(api);
 	}
 }
