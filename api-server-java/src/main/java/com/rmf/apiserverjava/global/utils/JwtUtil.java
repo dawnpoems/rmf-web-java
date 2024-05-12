@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
@@ -95,11 +96,15 @@ public class JwtUtil {
 	 * 토큰이 만료되었는지 확인.
 	 */
 	public Boolean isExpired(String token) {
-		return verify()
-			.parseSignedClaims(token)
-			.getPayload()
-			.getExpiration()
-			.before(new Date(System.currentTimeMillis()));
+		try {
+			return verify()
+				.parseSignedClaims(token)
+				.getPayload()
+				.getExpiration()
+				.before(new Date(System.currentTimeMillis()));
+		} catch (ExpiredJwtException e) {
+			return true;
+		}
 	}
 
 	/**
