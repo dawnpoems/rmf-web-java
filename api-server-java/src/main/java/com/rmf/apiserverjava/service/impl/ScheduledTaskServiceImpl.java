@@ -137,18 +137,56 @@ public class ScheduledTaskServiceImpl implements ScheduledTaskService {
 	 */
 	@Override
 	@Transactional
-	public Optional<ScheduledTask> updateScheduledTask(int scheduledTaskId, String exceptDate,
+	public ScheduledTask updateScheduledTask(int scheduledTaskId,
 		UpdateScheduledTaskDto updateScheduledTaskDto) {
 		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
 			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
 		TaskRequestApi newTaskRequest = updateScheduledTaskDto.getTaskRequest();
 		List<ScheduledTaskSchedule> newSchedules = updateScheduledTaskDto.getSchedules().stream()
-			.map(ScheduledTaskScheduleRequestDto.MapStruct.INSTANCE::toEntity).toList();
+			.map(ScheduledTaskScheduleRequestDto.MapStruct.INSTANCE::toEntity)
+			.peek(schedule -> schedule.setScheduledTaskWith(scheduledTask))
+			.toList();
 		try {
-			quartzService.unScheduleTask(scheduledTask);
-			scheduledTask.update(newTaskRequest, newSchedules, exceptDate);
+			scheduledTaskScheduleRepository.deleteAllByScheduledTaskId(scheduledTask.getId());
+			scheduledTask.resetExceptDates();
+			scheduledTask.update(newTaskRequest, newSchedules);
+			scheduledTaskScheduleRepository.saveAll(newSchedules);
 			quartzService.scheduleTask(scheduledTask);
-			return Optional.of(scheduledTask);
+			return scheduledTask;
+		} catch (InvalidClientArgumentException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new BusinessException(SCHEDULED_TASK_UPDATE_FAILED + e.getMessage());
+		}
+	}
+
+	/**
+	 * updateScheduledTaskSingleEvent
+	 *
+	 * <p>
+	 *     exceptDate에 해당하는 날짜를 exceptDates에 추가하고,
+	 *     해당 날짜의 스케쥴러를 새로 등록합니다.
+	 * </p>
+	 */
+	@Override
+	@Transactional
+	public ScheduledTask updateScheduledTaskSingleEvent(int scheduledTaskId, String exceptDate,
+		UpdateScheduledTaskDto updateScheduledTaskDto, User user) {
+		ScheduledTask scheduledTask = scheduledTaskRepository.findById(scheduledTaskId)
+			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
+		ScheduledTask newScheduledTask = UpdateScheduledTaskDto.MapStruct.INSTANCE
+			.toEntity(updateScheduledTaskDto, user);
+		for (ScheduledTaskSchedule schedule : newScheduledTask.getSchedules()) {
+			schedule.setScheduledTaskWith(newScheduledTask);
+		}
+		try {
+			scheduledTask.addExceptDates(exceptDate);
+			ScheduledTask savedScheduledTask = scheduledTaskRepository.save(newScheduledTask);
+			scheduledTaskScheduleRepository.saveAll(savedScheduledTask.getSchedules());
+			quartzService.scheduleTask(savedScheduledTask);
+			return savedScheduledTask;
+		} catch (InvalidClientArgumentException e) {
+			throw e;
 		} catch (Exception e) {
 			throw new BusinessException(SCHEDULED_TASK_UPDATE_FAILED + e.getMessage());
 		}

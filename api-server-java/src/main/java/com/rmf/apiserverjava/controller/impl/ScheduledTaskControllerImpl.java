@@ -145,15 +145,19 @@ public class ScheduledTaskControllerImpl implements ScheduledTaskController {
 	public ResponseEntity<ScheduledTaskResponseDto> updateScheduledTask(
 		@PathVariable("task_id") int scheduledTaskId,
 		@RequestParam(value = "except_date", required = false) String exceptDate,
-		@RequestBody UpdateScheduledTaskRequestDto updateScheduledTaskRequestDto) {
+		@RequestBody UpdateScheduledTaskRequestDto updateScheduledTaskRequestDto,
+		@Parameter(hidden = true) @JwtUserInfo JwtUserInfoDto jwtUserInfoDto) {
 		if (exceptDate != null && isNotIsoFormat(exceptDate)) {
 			throw new DateTimeParseException(INVALID_ISO_FORMAT + exceptDate);
 		}
+		User user = userService.getUser(jwtUserInfoDto.getUsername())
+			.orElseThrow(() -> new NotFoundException("User not found"));
 		UpdateScheduledTaskDto updateScheduledTaskDto = UpdateScheduledTaskDto.MapStruct.INSTANCE
 			.toDto(updateScheduledTaskRequestDto);
-		ScheduledTask scheduledTask = scheduledTaskService.updateScheduledTask(
-				scheduledTaskId, exceptDate, updateScheduledTaskDto)
-			.orElseThrow(() -> new NotFoundException(SCHEDULED_TASK_NOT_FOUND));
+		ScheduledTask scheduledTask = exceptDate == null
+			? scheduledTaskService.updateScheduledTask(scheduledTaskId, updateScheduledTaskDto)
+			: scheduledTaskService.updateScheduledTaskSingleEvent(
+				scheduledTaskId, exceptDate, updateScheduledTaskDto, user);
 		return ResponseEntity.ok(ScheduledTaskResponseDto.MapStruct.INSTANCE.toDto(scheduledTask));
 	}
 

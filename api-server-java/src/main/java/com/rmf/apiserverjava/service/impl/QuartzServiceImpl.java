@@ -63,7 +63,11 @@ public class QuartzServiceImpl implements QuartzService {
 			.withIdentity(JobKey.jobKey(String.valueOf(scheduledTask.getId()), ScheduledTaskJob.GROUP))
 			.build();
 		Scheduler scheduler = schedulerFactoryBean.getScheduler();
-		scheduler.scheduleJob(job, triggers, true);	// replace existing job with new job
+		try {
+			scheduler.scheduleJob(job, triggers, true);	// replace existing job with new job
+		} catch (SchedulerException e) {
+			throw new InvalidClientArgumentException(SCHEDULE_NEVER_RUN);
+		}
 		log.info(JOB_REGISTER, getScheduledTaskJobCount());
 	}
 

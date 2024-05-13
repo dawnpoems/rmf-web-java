@@ -846,7 +846,7 @@ public class ScheduledTaskIntegrationTest {
 	@DisplayName("POST /scheduled_tasks/{task_id}/update")
 	class UpdateScheduledTask {
 		@Test
-		@DisplayName("except_date가 있는 경우 해당 날짜를 ScheduledTask의 exceptDates에 추가한다.")
+		@DisplayName("except_date가 주어진 경우, exceptDates에 추가하고, 해당 날짜에 대한 새로운 ScheduledTask를 생성한다.")
 		void existWithExceptDate() throws Exception {
 			// Arrange
 			Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
@@ -908,16 +908,87 @@ public class ScheduledTaskIntegrationTest {
 
 			// Assert
 			assertThat(result).isNotNull();
-			assertThat(result.getId()).isEqualTo(scheduledTask.getId());
+			assertThat(result.getId()).isNotEqualTo(scheduledTask.getId());
 			assertThat(result.getTaskRequest()).isNotNull();
 			assertThat(result.getTaskRequest().getRequester()).isEqualTo(updatedTaskRequest.getRequester());
 			assertThat(result.getSchedules()).isNotNull();
 			assertThat(result.getSchedules().get(0).getAt()).isEqualTo("12:42");
-			assertThat(result.getExceptDates().size()).isEqualTo(scheduledTask.getExceptDates().size() + 1);
+			assertThat(result.getExceptDates()).isNull();
 		}
 
 		@Test
-		@DisplayName("except_date가 없는 경우 모든 스케쥴에 대해 ScheduledTask를 업데이트한다.")
+		@DisplayName("except_date가 주어진 경우, exceptDates에 추가하고, 해당 날짜에 대한 새로운 ScheduledTask를 생성한다."
+			+ " - exceptDates가 없는 경우 리스트를 생성한다.")
+		void existWithExceptDateNoExceptDates() throws Exception {
+			// Arrange
+			Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
+			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester")
+				.build();
+			ScheduledTaskSchedule scheduledTaskSchedule = ScheduledTaskSchedule.builder()
+				.startFrom(timestamp)
+				.at("18:44")
+				.period(Period.monday)
+				.build();
+			List<ScheduledTaskSchedule> schedules = new ArrayList<>();
+			schedules.add(scheduledTaskSchedule);
+			ScheduledTask scheduledTask = ScheduledTask.builder()
+				.taskRequest(taskRequestApi)
+				.createdBy("user")
+				.schedules(schedules)
+				.build();
+			scheduledTaskSchedule.setScheduledTaskWith(scheduledTask);
+			em.persist(scheduledTask);
+			em.persist(scheduledTaskSchedule);
+			em.flush();
+			em.clear();
+			quartzService.scheduleTask(scheduledTask);
+
+			ScheduledTaskScheduleRequestDto scheduledTaskScheduleRequestDto = ScheduledTaskScheduleRequestDto.builder()
+				.startFrom(timestamp)
+				.period(Period.monday)
+				.at("12:42")
+				.build();
+			TaskRequestApi updatedTaskRequest = TaskRequestApi.builder()
+				.unixMillisEarliestStartTime(System.currentTimeMillis())
+				.unixMillisRequestTime(System.currentTimeMillis())
+				.priority(Map.of("key", "value"))
+				.labels(Arrays.asList("label1", "label2"))
+				.requester("requester2")
+				.build();
+			UpdateScheduledTaskRequestDto createScheduledTaskRequestDto = UpdateScheduledTaskRequestDto.builder()
+				.task_request(updatedTaskRequest)
+				.schedules(List.of(scheduledTaskScheduleRequestDto))
+				.build();
+			String content = ObjectMapperUtils.MAPPER.writeValueAsString(createScheduledTaskRequestDto);
+			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
+
+			// Act
+			String res = mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", scheduledTask.getId()))
+					.content(content)
+					.contentType("application/json")
+					.cookie(cookies.toArray(new Cookie[0]))
+					.queryParam("except_date", date))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			ScheduledTaskResponseDto result = ObjectMapperUtils.MAPPER.readValue(
+				res, ScheduledTaskResponseDto.class);
+
+			// Assert
+			assertThat(result).isNotNull();
+			assertThat(result.getId()).isNotEqualTo(scheduledTask.getId());
+			assertThat(result.getTaskRequest()).isNotNull();
+			assertThat(result.getTaskRequest().getRequester()).isEqualTo(updatedTaskRequest.getRequester());
+			assertThat(result.getSchedules()).isNotNull();
+			assertThat(result.getSchedules().get(0).getAt()).isEqualTo("12:42");
+			assertThat(result.getExceptDates()).isNull();
+		}
+
+		@Test
+		@DisplayName("except_date가 null인 경우 ScheduledTask를 수정한다.")
 		void existWithNoExceptDate() throws Exception {
 			// Arrange
 			Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
@@ -986,8 +1057,8 @@ public class ScheduledTaskIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("task_id에 해당하는 ScheduledTask를 수정한다 - exceptDates가 null인 경우 리스트를 생성합니다.")
-		void existWithNoExceptDates() throws Exception {
+		@DisplayName("except_date가 null인 경우 ScheduledTask를 수정한다. - exceptDates가 없는 경우 리스트를 생성한다.")
+		void existWithNoExceptDateNoExceptDates() throws Exception {
 			// Arrange
 			Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
 			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
@@ -1033,14 +1104,12 @@ public class ScheduledTaskIntegrationTest {
 				.schedules(List.of(scheduledTaskScheduleRequestDto))
 				.build();
 			String content = ObjectMapperUtils.MAPPER.writeValueAsString(createScheduledTaskRequestDto);
-			String date = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
 
 			// Act
 			String res = mockMvc.perform(post(String.format("/scheduled_tasks/%s/update", scheduledTask.getId()))
 					.content(content)
 					.contentType("application/json")
-					.cookie(cookies.toArray(new Cookie[0]))
-					.queryParam("except_date", date))
+					.cookie(cookies.toArray(new Cookie[0])))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			ScheduledTaskResponseDto result = ObjectMapperUtils.MAPPER.readValue(
 				res, ScheduledTaskResponseDto.class);
@@ -1052,6 +1121,7 @@ public class ScheduledTaskIntegrationTest {
 			assertThat(result.getTaskRequest().getRequester()).isEqualTo(updatedTaskRequest.getRequester());
 			assertThat(result.getSchedules()).isNotNull();
 			assertThat(result.getSchedules().get(0).getAt()).isEqualTo("12:42");
+			assertThat(result.getExceptDates().size()).isEqualTo(0);
 		}
 
 		@Test

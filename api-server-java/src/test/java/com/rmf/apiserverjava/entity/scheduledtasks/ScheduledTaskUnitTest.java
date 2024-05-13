@@ -128,7 +128,7 @@ public class ScheduledTaskUnitTest {
 			TaskRequestApi taskRequest = TaskRequestApi.builder().unixMillisRequestTime(time).build();
 
 			// Act
-			scheduledTask.update(taskRequest, schedules, null);
+			scheduledTask.update(taskRequest, schedules);
 
 			// Assert
 			assertThat(scheduledTask.getTaskRequest().getUnixMillisRequestTime()).isEqualTo(time);

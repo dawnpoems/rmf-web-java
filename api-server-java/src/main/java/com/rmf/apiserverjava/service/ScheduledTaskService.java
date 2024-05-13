@@ -22,8 +22,10 @@ public interface ScheduledTaskService {
 
 	void deleteScheduledTask(int scheduledTaskId);
 
-	Optional<ScheduledTask> updateScheduledTask(
-		int scheduledTaskId, String exceptDate, UpdateScheduledTaskDto updateScheduledTaskDto);
+	ScheduledTask updateScheduledTask(int scheduledTaskId, UpdateScheduledTaskDto updateScheduledTaskDto);
+
+	ScheduledTask updateScheduledTaskSingleEvent(
+		int scheduledTaskId, String exceptDate, UpdateScheduledTaskDto updateScheduledTaskDto, User user);
 
 	void clearScheduledTaskEvent(int scheduledTaskId, String eventDate);
 

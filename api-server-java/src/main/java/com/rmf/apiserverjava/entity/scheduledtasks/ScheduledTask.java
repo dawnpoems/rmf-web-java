@@ -1,7 +1,6 @@
 package com.rmf.apiserverjava.entity.scheduledtasks;
 
 import java.sql.Timestamp;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -88,14 +87,9 @@ public class ScheduledTask {
 		return this.schedules.stream().map(ScheduledTaskSchedule::toTrigger).collect(Collectors.toSet());
 	}
 
-	public void update(TaskRequestApi taskRequest, List<ScheduledTaskSchedule> schedules, String exceptDate) {
+	public void update(TaskRequestApi taskRequest, List<ScheduledTaskSchedule> newSchedules) {
 		this.taskRequest = taskRequest;
-		this.schedules = schedules;
-		if (exceptDate == null) {
-			this.resetExceptDates();
-		} else {
-			this.addExceptDates(exceptDate);
-		}
+		this.schedules = newSchedules;
 	}
 
 	public void addExceptDates(String exceptDate) {

@@ -30,7 +30,7 @@ public interface ScheduledTaskController {
 	ResponseEntity<String> deleteScheduledTask(int scheduledTaskId);
 
 	ResponseEntity<ScheduledTaskResponseDto> updateScheduledTask(int scheduledTaskId,
-		String exceptDate, UpdateScheduledTaskRequestDto createScheduledTaskRequestDto);
+		String exceptDate, UpdateScheduledTaskRequestDto createScheduledTaskRequestDto, JwtUserInfoDto jwtUserInfoDto);
 
 	ResponseEntity<String> clearScheduledTaskEvent(int scheduledTaskId, String eventDate);
 }

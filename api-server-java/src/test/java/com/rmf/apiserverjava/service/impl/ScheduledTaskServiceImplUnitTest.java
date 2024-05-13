@@ -22,7 +22,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.quartz.SchedulerException;
-import org.testcontainers.shaded.org.apache.commons.lang3.time.DateFormatUtils;
 
 import com.rmf.apiserverjava.config.annotation.UnitTest;
 import com.rmf.apiserverjava.dto.scheduledtasks.CreateScheduledTaskDto;
@@ -110,6 +109,7 @@ class ScheduledTaskServiceImplUnitTest {
 			// Arrange
 			ScheduledTask scheduledTask = mock(ScheduledTask.class);
 			ScheduledTaskSchedule scheduledTaskSchedule = mock(ScheduledTaskSchedule.class);
+			User user = User.builder().username("stub").isAdmin(true).build();
 
 			when(scheduledTaskRepository.save(any(ScheduledTask.class))).thenReturn(scheduledTask);
 			when(scheduledTaskScheduleRepository.saveAll(anyList())).thenReturn(List.of(scheduledTaskSchedule));
@@ -129,7 +129,6 @@ class ScheduledTaskServiceImplUnitTest {
 				.taskRequest(mock(TaskRequestApi.class))
 				.schedules(schedules)
 				.build();
-			User user = User.builder().username("stub").isAdmin(true).build();
 
 			// Act
 			Optional<ScheduledTask> result = scheduledTaskService.postScheduledTask(createScheduledTaskDto, user);
@@ -224,9 +223,8 @@ class ScheduledTaskServiceImplUnitTest {
 
 		@Test
 		@DisplayName("task_id에 해당하는 ScheduledTask가 없을 경우 NotFoundException을 반환한다.")
-		void deleteScheduledNotFound() throws SchedulerException {
+		void deleteScheduledNotFound() {
 			// Arrange
-			ScheduledTask scheduledTask = mock(ScheduledTask.class);
 			when(scheduledTaskRepository.findById(anyInt())).thenReturn(Optional.empty());
 
 			// Act
@@ -244,9 +242,9 @@ class ScheduledTaskServiceImplUnitTest {
 		void updateScheduledTaskFound() throws SchedulerException {
 			// Arrange
 			ScheduledTask scheduledTask = mock(ScheduledTask.class);
+
 			when(scheduledTaskRepository.findById(anyInt())).thenReturn(Optional.of(scheduledTask));
 			doNothing().when(quartzService).scheduleTask(any(ScheduledTask.class));
-			doNothing().when(quartzService).unScheduleTask(any(ScheduledTask.class));
 
 			TaskRequestApi taskRequestApi = TaskRequestApi.builder()
 				.unixMillisEarliestStartTime(System.currentTimeMillis())
@@ -268,23 +266,21 @@ class ScheduledTaskServiceImplUnitTest {
 				.build();
 
 			// Act
-			Optional<ScheduledTask> result = scheduledTaskService.updateScheduledTask(
-				1, "2024-04-26", updateScheduledTaskDto);
+			ScheduledTask result = scheduledTaskService.updateScheduledTask(1, updateScheduledTaskDto);
 
 			// Assert
-			assertThat(result.isPresent()).isTrue();
+			assertThat(result).isNotNull();
 		}
 
 		@Test
 		@DisplayName("task_id에 해당하는 ScheduledTask가 없는 경우 NotFoundException을 반환한다.")
-		void updateScheduledTaskNotFound() throws SchedulerException {
+		void updateScheduledTaskNotFound() {
 			UpdateScheduledTaskDto updateScheduledTaskDto = mock(UpdateScheduledTaskDto.class);
 			when(scheduledTaskRepository.findById(anyInt())).thenReturn(Optional.empty());
 
 			// Assert
 			Assertions.assertThrows(NotFoundException.class,
-				() -> scheduledTaskService.updateScheduledTask(
-					1, "2024-04-26", updateScheduledTaskDto));
+				() -> scheduledTaskService.updateScheduledTask(1, updateScheduledTaskDto));
 		}
 	}
 
@@ -302,7 +298,6 @@ class ScheduledTaskServiceImplUnitTest {
 				.build();
 			when(scheduledTaskRepository.findById(anyInt())).thenReturn(Optional.of(scheduledTask));
 			doNothing().when(quartzService).scheduleTask(any(ScheduledTask.class));
-			doNothing().when(quartzService).unScheduleTask(any(ScheduledTask.class));
 			String isoDateTime = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
 
 			// Act
