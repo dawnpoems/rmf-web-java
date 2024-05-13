@@ -39,6 +39,7 @@ public class AuthServiceImpl implements AuthService {
 	public void logout(HttpServletRequest request, HttpServletResponse response) {
 		String access = jwtUtil.getAccessTokenFromCookies(request.getCookies());
 		userSession.removeSession(jwtUtil.getUsername(access));
+		jwtUtil.renewDormantTime(jwtUtil.getUsername(access));
 		jwtUtil.expireAccessToken(response);
 		jwtUtil.expireRefreshToken(response);
 		Optional<User> user = userRepository.findById(jwtUtil.getUsername(access));

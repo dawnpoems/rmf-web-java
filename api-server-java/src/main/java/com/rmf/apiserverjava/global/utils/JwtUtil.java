@@ -2,6 +2,7 @@ package com.rmf.apiserverjava.global.utils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -39,6 +40,8 @@ public class JwtUtil {
 	private static final String ROLE = "role";
 	private static final String TOKEN_TYPE = "tokenType";
 	private static final String UNHANDLED_TOKEN_TYPE = "UNHANDLED TOKEN TYPE";
+
+	private final ConcurrentHashMap<String, Long> userDormantTime = new ConcurrentHashMap<>();
 
 	private final SecretKey secretKey;
 	private final long accessExpiredMs;
@@ -104,6 +107,20 @@ public class JwtUtil {
 				.before(new Date(System.currentTimeMillis()));
 		} catch (ExpiredJwtException e) {
 			return true;
+		}
+	}
+
+	/**
+	 * 토큰의 생성시간을 추적.
+	 */
+	public long accessGenerateTimeMills(String token) {
+		try {
+			return verify()
+				.parseSignedClaims(token)
+				.getPayload()
+				.getExpiration().getTime() - accessExpiredMs;
+		} catch (JwtException e) {
+			return 0;
 		}
 	}
 
@@ -198,6 +215,13 @@ public class JwtUtil {
 	}
 
 	/**
+	 * username별 최종 비활성화 시간을 갱신한다
+ 	 */
+	public void renewDormantTime(String username) {
+		userDormantTime.put(username, System.currentTimeMillis());
+	}
+
+	/**
 	 * 토큰이 유효한지 확인한다. TokenType.REFRESH, TokenType.ACCESS가 아닐경우 처리하지 않는다.
 	 */
 	public boolean isValidToken(String token, TokenType tokenType) {
@@ -211,6 +235,9 @@ public class JwtUtil {
 			if (tokenType == TokenType.REFRESH && !isRefreshToken(token)) {
 				return false;
 			} else if (tokenType == TokenType.ACCESS && !isAccessToken(token)) {
+				return false;
+			} else if (tokenType == TokenType.ACCESS && accessGenerateTimeMills(token) < userDormantTime.getOrDefault(
+				getUsername(token), 0L)) {
 				return false;
 			}
 		} catch (JwtException e) {

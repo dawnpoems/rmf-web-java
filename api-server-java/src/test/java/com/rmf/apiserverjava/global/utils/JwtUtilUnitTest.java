@@ -1,8 +1,11 @@
 package com.rmf.apiserverjava.global.utils;
 
+import static java.lang.Thread.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -465,6 +468,24 @@ class JwtUtilUnitTest {
 			//Assert
 			assertThat(result).isFalse();
 		}
+
+		@Test
+		@DisplayName("유저별 최종 비활성화 이후 토큰이면 false를 반환한다")
+		void inDormantAccess() throws InterruptedException {
+			//Arrange
+			String username = UUID.randomUUID().toString();
+			JwtUtil.TokenType tokenType = JwtUtil.TokenType.ACCESS;
+			String jwt = jwtUtil.createJwt(username, "role", tokenType);
+
+			sleep(1000);
+			jwtUtil.renewDormantTime(username);
+
+			//Act
+			boolean result = jwtUtil.isValidToken(jwt, tokenType);
+
+			//Assert
+			assertThat(result).isFalse();
+		}
 	}
 
 	@Nested
@@ -508,6 +529,40 @@ class JwtUtilUnitTest {
 
 			// Assert
 			assertThat(result).isEqualTo(null);
+		}
+	}
+
+	@Nested
+	@DisplayName("accessGenerateTimeMills")
+	class AccessGenerateTimeMills {
+
+		@Test
+		@DisplayName("토큰의 남은 시간을 반환한다")
+		void success() {
+			//Arrange
+			JwtUtil.TokenType tokenType = JwtUtil.TokenType.ACCESS;
+			String jwt = jwtUtil.createJwt("username", "role", tokenType);
+
+			//Act
+			long result = jwtUtil.accessGenerateTimeMills(jwt);
+
+			//Assert
+			assertThat(result).isNotEqualTo(0);
+		}
+
+		@Test
+		@DisplayName("유효하지 않은 토큰이면 0을 반환한다")
+		void notValid() {
+			//Arrange
+			JwtUtil differentSecretUtil = new JwtUtil(secret + "different", accessExpiredMs, refreshExpiredMs,
+				accessTokenName, refreshTokenName, cookieUtil);
+			String jwt = differentSecretUtil.createJwt("username", "role", JwtUtil.TokenType.ACCESS);
+
+			//Act
+			long result = jwtUtil.accessGenerateTimeMills(jwt);
+
+			//Assert
+			assertThat(result).isEqualTo(0);
 		}
 	}
 }

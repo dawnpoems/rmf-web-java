@@ -1,5 +1,6 @@
 package com.rmf.apiserverjava.integration;
 
+import static java.lang.Thread.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -121,7 +122,7 @@ public class AuthIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("로그아웃에 성공하면 세션이 만료되어 유효한 JWT를 전달하여도 API 접근이 되지 않는다.")
+		@DisplayName("로그아웃에 성공하면 jwt 비활성 시간 갱신과 세션이 만료되어 유효한 JWT를 전달하여도 API 접근이 되지 않는다.")
 		void failedBySessionNotExistByLogout() throws Exception {
 			//Arrange
 			String username = UUID.randomUUID().toString();
@@ -141,7 +142,7 @@ public class AuthIntegrationTest {
 
 			//Assert
 			perform.andExpect(status().isOk());
-			mockMvc.perform(get("/is_login").cookie(access)).andExpect(status().isUnauthorized());
+			mockMvc.perform(get("/is_login").cookie(access)).andExpect(status().isForbidden());
 		}
 
 		@Test
@@ -190,6 +191,9 @@ public class AuthIntegrationTest {
 				.cookie(refreshCookie).cookie(accessCookie)).andExpect(status().isOk());
 
 			//Assert
+			sleep(1000);
+			refreshCookie = jwtUtil.createJwtCookie(username, "ROLE_ADMIN", JwtUtil.TokenType.REFRESH);
+			accessCookie = jwtUtil.createJwtCookie(username, "ROLE_ADMIN", JwtUtil.TokenType.ACCESS);
 			mockMvc.perform(post("/logout")
 				.cookie(refreshCookie).cookie(accessCookie)).andExpect(status().isUnauthorized());
 		}
