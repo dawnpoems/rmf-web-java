@@ -88,7 +88,6 @@ export class RmfIngress {
     // to manually add them.
     const axiosInst = axios.create();
     axiosInst.interceptors.request.use(async (req) => {
-      await authenticator.refreshToken();
       const token = authenticator.token;
       if (!token) {
         return req;
