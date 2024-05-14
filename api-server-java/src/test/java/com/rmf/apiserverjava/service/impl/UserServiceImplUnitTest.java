@@ -22,9 +22,11 @@ import com.rmf.apiserverjava.dto.users.UserQueryRequestDto;
 import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
+import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.repository.EmailRepository;
 import com.rmf.apiserverjava.repository.UserQueryRepository;
 import com.rmf.apiserverjava.repository.UserRepository;
+import com.rmf.apiserverjava.security.UserSession;
 
 @UnitTest
 class UserServiceImplUnitTest {
@@ -37,6 +39,12 @@ class UserServiceImplUnitTest {
 
 	@Mock
 	BCryptPasswordEncoder bCryptPasswordEncoder;
+
+	@Mock
+	UserSession userSession;
+
+	@Mock
+	JwtUtil jwtUtil;
 
 	@Mock
 	EmailRepository emailRepository;

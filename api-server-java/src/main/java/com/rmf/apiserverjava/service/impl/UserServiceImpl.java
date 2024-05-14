@@ -16,9 +16,11 @@ import com.rmf.apiserverjava.entity.users.User;
 import com.rmf.apiserverjava.global.exception.custom.BusinessException;
 import com.rmf.apiserverjava.global.exception.custom.InvalidClientArgumentException;
 import com.rmf.apiserverjava.global.exception.custom.NotFoundException;
+import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.repository.EmailRepository;
 import com.rmf.apiserverjava.repository.UserQueryRepository;
 import com.rmf.apiserverjava.repository.UserRepository;
+import com.rmf.apiserverjava.security.UserSession;
 import com.rmf.apiserverjava.service.UserService;
 
 import lombok.RequiredArgsConstructor;
@@ -39,6 +41,8 @@ public class UserServiceImpl implements UserService {
 	private final UserQueryRepository userQueryRepository;
 	private final EmailRepository emailRepository;
 	private final BCryptPasswordEncoder bCryptPasswordEncoder;
+	private final UserSession userSession;
+	private final JwtUtil jwtUtil;
 
 	public static final String ID_EXIST_ERROR_MSG = "ID already exists.";
 	public static final String EMAIL_EXIST_ERROR_MSG = "Email already exists.";
@@ -117,12 +121,15 @@ public class UserServiceImpl implements UserService {
 
 	/**
 	 * username을 기준으로 User를 삭제한다.
+	 * 삭제시 UserSession에서도 삭제하고, dormantTime을 갱신한다.
 	 */
 	@Override
 	public void deleteUser(String username) {
 		User user = userRepository.findById(username).orElseThrow(()
 			-> new NotFoundException(String.format(ID_NOT_FOUND_MSG, username)));
 		userRepository.delete(user);
+		userSession.removeSession(username);
+		jwtUtil.renewDormantTime(username);
 	}
 
 	/**
