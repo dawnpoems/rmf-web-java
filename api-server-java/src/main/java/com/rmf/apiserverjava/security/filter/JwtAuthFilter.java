@@ -16,16 +16,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * JwtFilter.
+ * JwtAuthFilter.
  *
  * <p>
  *	LoginFilter 이전 유효한 JWT를 전달한 사용자를 인증하는 필터
  * </p>
  */
-public class JwtFilter extends OncePerRequestFilter {
+public class JwtAuthFilter extends OncePerRequestFilter {
 	private final JwtUtil jwtUtil;
 
-	public JwtFilter(JwtUtil jwtUtil) {
+	public JwtAuthFilter(JwtUtil jwtUtil) {
 		this.jwtUtil = jwtUtil;
 	}
 

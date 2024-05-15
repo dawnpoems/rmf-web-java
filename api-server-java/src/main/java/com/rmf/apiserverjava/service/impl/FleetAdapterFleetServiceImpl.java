@@ -1,6 +1,8 @@
 package com.rmf.apiserverjava.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -9,9 +11,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.rmf.apiserverjava.entity.fleets.FleetLog;
 import com.rmf.apiserverjava.entity.fleets.FleetLogLog;
+import com.rmf.apiserverjava.entity.fleets.FleetLogRobots;
+import com.rmf.apiserverjava.entity.fleets.FleetLogRobotsLog;
 import com.rmf.apiserverjava.entity.fleets.FleetState;
 import com.rmf.apiserverjava.repository.FleetLogLogRepository;
 import com.rmf.apiserverjava.repository.FleetLogRepository;
+import com.rmf.apiserverjava.repository.FleetLogRobotRepository;
+import com.rmf.apiserverjava.repository.FleetLogRobotsLogRepository;
 import com.rmf.apiserverjava.repository.FleetStateRepository;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetStateApi;
@@ -34,6 +40,8 @@ public class FleetAdapterFleetServiceImpl implements FleetAdapterFleetService {
 	private final FleetStateRepository fleetStateRepository;
 	private final FleetLogRepository fleetLogRepository;
 	private final FleetLogLogRepository fleetLogLogRepository;
+	private final FleetLogRobotRepository fleetLogRobotRepository;
+	private final FleetLogRobotsLogRepository fleetLogRobotLogRepository;
 	private final FleetEvents fleetEvents;
 
 	/**
@@ -54,7 +62,7 @@ public class FleetAdapterFleetServiceImpl implements FleetAdapterFleetService {
 	}
 
 	/**
-	 * FleetLog 및 관련된 로그 데이터를 저장한다.
+	 * FleetLog 및 관련된 로봇 및 로그 데이터를 저장한다. 이후 FleetEventLogsEvent를 발행한다.
 	 */
 	@Override
 	@Transactional
@@ -62,7 +70,8 @@ public class FleetAdapterFleetServiceImpl implements FleetAdapterFleetService {
 		FleetLog fleetLog = getOrCreateFleetLog(fleetLogApi.getName());
 		List<LogEntryApi> newLogs = getNewLogs(fleetLogApi);
 		saveFleetLogLogs(fleetLog, newLogs);
-		// fleetEvents.getFleetEventLogsEvent().onNext(fleetLogApi);
+		saveFleetRobotsWithLogs(fleetLog, fleetLogApi);
+		fleetEvents.getFleetEventLogsEvent().onNext(fleetLogApi);
 	}
 
 	/**
@@ -102,5 +111,62 @@ public class FleetAdapterFleetServiceImpl implements FleetAdapterFleetService {
 			FleetLog newFleetLog = FleetLog.builder().name(name).build();
 			return fleetLogRepository.save(newFleetLog);
 		}
+	}
+
+	/**
+	 * FleetLogRobots 및 로그 데이터를 저장한다.
+	 */
+	@Transactional
+	public void saveFleetRobotsWithLogs(FleetLog fleetLog, FleetLogApi fleetLogApi) {
+		List<FleetLogRobots> newRobots = new ArrayList<>();
+		for (String robotName : fleetLogApi.getRobots().keySet()) {
+			Optional<FleetLogRobots> robot = fleetLogRobotRepository.findByFleetAndName(fleetLog, robotName);
+			if (!robot.isPresent()) {
+				FleetLogRobots newRobot = FleetLogRobots.builder().name(robotName).build();
+				newRobot.setFleetLogWithoutRelation(fleetLog);
+				newRobots.add(newRobot);
+			}
+		}
+		fleetLogRobotRepository.saveAll(newRobots);
+		saveFleetRobotsLogs(fleetLog, fleetLogApi.getRobots());
+	}
+
+	/**
+	 * FleetLogRobots의 로그 데이터를 저장한다.
+	 */
+	@Transactional
+	public void saveFleetRobotsLogs(FleetLog fleetLog, Map<String, List<LogEntryApi>> robots) {
+		for (Map.Entry<String, List<LogEntryApi>> entry : robots.entrySet()) {
+			String robotName = entry.getKey();
+			List<LogEntryApi> robotLogs = entry.getValue();
+			FleetLogRobots robot = fleetLogRobotRepository.findByFleetAndName(fleetLog, robotName).get();
+			List<LogEntryApi> newRobotLogs = getNewRobotLogs(robotLogs, robot);
+			saveFleetLogRobotLogs(robot, newRobotLogs);
+		}
+	}
+
+	/**
+	 * FleetLogRobots의 로그 중 새로운 로그를 필터링한다.
+	 */
+	@Transactional
+	public List<LogEntryApi> getNewRobotLogs(List<LogEntryApi> logs, FleetLogRobots robot) {
+		List<Integer> seqList = logs.stream().map(LogEntryApi::getSeq).collect(Collectors.toList());
+		List<Integer> existingSeq = fleetLogRobotLogRepository.findSeqByRobotIdAndSeqIn(robot.getId(), seqList);
+		return logs
+			.stream()
+			.filter(log -> !existingSeq.contains(log.getSeq()))
+			.collect(Collectors.toList());
+	}
+
+	/**
+	 * FleetLogRobotsLog 데이터를 벌크 저장한다.
+	 */
+	@Transactional
+	public void saveFleetLogRobotLogs(FleetLogRobots robot, List<LogEntryApi> robotLogs) {
+		List<FleetLogRobotsLog> fleetLogLogs = robotLogs.stream()
+			.map(LogEntryApi.MapStruct.INSTANCE::toFleetLogRobotsLogEntity)
+			.map((log) -> log.setFleetLogRobotWithoutRelation(robot))
+			.collect(Collectors.toList());
+		fleetLogRobotLogRepository.saveAll(fleetLogLogs);
 	}
 }

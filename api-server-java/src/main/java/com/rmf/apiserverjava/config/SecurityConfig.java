@@ -22,8 +22,8 @@ import com.rmf.apiserverjava.global.exception.custom.ForbiddenException;
 import com.rmf.apiserverjava.global.utils.JwtUtil;
 import com.rmf.apiserverjava.security.SecurityRole;
 import com.rmf.apiserverjava.security.UserSession;
-import com.rmf.apiserverjava.security.filter.JwtFilter;
-import com.rmf.apiserverjava.security.filter.JwtSessionFilter;
+import com.rmf.apiserverjava.security.filter.ActiveUserFilter;
+import com.rmf.apiserverjava.security.filter.JwtAuthFilter;
 import com.rmf.apiserverjava.security.filter.LoginFilter;
 import com.rmf.apiserverjava.security.filter.SecurityExceptionHandlingFilter;
 import com.rmf.apiserverjava.service.AuthService;
@@ -88,12 +88,12 @@ public class SecurityConfig {
 		http
 			.addFilterBefore(new LoginFilter(authenticationManager(authenticationConfiguration), jwtUtil, jwtService,
 				userSession), UsernamePasswordAuthenticationFilter.class)
-			.addFilterBefore(new JwtSessionFilter(jwtUtil, userSession, authService), LoginFilter.class)
-			.addFilterBefore(new JwtFilter(jwtUtil), JwtSessionFilter.class);
+			.addFilterBefore(new ActiveUserFilter(jwtUtil, userSession, authService), LoginFilter.class)
+			.addFilterBefore(new JwtAuthFilter(jwtUtil), ActiveUserFilter.class);
 
 		// 예외처리 관련 필터 등록
 		http
-			.addFilterBefore(new SecurityExceptionHandlingFilter(), JwtFilter.class)
+			.addFilterBefore(new SecurityExceptionHandlingFilter(), JwtAuthFilter.class)
 			.exceptionHandling((exception) -> exception
 				.authenticationEntryPoint((request, response, authException) -> {
 					throw new ForbiddenException(FORBIDDEN_MESSAGE);

@@ -15,7 +15,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -27,8 +29,11 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "fleetlogrobots", indexes = {
-	@Index(name = "FK_FLEETLOGROBOTS_FLEET_ID", columnList = "fleet_id")
-})
+	@Index(name = "FK_FLEETLOGROBOTS_FLEET_ID", columnList = "fleet_id")},
+	uniqueConstraints = {
+		@UniqueConstraint(name = "UIDX_FLEETLOGROBOTS_FLEET_ID_NAME_00", columnNames = {"fleet_id", "name"})
+	}
+)
 public class FleetLogRobots {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,4 +49,16 @@ public class FleetLogRobots {
 
 	@OneToMany(mappedBy = "robot", orphanRemoval = true, cascade = CascadeType.REMOVE)
 	private List<FleetLogRobotsLog> logs = new ArrayList<>();
+
+	@Builder
+	public FleetLogRobots(String name) {
+		this.name = name;
+	}
+
+	/**
+	 * 연관관계 동기화를 하지 않고 fleet를 설정한다.
+	 */
+	public void setFleetLogWithoutRelation(FleetLog fleetLog) {
+		this.fleet = fleetLog;
+	}
 }

@@ -94,10 +94,11 @@ CREATE TABLE IF NOT EXISTS fleetlogrobots (
     name VARCHAR(255) NOT NULL,
     fleet_id VARCHAR(255) NOT NULL,
 
+    CONSTRAINT UIDX_FLEETLOGROBOTS_FLEET_ID_NAME_00 UNIQUE (fleet_id, name),
     CONSTRAINT FK_FLEETLOGROBOTS_FLEET_ID FOREIGN KEY (fleet_id) REFERENCES fleetlog(name) ON DELETE CASCADE
     );
--- ------------------------------------------------------------------------------------------------------------------------
--- ------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------
 CREATE SEQUENCE IF NOT EXISTS FLEETLOGROBOTSLOG_SEQ
     INCREMENT BY 1000
     START WITH 1
@@ -113,7 +114,7 @@ CREATE TABLE IF NOT EXISTS fleetlogrobotslog (
     text TEXT NOT NULL,
     robot_id INT NOT NULL,
 
-    CONSTRAINT UIDX_FLEETLOGROBOTSLOG_ID_SEQ_00 UNIQUE (id, seq),
+    CONSTRAINT UIDX_FLEETLOGROBOTSLOG_ROBOT_ID_SEQ_00 UNIQUE (robot_id, seq),
     CONSTRAINT FK_FLEETLOGROBOTSLOG_ROBOT_ID FOREIGN KEY (robot_id) REFERENCES fleetlogrobots(id) ON DELETE CASCADE
     );
 

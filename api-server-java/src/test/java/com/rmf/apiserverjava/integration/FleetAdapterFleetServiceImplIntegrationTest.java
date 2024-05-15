@@ -17,9 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.rmf.apiserverjava.config.annotation.IntegrationTest;
 import com.rmf.apiserverjava.entity.fleets.FleetLog;
 import com.rmf.apiserverjava.entity.fleets.FleetLogLog;
+import com.rmf.apiserverjava.entity.fleets.FleetLogRobots;
+import com.rmf.apiserverjava.entity.fleets.FleetLogRobotsLog;
 import com.rmf.apiserverjava.entity.fleets.FleetState;
 import com.rmf.apiserverjava.repository.FleetLogLogRepository;
 import com.rmf.apiserverjava.repository.FleetLogRepository;
+import com.rmf.apiserverjava.repository.FleetLogRobotRepository;
+import com.rmf.apiserverjava.repository.FleetLogRobotsLogRepository;
 import com.rmf.apiserverjava.repository.FleetStateRepository;
 import com.rmf.apiserverjava.rmfapi.Tier;
 import com.rmf.apiserverjava.rmfapi.fleet.FleetLogApi;
@@ -43,6 +47,12 @@ public class FleetAdapterFleetServiceImplIntegrationTest {
 
 	@Autowired
 	FleetLogLogRepository fleetLogLogRepository;
+
+	@Autowired
+	FleetLogRobotsLogRepository fleetLogRobotsLogRepository;
+
+	@Autowired
+	FleetLogRobotRepository fleetLogRobotRepository;
 
 	@Autowired
 	FleetStateRepository fleetStateRepository;
@@ -141,6 +151,85 @@ public class FleetAdapterFleetServiceImplIntegrationTest {
 			assertThat(logResults.size()).isEqualTo(size);
 			long count = logResults.stream().filter(log -> log.getUnixMillisTime() != newLogTime).count();
 			assertThat(count).isEqualTo(notExistSize);
+		}
+
+		@Test
+		@DisplayName("DB에 전달받은 FleetLogRobots과 FleetLogRobotsLog가 존재하지 않다면 모두 생성되어야 한다")
+		void saveFleetLogRobotsAndLogs() throws Exception {
+			//Arrange
+			String name = "test";
+			FleetLog existingFleetLog = new FleetLog(name);
+			em.persist(existingFleetLog);
+			em.flush();
+
+			int robotSize = 5;
+			int robotLogSize = 10;
+			List<LogEntryApi> logs = new ArrayList<>();
+			Map<String, List<LogEntryApi>> robots = new HashMap<>();
+
+			for (int i = 0; i < robotSize; i++) {
+				String robotName = "robot" + i;
+				List<LogEntryApi> robotLogs = new ArrayList<>();
+				for (int j = 0; j < robotLogSize; j++) {
+					robotLogs.add(new LogEntryApi(j, Tier.error, System.currentTimeMillis(), robotName + "log"));
+				}
+				robots.put(robotName, robotLogs);
+			}
+			FleetLogApi fleetLogApi = new FleetLogApi(name, logs, robots);
+
+			//Act
+			fleetAdapterFleetServiceImpl.saveFleetLog(fleetLogApi);
+			List<FleetLogRobots> fleetLogRobots = fleetLogRobotRepository.findAll();
+			List<FleetLogRobotsLog> fleetLogRobotsLog = fleetLogRobotsLogRepository.findAll();
+
+			//Assert
+			assertThat(fleetLogRobots.size()).isEqualTo(robotSize);
+			assertThat(fleetLogRobotsLog.size()).isEqualTo(robotSize * robotLogSize);
+			System.out.println(fleetLogRobots.size());
+		}
+
+		@Test
+		@DisplayName("DB에 존재하는 FleetLogRobots과 동일 FleetLogRobotsLog Seq는 모두 생성되지 않아야 한다")
+		void notSaveExistRobotsAndLogs() throws Exception {
+			//Arrange
+			String name = "test";
+			FleetLog existingFleetLog = new FleetLog(name);
+			em.persist(existingFleetLog);
+
+			FleetLogRobots existingFleetLogRobots = new FleetLogRobots("robot0");
+			existingFleetLogRobots.setFleetLogWithoutRelation(existingFleetLog);
+			em.persist(existingFleetLogRobots);
+
+			FleetLogRobotsLog existingFleetLogRobotsLog = new FleetLogRobotsLog(0, Tier.error,
+				System.currentTimeMillis(), "robot0log");
+			existingFleetLogRobotsLog.setFleetLogRobotWithoutRelation(existingFleetLogRobots);
+			em.persist(existingFleetLogRobotsLog);
+			em.flush();
+
+			int robotSize = 5;
+			int robotLogSize = 10;
+			List<LogEntryApi> logs = new ArrayList<>();
+			Map<String, List<LogEntryApi>> robots = new HashMap<>();
+
+			for (int i = 0; i < robotSize; i++) {
+				String robotName = "robot" + i;
+				List<LogEntryApi> robotLogs = new ArrayList<>();
+				for (int j = 0; j < robotLogSize; j++) {
+					robotLogs.add(new LogEntryApi(j, Tier.error, System.currentTimeMillis(), robotName + "log"));
+				}
+				robots.put(robotName, robotLogs);
+			}
+			FleetLogApi fleetLogApi = new FleetLogApi(name, logs, robots);
+
+			//Act
+			fleetAdapterFleetServiceImpl.saveFleetLog(fleetLogApi);
+			List<FleetLogRobots> fleetLogRobots = fleetLogRobotRepository.findAll();
+			List<FleetLogRobotsLog> fleetLogRobotsLog = fleetLogRobotsLogRepository.findAll();
+
+			//Assert
+			assertThat(fleetLogRobots.size()).isEqualTo(robotSize);
+			assertThat(fleetLogRobotsLog.size()).isEqualTo(robotSize * robotLogSize);
+			System.out.println(fleetLogRobots.size());
 		}
 	}
 

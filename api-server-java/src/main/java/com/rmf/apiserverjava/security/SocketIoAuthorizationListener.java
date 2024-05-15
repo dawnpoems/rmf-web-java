@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SocketIoAuthorizationListener implements AuthorizationListener {
 	private final JwtUtil jwtUtil;
+	private final UserSession userSession;
 
 	/**
 	 * 인가 결과를 반환하는 메서드. 유효한 AccessToken이 존재하는지 확인한다.
@@ -31,7 +32,12 @@ public class SocketIoAuthorizationListener implements AuthorizationListener {
 		String cookie = data.getHttpHeaders().get("Cookie");
 		String accessToken = jwtUtil.getAccessTokenFromHeader(cookie);
 		if (jwtUtil.isValidToken(accessToken, JwtUtil.TokenType.ACCESS)) {
-			return SUCCESSFUL_AUTHORIZATION;
+			String username = jwtUtil.getUsername(accessToken);
+			if (userSession.isExpired(username)) {
+				return FAILED_AUTHORIZATION;
+			} else {
+				return SUCCESSFUL_AUTHORIZATION;
+			}
 		} else {
 			return FAILED_AUTHORIZATION;
 		}

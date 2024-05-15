@@ -23,6 +23,7 @@ import com.rmf.apiserverjava.global.exception.hadler.GlobalExceptionHandlerAdvic
 import com.rmf.apiserverjava.service.AlertService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -78,7 +79,8 @@ public class AlertRestControllerImpl implements AlertRestController {
 	}
 
 	@Override
-	@Operation(summary = "Create Alert", description = "Alert 생성을 요청합니다.")
+	@Operation(summary = "Create Alert", description = "Alert 생성을 요청합니다. "
+		+ "category는 default, task, fleet, robot 중 하나여야 합니다.")
 	@ApiResponses({
 		@ApiResponse(responseCode = "200", description = "Alert 생성 성공"),
 		@ApiResponse(responseCode = "400", description = "잘못된 쿼리 파라미터의 전달로 Alert 생성 실패"),
@@ -103,7 +105,7 @@ public class AlertRestControllerImpl implements AlertRestController {
 	@PostMapping("/{alertId}")
 	public ResponseEntity<AlertResponseDto> acknowledgeAlert(
 		@PathVariable String alertId,
-		@JwtUserInfo JwtUserInfoDto jwtUserInfoDto) {
+		@Parameter(hidden = true) @JwtUserInfo JwtUserInfoDto jwtUserInfoDto) {
 		Alert alert = alertService.acknowledgeAlert(alertId, jwtUserInfoDto.getUsername())
 			.orElseThrow(() -> new NotFoundException(ACKNOWLEDGE_ALERT_FAILED + alertId));
 		return ResponseEntity.ok(AlertResponseDto.MapStruct.INSTANCE.toDto(alert));

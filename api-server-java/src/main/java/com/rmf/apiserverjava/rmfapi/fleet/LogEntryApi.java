@@ -6,8 +6,8 @@ import org.mapstruct.factory.Mappers;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.rmf.apiserverjava.baseentity.LogMixin;
 import com.rmf.apiserverjava.entity.fleets.FleetLogLog;
+import com.rmf.apiserverjava.entity.fleets.FleetLogRobotsLog;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLogLog;
-import com.rmf.apiserverjava.entity.tasks.TaskEventLogPhases;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLogPhasesEventsLog;
 import com.rmf.apiserverjava.entity.tasks.TaskEventLogPhasesLog;
 import com.rmf.apiserverjava.rmfapi.Tier;
@@ -55,6 +55,8 @@ public class LogEntryApi {
 		MapStruct INSTANCE = Mappers.getMapper(MapStruct.class);
 
 		FleetLogLog toFleetLogLogEntity(LogEntryApi fleetLogLog);
+
+		FleetLogRobotsLog toFleetLogRobotsLogEntity(LogEntryApi fleetLogRobotsLog);
 
 		TaskEventLogLog toTaskEventLogLogEntity(LogEntryApi taskEventLogLog);
 

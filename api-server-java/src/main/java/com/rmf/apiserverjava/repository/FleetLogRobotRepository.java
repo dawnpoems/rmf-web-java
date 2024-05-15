@@ -1,12 +1,14 @@
 package com.rmf.apiserverjava.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.rmf.apiserverjava.entity.fleets.FleetLog;
 import com.rmf.apiserverjava.entity.fleets.FleetLogRobots;
 
 /**
@@ -27,5 +29,11 @@ public interface FleetLogRobotRepository extends JpaRepository<FleetLogRobots, I
 		+ "AND flrl.unixMillisTime BETWEEN :start AND :end")
 	List<FleetLogRobots> findFleetLogRobotsAndLogsByFleetLogIdAndTimeRangeFetch(@Param("id") String id,
 		@Param("start") long start, @Param("end") long end);
+
+
+	/**
+	 * FleetLog와 로봇 이름으로 FleetLogRobots를 조회한다. 유니크 제약조건 UIDX_FLEETLOGROBOTS_FLEET_ID_NAME_00 활용해 단일로 반환한다.
+	 */
+	Optional<FleetLogRobots> findByFleetAndName(FleetLog fleet, String name);
 }
 

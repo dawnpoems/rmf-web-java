@@ -15,19 +15,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * JwtSessionFilter.
+ * ActiveUserFilter.
  *
  * <p>
  *	JWT 방식의 활성 사용자 세션을 관리하는 필터
  * </p>
  */
-public class JwtSessionFilter extends OncePerRequestFilter {
+public class ActiveUserFilter extends OncePerRequestFilter {
 	private static final String SESSION_EXPIRED = "Session Expired";
 	private final JwtUtil jwtUtil;
 	private final UserSession userSession;
 	private final AuthService authService;
 
-	public JwtSessionFilter(JwtUtil jwtUtil, UserSession userSession, AuthService authService) {
+	public ActiveUserFilter(JwtUtil jwtUtil, UserSession userSession, AuthService authService) {
 		this.jwtUtil = jwtUtil;
 		this.userSession = userSession;
 		this.authService = authService;
