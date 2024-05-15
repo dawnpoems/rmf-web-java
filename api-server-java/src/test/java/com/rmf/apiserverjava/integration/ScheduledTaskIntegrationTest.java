@@ -89,6 +89,7 @@ public class ScheduledTaskIntegrationTest {
 		User user = com.rmf.apiserverjava.entity.users.User.builder()
 			.username(TEST_USERNAME)
 			.email(email)
+			.isAdmin(false)
 			.password(bCryptPasswordEncoder.encode(TEST_PASSWORD))
 			.build();
 		em.persist(email);

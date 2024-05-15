@@ -134,21 +134,10 @@ public class TaskServiceImpl implements TaskService {
 		return Optional.of(logApi);
 	}
 
-	private PhasesApi getPhasesApi(TaskEventLogPhases phase, long start, long end) {
-		PhasesApi.PhasesApiBuilder phasesApiBuilder = PhasesApi.builder();
-		List<TaskEventLogPhasesLog> phasesLogs
-			= logPhasesLogRepository.findLogPhasesLogByLogPhasesIdAndTimeRangeFetch(phase.getId(), start,
-			end);
-		List<TaskEventLogPhasesEvents> phasesEvents
-			= logPhasesEventsRepository.findLogPhasesEventsLogByLogPhasesIdAndTimeRangeFetch(
-			phase.getId(), start, end);
-		phasesApiBuilder.phases(phase);
-		phasesApiBuilder.log(phasesLogs);
-		phasesApiBuilder.events(phasesEvents);
-		PhasesApi phasesApi = phasesApiBuilder.build();
-		return phasesApi;
-	}
-
+	/*
+	 * TaskEventLogApi를 생성하여 반환한다.
+	 * TaskEventLogApi는 TaskEventLog, TaskEventLogLog, PhaseApi를 포함한다.
+	 * */
 	private TaskEventLogApi getTaskEventLogApi(TaskEventLog taskEventLog, long start, long end) {
 		TaskEventLogApi.TaskEventLogApiBuilder logApiBuilder = TaskEventLogApi.builder();
 		logApiBuilder.taskEventLog(taskEventLog);
@@ -162,6 +151,26 @@ public class TaskServiceImpl implements TaskService {
 		logApiBuilder.phases(phasesApiMap);
 		TaskEventLogApi logApi = logApiBuilder.build();
 		return logApi;
+	}
+
+	/*
+	* taskEventLogApi의 PhasesApi를 생성하여 반환한다.
+	* PhasesApi는 TaskEventLogPhases, TaskEventLogPhasesLog,
+	* TaskEventLogPhasesEvents, TaskEventLogPhasesEventsLog를 포함한다.
+	* */
+	private PhasesApi getPhasesApi(TaskEventLogPhases phase, long start, long end) {
+		PhasesApi.PhasesApiBuilder phasesApiBuilder = PhasesApi.builder();
+		List<TaskEventLogPhasesLog> phasesLogs
+			= logPhasesLogRepository.findLogPhasesLogByLogPhasesIdAndTimeRangeFetch(phase.getId(), start,
+			end);
+		List<TaskEventLogPhasesEvents> phasesEvents
+			= logPhasesEventsRepository.findLogPhasesEventsLogByLogPhasesIdAndTimeRangeFetch(
+			phase.getId(), start, end);
+		phasesApiBuilder.phases(phase);
+		phasesApiBuilder.log(phasesLogs);
+		phasesApiBuilder.events(phasesEvents);
+		PhasesApi phasesApi = phasesApiBuilder.build();
+		return phasesApi;
 	}
 
 	/*

@@ -48,12 +48,20 @@ public class AdminControllerImpl implements AdminController {
 		@ApiResponse(responseCode = "200", description = "유저 이름 목록 조회 성공"),
 	})
 	@GetMapping("/users")
-	public List<String> getAllUsers(UserQueryRequestDto userQueryRequestDto,
+	public List<String> getAllUsers(
+		@RequestParam(name = "username", required = false) String username,
 		@RequestParam(name = "is_admin", required = false) Boolean isAdmin,
+		@RequestParam(name = "limit", required = false) Integer limit,
+		@RequestParam(name = "offset", required = false) Integer offset,
 		@RequestParam(name = "order_by", required = false) String orderBy
 	) {
-		userQueryRequestDto.setIsAdmin(isAdmin);
-		userQueryRequestDto.setOrderBy(orderBy);
+		UserQueryRequestDto userQueryRequestDto = UserQueryRequestDto.builder()
+			.username(username)
+			.isAdmin(isAdmin)
+			.limit(limit)
+			.offset(offset)
+			.orderBy(orderBy)
+			.build();
 		List<User> allUsers = userService.getAllUsers(userQueryRequestDto);
 		List<String> usernameList = allUsers.stream()
 			.map(User::getUsername)

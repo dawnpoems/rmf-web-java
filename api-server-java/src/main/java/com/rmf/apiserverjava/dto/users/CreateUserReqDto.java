@@ -20,12 +20,12 @@ public class CreateUserReqDto {
 
 	@NotNull
 	@NotEmpty
-	private boolean isAdmin;
+	private Boolean is_admin;
 
 	@Builder
-	public CreateUserReqDto(String username, String email, boolean isAdmin) {
+	public CreateUserReqDto(String username, String email, Boolean is_admin) {
 		this.username = username;
 		this.email = email;
-		this.isAdmin = isAdmin;
+		this.is_admin = is_admin;
 	}
 }

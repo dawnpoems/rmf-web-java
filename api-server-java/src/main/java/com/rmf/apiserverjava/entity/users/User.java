@@ -47,7 +47,7 @@ public class User {
 	}
 
 	@Builder
-	public User(String username, String password, boolean isAdmin, Email email) {
+	public User(String username, String password, Boolean isAdmin, Email email) {
 		this.username = username;
 		this.password = password;
 		this.isAdmin = isAdmin;

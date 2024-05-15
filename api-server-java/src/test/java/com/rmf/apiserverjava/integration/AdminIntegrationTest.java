@@ -362,12 +362,15 @@ public class AdminIntegrationTest {
 			// Act and Assert
 			mockMvc.perform(post("/admin/users")
 					.contentType("application/json")
-					.content("{\"username\":\"test\", \"email\":\"email\" , \"isAdmin\":false}"))
+					.content("{\"username\":\"test\", \"email\":\"email\" , \"is_admin\":true}"))
 				.andExpect(status().isCreated());
 
 			//Assert
 			User user = em.find(User.class, "test");
 			assertThat(user).isNotNull();
+			assertThat(user.getUsername()).isEqualTo("test");
+			assertThat(user.getEmail().getEmail()).isEqualTo("email");
+			assertThat(user.getIsAdmin()).isTrue();
 		}
 
 		@Test

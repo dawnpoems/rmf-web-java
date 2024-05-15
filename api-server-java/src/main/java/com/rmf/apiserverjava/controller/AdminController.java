@@ -3,6 +3,7 @@ package com.rmf.apiserverjava.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.rmf.apiserverjava.dto.users.CreateUserReqDto;
 import com.rmf.apiserverjava.dto.users.UserQueryRequestDto;
@@ -20,7 +21,8 @@ public interface AdminController {
 	/**
 	 * 모든 회원의 목록을 조회한다.
 	 */
-	List<String> getAllUsers(UserQueryRequestDto userQueryRequestDto, Boolean isAdmin, String orderBy);
+	List<String> getAllUsers(String username, Boolean isAdmin,
+		Integer limit, Integer offset, String orderBy);
 
 	/**
 	 * 회원 정보를 조회한다.
