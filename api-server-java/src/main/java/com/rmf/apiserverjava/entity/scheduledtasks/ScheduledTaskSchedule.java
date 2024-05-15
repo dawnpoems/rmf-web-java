@@ -1,7 +1,9 @@
 package com.rmf.apiserverjava.entity.scheduledtasks;
 
 import java.sql.Timestamp;
+import java.time.ZoneId;
 import java.util.Calendar;
+import java.util.TimeZone;
 import java.util.UUID;
 
 import org.quartz.CronScheduleBuilder;
@@ -10,7 +12,6 @@ import org.quartz.SimpleScheduleBuilder;
 import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -94,10 +95,17 @@ public class ScheduledTaskSchedule {
 	public Trigger toTrigger() {
 		ScheduleBuilder<?> scheduleBuilder = this.getScheduleBuilder();
 		return TriggerBuilder.newTrigger()
-			.startAt(startFrom)
+			.startAt(naiveToZonedTimestamp(startFrom))
 			.withSchedule(scheduleBuilder)
-			.endAt(until)
+			.endAt(naiveToZonedTimestamp(until))
 			.build();
+	}
+
+	private Timestamp naiveToZonedTimestamp(Timestamp timestamp) {
+		if (timestamp == null) {
+			return null;
+		}
+		return Timestamp.from(timestamp.toLocalDateTime().atZone(ZoneId.systemDefault()).toInstant());
 	}
 
 	/**
@@ -114,9 +122,11 @@ public class ScheduledTaskSchedule {
 		} else if (period == Period.minute) {
 			return SimpleScheduleBuilder.repeatMinutelyForever(every);
 		} else if (period == Period.day) {
-			return CronScheduleBuilder.dailyAtHourAndMinute(hour, minute);
+			return CronScheduleBuilder.dailyAtHourAndMinute(hour, minute)
+				.inTimeZone(TimeZone.getTimeZone(ZoneId.systemDefault()));
 		} else {    // period이 요일인 경우
-			return CronScheduleBuilder.weeklyOnDayAndHourAndMinute(period.getDayOfWeek(), hour, minute);
+			return CronScheduleBuilder.weeklyOnDayAndHourAndMinute(period.getDayOfWeek(), hour, minute)
+				.inTimeZone(TimeZone.getTimeZone(ZoneId.systemDefault()));
 		}
 	}
 
