@@ -9,4 +9,7 @@ RUN ./gradlew clean build -x test \
 
 # sudo docker exec -it innovation-java-server /bin/sh
 # java -jar app.jar
+
+ENV TZ Asia/Seoul
+
 ENTRYPOINT ["java","-jar","app.jar"]
