@@ -336,9 +336,9 @@ public class TaskServiceImpl implements TaskService {
 
 		String nextPhaseId;
 		if (taskLog.isPresent()) {
-			nextPhaseId = String.valueOf(taskLog.get().getPhases().size());
+			nextPhaseId = String.valueOf(taskLog.get().getPhases().size() + 1);
 		} else if (taskState.isPresent()) {
-			nextPhaseId = String.valueOf(taskState.get().getData().getPhases().size());
+			nextPhaseId = String.valueOf(taskState.get().getData().getPhases().size() + 1);
 		} else {
 			return;
 		}

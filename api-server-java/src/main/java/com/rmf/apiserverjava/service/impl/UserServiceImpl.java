@@ -105,7 +105,7 @@ public class UserServiceImpl implements UserService {
 			.build();
 		User user = User.builder()
 			.username(createUserReqDto.getUsername())
-			.isAdmin(createUserReqDto.getIs_admin())
+			.isAdmin(createUserReqDto.getIsAdmin())
 			.password(bCryptPasswordEncoder.encode(DEFAULT_PASSWORD))
 			.email(email)
 			.build();

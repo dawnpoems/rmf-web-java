@@ -2,6 +2,8 @@ package com.rmf.apiserverjava.dto.users;
 
 import org.testcontainers.shaded.org.checkerframework.checker.units.qual.N;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
@@ -20,12 +22,13 @@ public class CreateUserReqDto {
 
 	@NotNull
 	@NotEmpty
-	private Boolean is_admin;
+	@JsonProperty("is_admin")
+	private Boolean isAdmin;
 
 	@Builder
-	public CreateUserReqDto(String username, String email, Boolean is_admin) {
+	public CreateUserReqDto(String username, String email, Boolean isAdmin) {
 		this.username = username;
 		this.email = email;
-		this.is_admin = is_admin;
+		this.isAdmin = isAdmin;
 	}
 }

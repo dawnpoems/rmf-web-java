@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.rmf.apiserverjava.controller.TokeRestController;
+import com.rmf.apiserverjava.controller.TokenRestController;
 import com.rmf.apiserverjava.service.JwtService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,7 +30,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/token")
 @RequiredArgsConstructor
-public class TokenJwtRestControllerImpl implements TokeRestController {
+public class TokenJwtRestControllerImpl implements TokenRestController {
 	private final JwtService jwtService;
 
 	@Override
