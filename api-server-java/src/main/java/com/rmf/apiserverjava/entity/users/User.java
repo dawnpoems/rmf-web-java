@@ -1,5 +1,6 @@
 package com.rmf.apiserverjava.entity.users;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -38,7 +39,7 @@ public class User {
 	@Column(name = "is_admin", nullable = false, columnDefinition = "BOOLEAN")
 	private Boolean isAdmin;
 
-	@OneToOne(fetch = FetchType.LAZY)
+	@OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
 	@JoinColumn(name = "email_id", unique = true, nullable = false, columnDefinition = "INT")
 	private Email email;
 
